@@ -154,6 +154,7 @@ button { cursor: pointer; }
 .p-cited { text-align: right; color: var(--dim); font-size: .82rem; line-height: 1.4; }
 .p-cited b { display: block; font-size: 1rem; color: var(--text); font-variant-numeric: tabular-nums; }
 details { margin-top: 5px; font-size: .92rem; }
+.p-none { margin-top: 5px; font-size: .92rem; color: var(--dim); }
 summary { cursor: pointer; width: fit-content; color: var(--dim); }
 details p { margin-top: 6px; max-width: 80ch; }
 .more { margin-top: 18px; }

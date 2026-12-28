@@ -396,6 +396,7 @@
       el("div", { class: "p-body" },
         el("h3", null, url ? out(url, rich(w.title)) : rich(w.title)),
         el("p", { class: "p-meta" }, [w.authors, w.venue].filter(Boolean).map((x, i) => [i ? ". " : "", x])),
+        w.abstract === null && el("p", { class: "p-none" }, "No free abstract available"),
         w.abstract && el("details", null, el("summary", null, "Abstract"), el("p", null, rich(w.abstract))),
         el("p", { class: "p-links" }, extra.map(([l, h]) => out(h, l)))),
       w.cited !== undefined && el("span", { class: "p-cited" }, el("b", null, count(w.cited)), w.cited === 1 ? " citation" : " citations"));

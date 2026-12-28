@@ -23,7 +23,7 @@ Check it: open the site, search "Juan Maldacena", then **arXiv preprints**. The 
 ## GitHub Pages instead
 
 Do steps 1 to 3 with a public repository, then **Settings > Pages > Deploy from a branch > main > / (root) > Save**.
-GitHub Pages cannot run the arXiv relay, so preprints are listed through INSPIRE-HEP or OpenAlex, without abstracts.
+GitHub Pages cannot run the arXiv relay, so preprints are listed through INSPIRE-HEP or OpenAlex, and a few may lack an abstract.
 Everything else is the same.
 
 ## Change something
@@ -45,7 +45,7 @@ use your own free key: get it at https://openalex.org/settings/api, then in Netl
 
 - `index.html`, `css/style.css`: the page and its look
 - `js/config.js`: settings
-- `js/sources.js`: requests to Wikipedia, Wikidata, OpenAlex, INSPIRE-HEP and arXiv
+- `js/sources.js`: requests to Wikipedia, Wikidata, OpenAlex, INSPIRE-HEP, Europe PMC and arXiv
 - `js/app.js`: search, home page and physicist page
-- `netlify/functions/`: the arXiv relay and the optional OpenAlex key relay
+- `netlify/functions/`: the arXiv relay, the Europe PMC abstracts relay and the optional OpenAlex key relay
 - `vendor/katex/`: KaTeX, for mathematics in titles (MIT License)
