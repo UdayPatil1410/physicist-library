@@ -30,14 +30,14 @@ window.Sources = (() => {
     for (let attempt = 0; ; attempt++) {
       let r;
       try {
-        r = await fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined });
+        r = await fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(url.startsWith("/api/") ? 6000 : 25000) : undefined });
       } catch (e) {
-        if (attempt < 1) { await sleep(800); continue; }
+        if (attempt < 1 && !url.startsWith("/api/")) { await sleep(800); continue; }
         throw e;
       }
       if (r.ok) return r[as]();
       const wait = Math.min(Number(r.headers.get("retry-after")) || 2 + attempt * 2, 8);
-      if ([429, 502, 503].includes(r.status) && attempt < 3) { await sleep(wait * 1000); continue; }
+      if ([429, 502, 503].includes(r.status) && attempt < 3 && !url.startsWith("/api/")) { await sleep(wait * 1000); continue; }
       throw new HttpError(r.status);
     }
   }
@@ -535,15 +535,16 @@ window.Sources = (() => {
     const { pg, facts: f, insp, oa } = state;
     let items = [], more = false;
     if (insp) {
-      const d = await inspire("literature", { q: insp.q + " and arxiv_eprints.value:*", sort: "mostrecent", size: String(PAGE), page: String(pageNo), fields: FIELDS });
-      items = theirs(d.hits.hits.map(fromInspire), pg, f); more = pageNo * PAGE < d.hits.total;
+      const d = await inspire("literature", { q: insp.q + " and arxiv_eprints.value:*", sort: "mostrecent", size: String(PAGE), page: String(pageNo), fields: FIELDS + ",abstracts" });
+      // INSPIRE carries arXiv's own abstracts, so arXiv does not have to be asked.
+      items = theirs(d.hits.hits.map((h) => ({ ...fromInspire(h), abstract: ((h.metadata.abstracts || []).find((a) => a.source === "arXiv") || {}).value })), pg, f); more = pageNo * PAGE < d.hits.total;
     }
     if (!items.length && !more && oa) {
       const d = await openalex("works", { filter: `author.id:${oa.ids.join("|")},locations.source.id:S4306400194`, sort: OSORT.newest, per_page: "25", page: String(pageNo), select: OA_FIELDS });
       items = theirs(d.results.map(openalexPaper), pg, f, oa.strict).filter((w) => w.arxiv); more = pageNo * 25 < d.meta.count;
     }
-    if (!items.length) return { items, more, live: true };
     const strip = (w) => ({ ...w, links: [], cited: undefined });
+    if (!items.length || items.some((w) => w.abstract)) return { items: items.map(strip), more, live: true };
     try {
       const live = new Map((await relay({ ids: items.map((w) => w.arxiv).join(",") })).map((w) => [w.arxiv, w]));
       return { items: items.map((w) => live.get(w.arxiv) || strip(w)), more, live: true };

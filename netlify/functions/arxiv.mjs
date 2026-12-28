@@ -52,7 +52,7 @@ export default async (req) => {
   try {
     const r = await fetch("https://export.arxiv.org/api/query?" + out, {
       headers: { "User-Agent": `PhysIndex/1.0 (${process.env.URL || "local"})` },
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(5000),
     });
     const text = await r.text();
     if (!r.ok || !text.includes("<feed"))
