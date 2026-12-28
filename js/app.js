@@ -129,7 +129,7 @@
         q.length > 6 && S.wordCount(q) > 1 ? S.suggestPapers(q).then((x) => { papers = x; if (live()) draw(people, papers); }) : null
       ]);
     };
-    input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(update, 220); });
+    input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(update, 320); });
     input.addEventListener("focus", () => { if (input.value.trim().length > 1) update(); });
     input.addEventListener("blur", close);
     input.addEventListener("keydown", (e) => {

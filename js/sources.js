@@ -36,8 +36,8 @@ window.Sources = (() => {
         throw e;
       }
       if (r.ok) return r[as]();
-      const wait = Math.min(Number(r.headers.get("retry-after")) || 2, 6);
-      if ([429, 502, 503].includes(r.status) && attempt < 1) { await sleep(wait * 1000); continue; }
+      const wait = Math.min(Number(r.headers.get("retry-after")) || 2 + attempt * 2, 8);
+      if ([429, 502, 503].includes(r.status) && attempt < 3) { await sleep(wait * 1000); continue; }
       throw new HttpError(r.status);
     }
   }
@@ -77,7 +77,8 @@ window.Sources = (() => {
     const L = await labels(ids);
     return ids.map((i) => (L.get(i) || {}).label).filter(Boolean);
   }
-  const strongJob = (jobs) => jobs.some((j) => STRONG.test(j.replace(NOT_SCIENCE, " ").replace(/political scientist/gi, "")));
+  const ENGINEER = /(aerospace|aeronautical|rocket|nuclear|chemical|electrical|electronics|biomedical|materials) engineer/i;
+  const strongJob = (jobs) => jobs.some((j) => ENGINEER.test(j) || STRONG.test(j.replace(NOT_SCIENCE, " ").replace(/political scientist/gi, "")));
 
   const LISTING = { prop: "description|pageprops|pageimages", ppprop: "wikibase_item|disambiguation", piprop: "thumbnail", pithumbsize: "160", pilimit: "50" };
   const read = (d) => ((d.query && d.query.pages) || [])
@@ -92,7 +93,9 @@ window.Sources = (() => {
     if (!w.length) return Promise.resolve([]);
     const names = w.map((x, i) => "intitle:" + x + (mark === "~" ? (x.length > 3 ? "~" : "") : i === w.length - 1 ? "*" : "")).join(" ");
     const run = (extra) => wiki({ action: "query", generator: "search", gsrsearch: names + extra, gsrlimit: "20", ...LISTING }).then(read).catch(() => []);
-    return Promise.all([run(' hastemplate:"Infobox scientist"'), run(" scientist")]).then((x) => x.flat());
+    // While typing, one request is enough; the results page searches more widely.
+    const box = run(' hastemplate:"Infobox scientist"');
+    return mark === "*" ? box : Promise.all([box, run(" scientist")]).then((x) => x.flat());
   };
   const byPrefix = (q) => wiki({ action: "query", generator: "prefixsearch", gpssearch: q, gpslimit: "20", gpsprofile: "fuzzy", redirects: "1", ...LISTING }).then(read);
   const matches = (q, p) => { const t = norm(p.title).split(" "); return Math.max(...words(q).map((x) => (t.includes(x) ? 0 : t.some((y) => y.startsWith(x)) ? 1 : 2))); };
@@ -282,7 +285,9 @@ window.Sources = (() => {
   // Shows present-day countries only: "India", not "British Raj" or "Dominion of India".
   const COLONIAL = /british raj|british india|dominion of|presidency|company rule/i;
   const FORMER = /empire|\breich\b|weimar|soviet|cisleithania|statelessness|confederation|czechoslovakia|yugoslavia|grand duchy|electorate|kingdom of (?!the netherlands$|denmark$)|republic of (venice|florence|genoa)|(east|west|nazi|occupied) germany|german democratic|second polish|austria-hungary|^prussia$/i;
-  function countries(list, description) {
+  const RENAMED = { "United Kingdom of Great Britain and Ireland": "United Kingdom", "Kingdom of Great Britain": "United Kingdom", "French Third Republic": "France", "Second French Empire": "France" };
+  function countries(raw, description) {
+    const list = raw.map((x) => (RENAMED[x.label] ? { ...x, label: RENAMED[x.label] } : x));
     const free = list.filter((x) => !COLONIAL.test(x.label));
     const modern = free.filter((x) => !FORMER.test(x.label));
     if (modern.length) return modern;
