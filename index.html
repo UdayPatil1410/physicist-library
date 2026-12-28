@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physicist Library · Relative Physics</title>
+<meta name="description" content="Search a physicist by name and read their biography, key dates, institutions, advisor and students, awards, main work and papers.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Physicist Library · Relative Physics">
+<meta property="og:description" content="Search a physicist by name and read their life, work and papers in one place.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/cmu-serif-500-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <a class="brand" href="#/"><img id="logo" alt="" hidden><span>Relative Physics</span></a>
+  <form class="search search-small" id="search-top" role="search" hidden>
+    <label class="visually-hidden" for="q-top">Search a physicist</label>
+    <input id="q-top" type="search" placeholder="Search a physicist" autocomplete="off" spellcheck="false"
+           role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="list-top">
+    <ul class="suggest" id="list-top" role="listbox" aria-label="Suggestions" hidden></ul>
+  </form>
+  <nav class="channel" id="channel" aria-label="Channel links"></nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <noscript><p class="notice">This site needs JavaScript to load its information.</p></noscript>
+</main>
+
+<footer class="site-footer">
+  <p>Biographies and photos come from <a href="https://en.wikipedia.org/">Wikipedia</a> and
+  <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>. The text is licensed
+  <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, and each photo has its own credit.
+  Facts come from <a href="https://www.wikidata.org/">Wikidata</a>, papers and citations from
+  <a href="https://openalex.org/">OpenAlex</a> and <a href="https://inspirehep.net/">INSPIRE-HEP</a>,
+  and preprints from <a href="https://arxiv.org/">arXiv</a>.</p>
+  <p>Thank you to arXiv for use of its open access interoperability. This site is not affiliated with or endorsed by any of these services.</p>
+</footer>
+
+<script src="js/config.js" defer></script>
+<script src="vendor/katex/katex.min.js" defer></script>
+<script src="js/sources.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
