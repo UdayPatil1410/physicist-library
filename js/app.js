@@ -107,20 +107,29 @@
       if (i >= 0) { input.setAttribute("aria-activedescendant", list.children[i].id); list.children[i].scrollIntoView({ block: "nearest" }); }
       else input.removeAttribute("aria-activedescendant");
     };
-    const update = async () => {
-      const q = input.value.trim(), mine = ++turn;
-      if (q.length < 2) return close();
-      let found;
-      try { found = await S.suggest(q); } catch { return; }
-      if (mine !== turn || document.activeElement !== input) return;
-      items = found; active = -1;
-      list.replaceChildren(...items.map((p, i) => el("li", { role: "option", id: list.id + "-" + i, "aria-selected": "false",
-        onpointerdown: (e) => { e.preventDefault(); go(route(p.title)); } },
-        portrait(p, "mini"), el("span", { class: "s-text" }, el("span", { class: "s-name" }, p.title), el("span", { class: "s-desc" }, p.description)))));
+    const option = (i, hash, ...kids) => el("li", { role: "option", id: list.id + "-" + i, "aria-selected": "false",
+      onpointerdown: (e) => { e.preventDefault(); go(hash); } }, kids);
+    const draw = (people, papers) => {
+      const kept = active >= 0 && items[active] ? items[active].hash : null;
+      items = [
+        ...people.map((p) => ({ hash: route(p.title), title: p.title, row: [portrait(p, "mini"), el("span", { class: "s-text" }, el("span", { class: "s-name" }, p.title), el("span", { class: "s-desc" }, p.description))] })),
+        ...papers.map((w) => ({ hash: "#/search/" + encodeURIComponent(w.title.replace(/\$/g, "")), row: [el("span", { class: "tag" }, "Paper"), el("span", { class: "s-text" }, el("span", { class: "s-name" }, rich(w.title)), el("span", { class: "s-desc" }, [w.authors, w.year].filter(Boolean).join(", ")))] }))
+      ];
+      list.replaceChildren(...items.map((x, i) => option(i, x.hash, x.row)));
       list.hidden = !items.length;
       input.setAttribute("aria-expanded", String(!!items.length));
+      mark(kept ? items.findIndex((x) => x.hash === kept) : -1);
     };
-    input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(update, 180); });
+    const update = async () => {
+      const q = input.value.trim(), mine = ++turn, live = () => mine === turn && document.activeElement === input;
+      if (q.length < 2) return close();
+      let people = [], papers = [];
+      await Promise.allSettled([
+        S.suggest(q).then((x) => { people = x; if (live()) draw(people, papers); }),
+        q.length > 6 && S.wordCount(q) > 1 ? S.suggestPapers(q).then((x) => { papers = x; if (live()) draw(people, papers); }) : null
+      ]);
+    };
+    input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(update, 220); });
     input.addEventListener("focus", () => { if (input.value.trim().length > 1) update(); });
     input.addEventListener("blur", close);
     input.addEventListener("keydown", (e) => {
@@ -133,17 +142,24 @@
       e.preventDefault();
       const q = input.value.trim();
       if (!q) return;
-      if (active >= 0) return go(route(items[active].title));
-      const exact = items.find((p) => S.norm(S.bareName(p.title)) === S.norm(q));
+      if (active >= 0) return go(items[active].hash);
+      const exact = items.find((p) => p.title && S.norm(S.bareName(p.title)) === S.norm(q));
       go(exact ? route(exact.title) : "#/search/" + encodeURIComponent(q));
     });
   }
 
-  const initials = (name) => S.bareName(name).split(/\s+/).filter((w) => /^\p{Lu}/u.test(w)).map((w) => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("");
+  const SVG = "http://www.w3.org/2000/svg";
+  function silhouette() {
+    const s = document.createElementNS(SVG, "svg"), p = document.createElementNS(SVG, "path");
+    s.setAttribute("viewBox", "0 0 48 48"); s.setAttribute("aria-hidden", "true");
+    p.setAttribute("d", "M24 25a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0 4c-9.5 0-17 5-17 12v7h34v-7c0-7-7.5-12-17-12Z");
+    s.append(p);
+    return s;
+  }
   function portrait(p, cls) {
     const own = CFG.MY_PHOTOS && CFG.MY_PHOTOS[p.title];
     const src = own ? own.file : safe(p.thumb);
-    const empty = () => el("span", { class: `portrait empty ${cls}`, "aria-hidden": "true" }, initials(p.title));
+    const empty = () => el("span", { class: `portrait empty ${cls}` }, silhouette());
     if (!src) return empty();
     const img = el("img", { class: `portrait ${cls}`, src, alt: "", loading: "lazy", decoding: "async" });
     img.addEventListener("error", () => img.replaceWith(empty()), { once: true });
@@ -152,34 +168,58 @@
 
   /* ---------- home ---------- */
   function home(id) {
-    document.title = "Physicist Library · Relative Physics";
-    const input = el("input", { id: "q-home", type: "search", placeholder: "Type a name, for example Paul Dirac", autocomplete: "off", spellcheck: "false", role: "combobox", "aria-expanded": "false", "aria-autocomplete": "list", "aria-controls": "list-home" });
+    document.title = CFG.SITE_NAME;
+    const input = el("input", { id: "q-home", type: "search", placeholder: "Name of a physicist or title of a paper", autocomplete: "off", spellcheck: "false", role: "combobox", "aria-expanded": "false", "aria-autocomplete": "list", "aria-controls": "list-home" });
     const list = el("ul", { class: "suggest", id: "list-home", role: "listbox", "aria-label": "Suggestions", hidden: true });
-    const form = el("form", { class: "search search-large", role: "search" }, el("label", { class: "visually-hidden", for: "q-home" }, "Search a physicist"), input, el("button", { type: "submit" }, "Search"), list);
+    const form = el("form", { class: "search search-large", role: "search" }, el("label", { class: "visually-hidden", for: "q-home" }, "Search a physicist or a paper"), input, el("button", { type: "submit" }, "Search"), list);
     searchBox(form, input, list);
 
     const grid = el("ul", { class: "people" });
     const draw = (people) => grid.replaceChildren(...people.map((p) => el("li", null, el("a", { href: route(p.title) }, portrait(p, "tile"), el("span", null, S.bareName(p.title))))));
     draw(CFG.HOME_PEOPLE.map((title) => ({ title })));
-    main.replaceChildren(
-      el("section", { class: "home-head" }, el("h1", null, "Physicist Library"), el("p", null, "The life, work and papers of any physicist, in one place."), form),
-      el("section", { class: "home-people" }, el("h2", null, "Physicists to start with"), grid));
+    const example = (text, hash) => el("a", { href: hash }, text);
+    main.replaceChildren(el("div", { class: "home" },
+      el("section", { class: "home-head" }, el("h1", null, "Physicists and their papers"), form,
+        el("p", { class: "examples" }, "Try ", example("Paul Dirac", route("Paul Dirac")), ", ", example("Amal Kumar Raychaudhuri", route("Amal Kumar Raychaudhuri")), " or the paper ", example("Particle creation by black holes", "#/search/Particle%20creation%20by%20black%20holes"), ".")),
+      el("section", { class: "home-people" }, el("h2", null, "Physicists"), grid)));
     S.homePeople(CFG.HOME_PEOPLE).then((p) => { if (id === visit) draw(p); }).catch(() => {});
   }
 
-  /* ---------- search results ---------- */
+  /* ---------- search results: papers and physicists ---------- */
+  function paperCard(w, best) {
+    const journal = w.doi && !/^10\.48550\//i.test(w.doi) ? "https://doi.org/" + w.doi : null;
+    const row = (label, value) => el("div", null, el("dt", null, label), el("dd", null, value));
+    return el("article", { class: best ? "paper-card best" : "paper-card" },
+      el("h3", null, rich(w.title)),
+      el("p", { class: "s-desc" }, [w.authors, w.year].filter(Boolean).join(", "), w.cited ? ` · ${count(w.cited)} citations` : ""),
+      el("dl", { class: "versions" },
+        row("Journal", journal ? out(journal, w.venue || "Read at the publisher") : el("span", { class: "muted" }, "No journal version found")),
+        row("arXiv", w.arxiv ? [out("https://arxiv.org/abs/" + w.arxiv, "arXiv:" + w.arxiv), " ", out("https://arxiv.org/pdf/" + w.arxiv, "PDF", "pdf")]
+          : el("span", { class: "muted" }, Number(w.year) < 1991 ? "Published before arXiv opened in 1991" : "No arXiv version found")),
+        !w.arxiv && w.pdf ? row("Free PDF", out(w.pdf, "Open the PDF")) : null));
+  }
   async function results(q, id, note) {
-    document.title = `${q} · Physicist Library`;
-    const box = el("div", null, loading("Searching Wikipedia…"));
-    main.replaceChildren(el("section", { class: "results" }, el("h1", null, `Results for “${q}”`), note && el("p", { class: "muted" }, note), box));
-    try {
-      const found = await S.search(q);
-      if (id !== visit) return;
-      if (!found.length) return box.replaceChildren(el("p", { class: "status" }, "No physicist with this name was found on the English Wikipedia. Check the spelling, or try the family name alone."));
-      box.replaceChildren(el("ul", { class: "result-list" }, found.map((p) => el("li", null, el("a", { href: route(p.title) }, portrait(p, "small"), el("span", { class: "s-text" }, el("span", { class: "s-name" }, p.title), el("span", { class: "s-desc" }, p.description)))))));
-    } catch {
-      if (id === visit) box.replaceChildren(problem("Wikipedia did not answer.", () => results(q, id, note)));
-    }
+    document.title = `${q} · ${CFG.SITE_NAME}`;
+    const peopleBox = el("section", null, el("h2", null, "Physicists"), loading("Searching Wikipedia…"));
+    const papersBox = el("section", null, el("h2", null, "Papers"), loading("Searching papers…"));
+    const body = el("div", null, peopleBox, papersBox);
+    main.replaceChildren(el("div", { class: "results" }, el("h1", null, "Search results"), el("p", { class: "muted" }, note || `For “${q}”`), body));
+    const fill = (box, title, ...kids) => { if (id === visit) box.replaceChildren(el("h2", null, title), ...kids); };
+
+    const findPeople = S.search(q).then((found) => {
+      fill(peopleBox, "Physicists", found.length ? el("ul", { class: "result-list" }, found.slice(0, 12).map((p) => el("li", null, el("a", { href: route(p.title) }, portrait(p, "small"), el("span", { class: "s-text" }, el("span", { class: "s-name" }, p.title), el("span", { class: "s-desc" }, p.description))))))
+        : el("p", { class: "status" }, "No physicist with this name was found on the English Wikipedia."));
+      return found;
+    }).catch(() => { fill(peopleBox, "Physicists", problem("Wikipedia did not answer.", () => results(q, id, note))); return []; });
+
+    const findPapers = S.papers(q).then((found) => {
+      if (!found.length) return fill(papersBox, "Papers", el("p", { class: "status" }, "No paper with this title was found."), out("https://scholar.google.com/scholar?q=" + encodeURIComponent(q), "Search Google Scholar")), found;
+      const best = found[0].same >= 0.6 && S.wordCount(q) > 1 || /\d{4}/.test(q) && found[0].same === 1;
+      fill(papersBox, "Papers", el("div", { class: "paper-list" }, found.map((w, i) => paperCard(w, best && i === 0))));
+      if (best && id === visit) body.prepend(papersBox); // a paper title was typed: show it first
+      return found;
+    }).catch(() => fill(papersBox, "Papers", problem("The paper databases did not answer.", () => results(q, id, note))));
+    await Promise.all([findPeople, findPapers]);
   }
 
   /* ---------- physicist page ---------- */
@@ -193,9 +233,8 @@
     const b = el("button", { type: "button", class: "text-button", onclick: () => { const at = ul.children.length; ul.append(...items.slice(limit).map(make)); b.remove(); const a = ul.children[at].querySelector("a"); if (a) a.focus(); } }, `Show all ${items.length}`);
     return [ul, b];
   }
-  const block = (title, ...body) => el("section", { class: "block" }, el("h2", null, title), body);
-  const fact = (title, items, make, limit = 8) => (items.length ? el("section", { class: "fact" }, el("h2", null, title), shortList(items, limit, make, "facts")) : null);
-  const dated = (inner) => (x) => el("li", null, inner(x), span(x) && el("span", { class: "when" }, span(x)));
+  const block = (title, ...body) => el("section", { class: "block", "data-title": title }, el("h2", null, title), body);
+  const dated = (inner) => (x) => el("li", null, inner(x), span(x) && el("span", { class: "when" }, ` (${span(x)})`));
 
   function keyDates(f) {
     const rows = [], place = (p) => p && p.label;
@@ -213,7 +252,7 @@
       rows.push([f.death.text, "Died" + (place(f.deathPlace) ? ` in ${place(f.deathPlace)}` : "") + age, f.death.year + 0.9]);
     }
     rows.sort((a, b) => a[2] - b[2]);
-    return rows.length ? block("Key dates", el("dl", { class: "dates" }, rows.map(([d, t]) => el("div", null, el("dt", null, d), el("dd", null, t))))) : null;
+    return rows.length ? block("Key dates", el("table", { class: "wikitable" }, el("thead", null, el("tr", null, el("th", { scope: "col" }, "Date"), el("th", { scope: "col" }, "Event"))), el("tbody", null, rows.map(([d, t]) => el("tr", null, el("td", { class: "nowrap" }, d), el("td", null, t)))))) : null;
   }
 
   function lineage(pg, f) {
@@ -240,66 +279,81 @@
       f.ids.mgp && ["Mathematics Genealogy", `https://www.mathgenealogy.org/id.php?id=${encodeURIComponent(f.ids.mgp)}`],
       pg.qid && ["Wikidata", `https://www.wikidata.org/wiki/${pg.qid}`]
     ].filter(Boolean);
-    return el("ul", { class: "links", "aria-label": "Pages about this person on other sites" }, row.map(([l, h]) => el("li", null, out(h, l))));
+    return block("External links", el("ul", { class: "links" }, row.map(([l, h]) => el("li", null, out(h, l)))));
   }
 
   async function show(title, id) {
     const name = S.bareName(title.replace(/_/g, " "));
-    document.title = `${name} · Physicist Library`;
-    main.replaceChildren(el("article", { class: "person" }, el("h1", { class: "loading-name" }, name), loading("Reading Wikipedia…")));
+    document.title = `${name} · ${CFG.SITE_NAME}`;
+    main.replaceChildren(el("div", { class: "results" }, el("h1", null, name), loading("Reading Wikipedia…")));
     let pg;
     try { pg = await S.page(title.replace(/_/g, " ")); }
-    catch { if (id === visit) main.replaceChildren(el("article", { class: "person" }, el("h1", null, name), problem("Wikipedia did not answer.", () => show(title, id)))); return; }
+    catch { if (id === visit) main.replaceChildren(el("div", { class: "results" }, el("h1", null, name), problem("Wikipedia did not answer.", () => show(title, id)))); return; }
     if (id !== visit) return;
     if (!pg) return results(name, id, "There is no Wikipedia article with exactly this title.");
     if (pg.disambiguation) return results(name, id, "Several people share this name.");
-    document.title = `${pg.name} · Physicist Library`;
+    document.title = `${pg.name} · ${CFG.SITE_NAME}`;
 
-    const head = el("div", { class: "head-text" }, el("h1", null, pg.name), pg.description && el("p", { class: "role" }, pg.description));
-    const frame = el("figure", { class: "photo" }, el("div", { class: "frame" }));
-    const bio = biography(pg), more = bio.splice(3);
-    const bioBox = el("div", { class: "bio" }, bio);
+    const bio = biography(pg), more = bio.splice(4);
+    const bioBox = el("div", { class: "bio" }, bio.length ? bio : el("p", { class: "status" }, "Wikipedia has no introduction for this article."));
     if (more.length) { const b = el("button", { type: "button", class: "text-button", onclick: () => { b.replaceWith(...more); } }, "Read more"); bioBox.append(b); }
-    const bioBlock = block("Biography", bio.length ? bioBox : el("p", { class: "status" }, "Wikipedia has no introduction for this article."),
-      el("p", { class: "source" }, "Text from ", out(wikiUrl(pg.title), "the Wikipedia article"), ", CC BY-SA 4.0."));
-    const factsBox = el("div", { class: "facts-slot" }), side = el("div", { class: "side-col" }, loading("Reading Wikidata…"));
-    const papers = el("div", { class: "papers-slot" });
-    main.replaceChildren(el("article", { class: "person" },
-      el("header", { class: "head" }, frame, head),
-      el("div", { class: "columns" }, el("div", { class: "main-col" }, bioBlock, factsBox), side), papers));
+    const info = el("aside", { class: "infobox", "aria-label": `Facts about ${pg.name}` });
+    const figure = el("figure", null, el("div", { class: "frame" }));
+    info.append(el("p", { class: "info-name" }, pg.name), figure, loading("Reading Wikidata…"));
+    const factsBox = el("div"), papers = el("div", { class: "papers-slot" }), end = el("div"), toc = el("nav", { class: "toc", "aria-label": "Contents" });
+    main.replaceChildren(el("div", { class: "page" }, toc, el("article", { class: "person" },
+      el("h1", null, pg.name), pg.description && el("p", { class: "role" }, pg.description), info, bioBox,
+      el("p", { class: "source" }, "Text from ", out(wikiUrl(pg.title), "the Wikipedia article"), ", CC BY-SA 4.0."),
+      factsBox, papers, end)));
 
+    const contents = () => {
+      const heads = [...main.querySelectorAll(".person .block")];
+      const jump = (label, target) => el("li", null, el("button", { type: "button", onclick: () => target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }) }, label));
+      toc.replaceChildren(el("h2", null, "Contents"), el("ul", null, jump("Biography", main.querySelector(".person h1")), heads.map((h) => jump(h.dataset.title, h))));
+    };
     const loadFacts = async () => {
       let f;
       try { f = await S.facts(pg); }
       catch {
-        if (id === visit) side.replaceChildren(problem("Wikidata did not answer.", () => { side.replaceChildren(loading("Reading Wikidata…")); loadFacts(); }));
-        setPhoto(pg, frame, null, id);
+        if (id !== visit) return;
+        info.replaceChildren(info.firstChild, figure, problem("Wikidata did not answer.", () => { info.lastChild.replaceWith(loading("Reading Wikidata…")); loadFacts(); }));
+        setPhoto(pg, figure, null, id);
         return;
       }
       if (id !== visit) return;
-      if (!f.human) return results(pg.name, id, `“${pg.title}” is an article about something other than a person. These people match your search.`);
-      if (!f.physicist) head.append(el("p", { class: "muted" }, "Wikidata does not list this person as a physicist, so some sections may be empty."));
-      head.append(links(pg, f));
-      setPhoto(pg, frame, f, id);
-      const work = f.work.length ? block("Main work", shortList(f.work, 10, (x) => el("li", null, topic(x), x.description && el("span", { class: "s-desc" }, x.description)), "work")) : null;
-      const left = [work, lineage(pg, f)].filter(Boolean);
-      const right = [
-        keyDates(f),
-        fact(f.nationality.length > 1 ? "Nationalities" : "Nationality", f.nationality, dated((x) => x.label)),
-        fact("Fields", f.fields, (x) => el("li", null, topic(x))),
-        fact("Institutions", f.institutions, dated(topic)),
-        fact("Education", f.education, (x) => el("li", null, topic(x), (x.degree || span(x)) && el("span", { class: "when" }, [x.degree, span(x)].filter(Boolean).join(", ")))),
-        fact("Awards", f.awards, dated(topic), 10)
-      ].filter(Boolean);
-      factsBox.replaceChildren(...left);
-      side.replaceChildren(...right);
+      if (!f.human) return results(pg.name, id, `“${pg.title}” is an article about something other than a person. These results match your search.`);
+      infoTable(info, figure, f);
+      setPhoto(pg, figure, f, id);
+      factsBox.replaceChildren(...[
+        !f.physicist && el("p", { class: "muted" }, "Wikidata does not list this person as a physicist, so some sections may be empty."),
+        f.work.length && block("Main work", shortList(f.work, 10, (x) => el("li", null, topic(x), x.description && el("span", { class: "s-desc" }, ": " + x.description)), "bullets")),
+        lineage(pg, f), keyDates(f),
+        f.awards.length && block("Awards", shortList(f.awards, 12, dated(topic), "bullets two"))
+      ].filter(Boolean));
       papersSection(papers, pg, f, id);
+      end.replaceChildren(links(pg, f));
+      contents();
     };
     loadFacts();
   }
 
+  function infoTable(info, figure, f) {
+    const list = (items, make, limit = 6) => items.length ? shortList(items, limit, make, "plain") : null;
+    const at = (d, p) => d && [d.text, p && p.label ? [el("br"), p.label] : ""];
+    const rows = [
+      ["Born", at(f.birth, f.birthPlace)], ["Died", at(f.death, f.deathPlace)],
+      ["Nationality", list(f.nationality, (x) => el("li", null, x.label))],
+      ["Fields", list(f.fields, (x) => el("li", null, topic(x)))],
+      ["Institutions", list(f.institutions, dated(topic))],
+      ["Education", list(f.education, (x) => el("li", null, topic(x), (x.degree || span(x)) && el("span", { class: "when" }, ` (${[x.degree, span(x)].filter(Boolean).join(", ")})`)))],
+      [f.advisors.length > 1 ? "Doctoral advisors" : "Doctoral advisor", list(f.advisors, (x) => el("li", null, person(x)))],
+      ["Thesis", f.thesis && [el("i", null, f.thesis.title), f.thesis.year ? ` (${f.thesis.year})` : ""]]
+    ].filter((r) => r[1]);
+    info.replaceChildren(info.firstChild, figure, el("table", null, el("tbody", null, rows.map(([k, v]) => el("tr", null, el("th", { scope: "row" }, k), el("td", null, v))))));
+  }
+
   async function setPhoto(pg, frame, f, id) {
-    const box = frame.querySelector(".frame"), blank = () => el("span", { class: "no-photo" }, el("span", { "aria-hidden": "true" }, initials(pg.name)), el("small", null, "No free photo available"));
+    const box = frame.querySelector(".frame"), blank = () => el("span", { class: "no-photo" }, silhouette(), el("small", null, "No free photo available"));
     const p = await S.photo(pg, f).catch(() => null);
     if (id !== visit) return;
     if (!p) return box.replaceChildren(blank());
@@ -313,10 +367,10 @@
   function paper(w) {
     const url = w.doi ? "https://doi.org/" + w.doi : w.arxiv ? "https://arxiv.org/abs/" + w.arxiv : w.links[0] && w.links[0].href;
     const extra = [
+      w.doi && ["Journal", "https://doi.org/" + w.doi],
       w.arxiv && ["arXiv:" + w.arxiv, "https://arxiv.org/abs/" + w.arxiv],
       w.arxiv && ["PDF", "https://arxiv.org/pdf/" + w.arxiv],
       !w.arxiv && w.pdf && ["PDF", w.pdf],
-      w.doi && ["DOI", "https://doi.org/" + w.doi],
       ...w.links.map((l) => [l.label, l.href])
     ].filter(Boolean);
     return el("li", null,
@@ -426,7 +480,15 @@
   }
   document.querySelector(".skip").addEventListener("click", (e) => { e.preventDefault(); main.focus(); });
   searchBox(topSearch, topInput, document.getElementById("list-top"));
-  if (CFG.LOGO) { const l = document.getElementById("logo"); l.src = CFG.LOGO; l.hidden = false; }
+  document.getElementById("site-line").textContent = CFG.SITE_LINE || "";
+  const themeButton = document.getElementById("theme"), root = document.documentElement;
+  const showTheme = () => { themeButton.textContent = root.dataset.theme === "dark" ? "Light theme" : "Dark theme"; };
+  themeButton.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch { /* the choice lasts for this visit */ }
+    showTheme();
+  });
+  showTheme();
   document.getElementById("channel").append(...[["YouTube", CFG.YOUTUBE_URL], ["Instagram", CFG.INSTAGRAM_URL]].filter((x) => safe(x[1])).map(([l, h]) => out(h, l)));
   window.addEventListener("hashchange", render);
   render();

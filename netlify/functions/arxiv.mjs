@@ -4,6 +4,7 @@
 //
 //   /api/arxiv?ids=hep-th/9711200,2006.06872     papers by arXiv number
 //   /api/arxiv?name=Philip W. Anderson           papers by author name
+//   /api/arxiv?title=Black hole explosions       papers by title
 
 const ID = /^(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?\/\d{7})$/;
 
@@ -16,7 +17,7 @@ const reply = (body, status, type, cache) =>
       ...(cache && {
         "Cache-Control": "public, max-age=3600",
         "Netlify-CDN-Cache-Control": "public, durable, s-maxage=86400, stale-while-revalidate=604800",
-        "Netlify-Vary": "query=ids|name",
+        "Netlify-Vary": "query=ids|name|title",
       }),
     },
   });
@@ -39,13 +40,18 @@ export default async (req) => {
     out.set("sortBy", "submittedDate");
     out.set("sortOrder", "descending");
     out.set("max_results", "50");
+  } else if (q.get("title")) {
+    const words = q.get("title").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+    if (words.length < 2 || words.length > 40) return reply("Bad title", 400, "text/plain");
+    out.set("search_query", `ti:"${words.join(" ")}"`);
+    out.set("max_results", "5");
   } else {
-    return reply("Give ids or name", 400, "text/plain");
+    return reply("Give ids, name or title", 400, "text/plain");
   }
 
   try {
     const r = await fetch("https://export.arxiv.org/api/query?" + out, {
-      headers: { "User-Agent": `PhysicistLibrary/1.0 (${process.env.URL || "local"})` },
+      headers: { "User-Agent": `PhysIndex/1.0 (${process.env.URL || "local"})` },
       signal: AbortSignal.timeout(9000),
     });
     const text = await r.text();

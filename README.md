@@ -1,6 +1,6 @@
-# Physicist Library, Relative Physics
+# PhysIndex, by Relative Physics
 
-A website that shows a physicist's photo, biography, key dates, institutions, advisor and students,
+A website where you search a physicist or a paper. It shows a physicist's photo, biography, key dates, institutions, advisor and students,
 awards, main work and papers. All information is loaded live when a visitor opens a page.
 There is nothing to build or update.
 
@@ -30,7 +30,8 @@ Everything else is the same.
 
 Edit `js/config.js` on GitHub (pencil icon, then Commit changes). Netlify publishes the change by itself.
 
-- `YOUTUBE_URL`, `INSTAGRAM_URL`, `LOGO`: channel links and logo.
+- `SITE_NAME`, `SITE_LINE`, `YOUTUBE_URL`, `INSTAGRAM_URL`: site name and channel links.
+- The logo is in `index.html`, with copies in `logo.svg` and `logo-dark.svg`.
 - `HOME_PEOPLE`: names on the home page.
 - `MY_PHOTOS`: your own photos, for people without a free photo on Wikipedia. Upload the picture to `photos/`.
 
@@ -47,5 +48,4 @@ use your own free key: get it at https://openalex.org/settings/api, then in Netl
 - `js/sources.js`: requests to Wikipedia, Wikidata, OpenAlex, INSPIRE-HEP and arXiv
 - `js/app.js`: search, home page and physicist page
 - `netlify/functions/`: the arXiv relay and the optional OpenAlex key relay
-- `fonts/`: Computer Modern Unicode (SIL Open Font License)
 - `vendor/katex/`: KaTeX, for mathematics in titles (MIT License)

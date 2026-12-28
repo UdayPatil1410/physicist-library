@@ -174,7 +174,13 @@ window.Sources = (() => {
   async function photo(pg, facts) {
     const own = CFG.MY_PHOTOS && (CFG.MY_PHOTOS[pg.title] || CFG.MY_PHOTOS[pg.name]);
     if (own) return { src: own.file, credit: own.credit || "" };
-    const file = pg.image || (facts && facts.image);
+    // Wikipedia first, then Wikidata, then any Commons photo marked as showing this person.
+    let file = pg.image || (facts && facts.image);
+    if (!file && pg.qid) {
+      const d = await commons({ action: "query", list: "search", srnamespace: "6", srlimit: "10", srsearch: `haswbstatement:P180=${pg.qid} filetype:bitmap` }).catch(() => null);
+      const hit = d && d.query && d.query.search.find((x) => /\.(jpe?g|png|webp)$/i.test(x.title) && !/signature|grave|tomb|stamp|plaque|statue|bust|house/i.test(x.title));
+      if (hit) file = hit.title.replace(/^File:/, "");
+    }
     if (!file) return null;
     let src = pg.thumb, credit = "", link = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(file.replace(/ /g, "_"));
     try {
@@ -254,6 +260,17 @@ window.Sources = (() => {
     return out;
   }
 
+  // Shows present-day countries only: "India", not "British Raj" or "Dominion of India".
+  const COLONIAL = /british raj|british india|dominion of|presidency|company rule/i;
+  const FORMER = /empire|\breich\b|weimar|soviet|cisleithania|statelessness|confederation|czechoslovakia|yugoslavia|grand duchy|electorate|kingdom of (?!the netherlands$|denmark$)|republic of (venice|florence|genoa)|(east|west|nazi|occupied) germany|german democratic|second polish|austria-hungary|^prussia$/i;
+  function countries(list, description) {
+    const free = list.filter((x) => !COLONIAL.test(x.label));
+    const modern = free.filter((x) => !FORMER.test(x.label));
+    if (modern.length) return modern;
+    if (free.length) return free.filter((x) => x.label !== "Statelessness");
+    return list.length && /\bindian\b/i.test(description) ? [{ label: "India", title: "India" }] : [];
+  }
+
   async function facts(pg) {
     let ent = {};
     if (pg.qid) {
@@ -307,7 +324,7 @@ window.Sources = (() => {
       physicist: SCIENCE.test(pg.description) || wd("P106").some((x) => SCIENCE.test(x.label)),
       birth, death,
       birthPlace: one((first("P19") || {}).id), deathPlace: one((first("P20") || {}).id),
-      nationality: merge(wd("P27").map((x) => (x.label === "Statelessness" ? { ...x, label: "Stateless" } : x)), wd("P27").length ? [] : B.nation.map((x) => ({ label: cap(x.text) }))),
+      nationality: merge(countries(wd("P27"), pg.description), wd("P27").length ? [] : countries(B.nation.map((x) => ({ label: cap(x.text) })), pg.description)),
       fields: merge(wd("P101"), wb("fields")),
       education: (() => {
         const w = wd("P69", (c) => ({ degree: (L.get((qual(c, "P512") || {}).id) || {}).label, start: qy(c, "P580"), end: qy(c, "P582") || qy(c, "P585") }));
@@ -349,12 +366,12 @@ window.Sources = (() => {
   const trim = (t) => (t || "Untitled").replace(/[\s,;.]+$/, "");
   const flip = (n) => { const [a, b] = (n || "").split(/,\s*/); return b ? `${b} ${a}` : a; };
   function fromInspire(h) {
-    const m = h.metadata, pub = (m.publication_info || []).find((x) => x.journal_title) || {};
+    const m = h.metadata, pubs = (m.publication_info || []).filter((x) => x.journal_title), pub = pubs.find((x) => !/reprint|translation|erratum|addendum/.test(x.material || "")) || pubs[0] || {};
     const titles = (m.titles || []).map((t) => t.title);
     const first = flip(m.first_author && m.first_author.full_name);
     return {
       title: trim(titles.find((t) => t !== t.toUpperCase()) || titles[0]),
-      year: (m.earliest_date || "").slice(0, 4),
+      year: String(pub.year || (m.earliest_date || "").slice(0, 4)),
       authors: first ? first + (m.author_count > 1 ? ` and ${m.author_count - 1} other${m.author_count > 2 ? "s" : ""}` : "") : "",
       venue: [pub.journal_title && pub.journal_title.replace(/\.(?=\S)/g, ". "), pub.journal_volume].filter(Boolean).join(" "),
       cited: m.citation_count, authorCount: m.author_count,
@@ -483,6 +500,68 @@ window.Sources = (() => {
     return { total: all.length, exact: false, live: true, items: all.slice((pageNo - 1) * PAGE, pageNo * PAGE) };
   }
 
-  return { PAGE, bareName, norm, wikiTitle, suggest, search, homePeople, page, facts, photo,
+  /* ---------- papers by title, arXiv number or DOI ---------- */
+  const STOP = new Set(["the", "a", "an", "of", "and", "or", "in", "on", "for", "to", "by", "with", "from", "is", "at", "as", "not"]);
+  const plainTitle = (t) => norm((t || "").replace(/<[^>]+>/g, " ").replace(/\\[a-z]+/gi, " ").replace(/[${}]/g, ""));
+  const tokens = (t) => plainTitle(t).split(" ").filter((w) => w && !STOP.has(w));
+  const lastName = (a) => norm((a || "").split(/ and \d+ other|,/)[0]).split(" ").pop();
+
+  function closeness(q, title) {
+    const a = new Set(tokens(q)), b = new Set(tokens(title));
+    if (!a.size || !b.size) return { cover: 0, same: 0 };
+    const both = [...a].filter((w) => b.has(w)).length;
+    return { cover: both / a.size, same: both / (a.size + b.size - both) };
+  }
+  const inspireTitle = (q, wild) => {
+    const w = plainTitle(q).split(" ").filter((x) => !["and", "or", "not"].includes(x)).slice(0, 14);
+    return w.length ? "t " + w.join(" ") + (wild ? "*" : "") : "";
+  };
+  async function suggestPapers(q) {
+    if (tokens(q).length < 2) return [];
+    const d = await inspire("literature", { q: inspireTitle(q, true), sort: "mostcited", size: "4", fields: FIELDS });
+    return d.hits.hits.map(fromInspire);
+  }
+  const openalexPaper = (w) => ({ ...fromOpenAlex(w), arxiv: (w.locations || []).map((l) => arxivId(l.landing_page_url)).find(Boolean) || fromOpenAlex(w).arxiv });
+  const OA_FIELDS = "id,doi,display_name,publication_year,cited_by_count,primary_location,best_oa_location,authorships,locations";
+
+  async function papers(q) {
+    const text = q.trim();
+    const arx = (text.match(/^(?:arxiv:\s*|https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf)\/)?(\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z]{2})?\/\d{7})(?:v\d+)?(?:\.pdf)?$/i) || [])[1];
+    const doi = !arx && (text.match(/10\.\d{4,9}\/[^\s?#]+/) || [])[0];
+    const iq = arx ? "arxiv:" + arx : doi ? "doi:" + doi : inspireTitle(text);
+    const jobs = [
+      iq ? inspire("literature", { q: iq, sort: "mostcited", size: "10", fields: FIELDS }).then((d) => d.hits.hits.map(fromInspire)) : [],
+      arx || doi ? openalex("works/doi:" + (doi || "10.48550/arXiv." + arx), { select: OA_FIELDS }).then((w) => [openalexPaper(w)]).catch(() => [])
+        : openalex("works", { search: plainTitle(text), per_page: "15", select: OA_FIELDS }).then((d) => d.results.map(openalexPaper))
+    ];
+    const done = await Promise.allSettled(jobs);
+    if (done.every((j) => j.status === "rejected")) throw done[0].reason;
+    const all = done.flatMap((j) => j.value || []);
+
+    const out = [];
+    for (const w of all) {
+      const twin = out.find((x) => (x.doi && w.doi && x.doi.toLowerCase() === w.doi.toLowerCase()) || (x.arxiv && x.arxiv === w.arxiv) ||
+        (plainTitle(x.title) === plainTitle(w.title) && Math.abs(x.year - w.year) <= 4 && (!x.authors || !w.authors || lastName(x.authors) === lastName(w.authors))));
+      if (!twin) { out.push({ ...w }); continue; }
+      for (const k of ["doi", "arxiv", "pdf", "venue", "authors"]) if (!twin[k] && w[k]) twin[k] = w[k];
+      twin.cited = Math.max(twin.cited || 0, w.cited || 0);
+      twin.links = [...twin.links, ...w.links.filter((l) => !twin.links.some((m) => m.label === l.label))];
+    }
+    const scored = out.map((w) => {
+      const c = arx || doi ? { cover: 1, same: 1 } : closeness(text, w.title);
+      return { ...w, same: c.same, cover: c.cover, score: c.cover * 4 + c.same * 6 + Math.log10((w.cited || 0) + 1) * 0.7 };
+    }).filter((w) => w.cover >= 0.6).sort((a, b) => b.score - a.score).slice(0, 12);
+
+    // Still no arXiv version for the best match: ask arXiv itself.
+    const top = scored[0];
+    if (top && !top.arxiv && top.same >= 0.6 && Number(top.year) >= 1991) {
+      const live = await relay({ title: plainTitle(top.title) }).catch(() => []);
+      const hit = live.find((w) => plainTitle(w.title) === plainTitle(top.title) && Math.abs(w.year - top.year) <= 4);
+      if (hit) top.arxiv = hit.arxiv;
+    }
+    return scored;
+  }
+
+  return { PAGE, papers, suggestPapers, wordCount: (q) => tokens(q).length, bareName, norm, wikiTitle, suggest, search, homePeople, page, facts, photo,
     findInspire, inspireWorks, inspireStats, findOpenAlex, openalexWorks, openalexStats, arxivWorks };
 })();
