@@ -525,7 +525,7 @@ window.Sources = (() => {
       authors: names.length > 3 ? `${names[0]} and ${names.length - 1} others` : names.join(", "),
       venue: (loc.source && loc.source.display_name) || "",
       type: w.type, names, abstract: openalexAbstract(w.abstract_inverted_index), cited: w.cited_by_count, doi: arxivId(w.doi) ? null : (w.doi || "").replace("https://doi.org/", ""), arxiv: arx,
-      pdf: oa.pdf_url && !/arxiv\.org/.test(oa.pdf_url) ? oa.pdf_url : null,
+      pdf: oa.pdf_url && !/arxiv\.org|\.(bib|ris|xml)$/i.test(oa.pdf_url) ? oa.pdf_url : null,
       links: [{ label: "OpenAlex", href: w.id }]
     };
   }

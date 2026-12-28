@@ -33,9 +33,9 @@
     return node;
   }
   function textWithMath(text) {
-    const parts = text.split(/(\$\$?[^$]+\$\$?|\\\([^)]*\\\))/);
+    const parts = text.split(/(\$\$?[^$]+\$\$?|\\\([\s\S]*?\\\))/);
     return parts.map((p) => {
-      const m = p.match(/^\$\$?([^$]+)\$\$?$/) || p.match(/^\\\(([^)]*)\\\)$/);
+      const m = p.match(/^\$\$?([^$]+)\$\$?$/) || p.match(/^\\\(([\s\S]*)\\\)$/);
       return m ? mathInto(el("span"), m[1]) : p;
     });
   }
