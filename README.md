@@ -1,6 +1,6 @@
-# PhysIndex, by Relative Physics
+# Science Atlas, by Relative Physics
 
-A website where you search a physicist or a paper. It shows a physicist's photo, biography, key dates, institutions, advisor and students,
+A website where you search a scientist or a paper. It shows a scientist's photo, biography, key dates, institutions, advisor and students,
 awards, main work and papers. All information is loaded live when a visitor opens a page.
 There is nothing to build or update.
 

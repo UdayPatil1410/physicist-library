@@ -1,4 +1,4 @@
-/* What the visitor sees: routing, search box, home page and physicist page. */
+/* What the visitor sees: routing, search box, home page and scientist page. */
 (() => {
   "use strict";
   const CFG = window.LIBRARY_CONFIG, S = window.Sources;
@@ -169,9 +169,9 @@
   /* ---------- home ---------- */
   function home(id) {
     document.title = CFG.SITE_NAME;
-    const input = el("input", { id: "q-home", type: "search", placeholder: "Name of a physicist or title of a paper", autocomplete: "off", spellcheck: "false", role: "combobox", "aria-expanded": "false", "aria-autocomplete": "list", "aria-controls": "list-home" });
+    const input = el("input", { id: "q-home", type: "search", placeholder: "Name of a scientist or title of a paper", autocomplete: "off", spellcheck: "false", role: "combobox", "aria-expanded": "false", "aria-autocomplete": "list", "aria-controls": "list-home" });
     const list = el("ul", { class: "suggest", id: "list-home", role: "listbox", "aria-label": "Suggestions", hidden: true });
-    const form = el("form", { class: "search search-large", role: "search" }, el("label", { class: "visually-hidden", for: "q-home" }, "Search a physicist or a paper"), input, el("button", { type: "submit" }, "Search"), list);
+    const form = el("form", { class: "search search-large", role: "search" }, el("label", { class: "visually-hidden", for: "q-home" }, "Search a scientist or a paper"), input, el("button", { type: "submit" }, "Search"), list);
     searchBox(form, input, list);
 
     const grid = el("ul", { class: "people" });
@@ -179,13 +179,13 @@
     draw(CFG.HOME_PEOPLE.map((title) => ({ title })));
     const example = (text, hash) => el("a", { href: hash }, text);
     main.replaceChildren(el("div", { class: "home" },
-      el("section", { class: "home-head" }, el("h1", null, "Physicists and their papers"), form,
-        el("p", { class: "examples" }, "Try ", example("Paul Dirac", route("Paul Dirac")), ", ", example("Amal Kumar Raychaudhuri", route("Amal Kumar Raychaudhuri")), " or the paper ", example("Particle creation by black holes", "#/search/Particle%20creation%20by%20black%20holes"), ".")),
-      el("section", { class: "home-people" }, el("h2", null, "Physicists"), grid)));
+      el("section", { class: "home-head" }, el("h1", null, "Scientists and their papers"), form,
+        el("p", { class: "examples" }, "Try ", example("Paul Dirac", route("Paul Dirac")), ", ", example("Marie Curie", route("Marie Curie")), " or the paper ", example("Particle creation by black holes", "#/search/Particle%20creation%20by%20black%20holes"), ".")),
+      el("section", { class: "home-people" }, el("h2", null, "Scientists"), grid)));
     S.homePeople(CFG.HOME_PEOPLE).then((p) => { if (id === visit) draw(p); }).catch(() => {});
   }
 
-  /* ---------- search results: papers and physicists ---------- */
+  /* ---------- search results: papers and scientists ---------- */
   function paperCard(w, best) {
     const journal = w.doi && !/^10\.48550\//i.test(w.doi) ? "https://doi.org/" + w.doi : null;
     const row = (label, value) => el("div", null, el("dt", null, label), el("dd", null, value));
@@ -200,29 +200,40 @@
   }
   async function results(q, id, note) {
     document.title = `${q} · ${CFG.SITE_NAME}`;
-    const peopleBox = el("section", null, el("h2", null, "Physicists"), loading("Searching Wikipedia…"));
+    const peopleBox = el("section", null, el("h2", null, "Scientists"), loading("Searching Wikipedia…"));
     const papersBox = el("section", null, el("h2", null, "Papers"), loading("Searching papers…"));
     const body = el("div", null, peopleBox, papersBox);
     main.replaceChildren(el("div", { class: "results" }, el("h1", null, "Search results"), el("p", { class: "muted" }, note || `For “${q}”`), body));
     const fill = (box, title, ...kids) => { if (id === visit) box.replaceChildren(el("h2", null, title), ...kids); };
 
-    const findPeople = S.search(q).then((found) => {
-      fill(peopleBox, "Physicists", found.length ? el("ul", { class: "result-list" }, found.slice(0, 12).map((p) => el("li", null, el("a", { href: route(p.title) }, portrait(p, "small"), el("span", { class: "s-text" }, el("span", { class: "s-name" }, p.title), el("span", { class: "s-desc" }, p.description))))))
-        : el("p", { class: "status" }, "No physicist with this name was found on the English Wikipedia."));
-      return found;
-    }).catch(() => { fill(peopleBox, "Physicists", problem("Wikipedia did not answer.", () => results(q, id, note))); return []; });
+    const [who, what] = [S.search(q), S.papers(q)];
+    who.catch(() => {}); what.catch(() => {});
+    let people = { people: [], named: false, blocked: null };
+    try {
+      people = await who;
+      if (id !== visit) return;
+      if (people.blocked && !people.named) return body.replaceChildren(notScientist(people.blocked));
+      fill(peopleBox, "Scientists", people.people.length ? el("ul", { class: "result-list" }, people.people.slice(0, 12).map((p) => el("li", null, el("a", { href: route(p.title) }, portrait(p, "small"), el("span", { class: "s-text" }, el("span", { class: "s-name" }, p.title), el("span", { class: "s-desc" }, p.description))))))
+        : el("p", { class: "status" }, "No scientist with this name was found on the English Wikipedia."));
+    } catch { fill(peopleBox, "Scientists", problem("Wikipedia did not answer.", () => results(q, id, note))); }
 
-    const findPapers = S.papers(q).then((found) => {
-      if (!found.length) return fill(papersBox, "Papers", el("p", { class: "status" }, "No paper with this title was found."), out("https://scholar.google.com/scholar?q=" + encodeURIComponent(q), "Search Google Scholar")), found;
-      const best = found[0].same >= 0.6 && S.wordCount(q) > 1 || /\d{4}/.test(q) && found[0].same === 1;
+    try {
+      const found = await what;
+      const best = found.length > 0 && (found[0].same >= 0.6 && S.wordCount(q) > 1 || /\d{4}/.test(q) && found[0].same === 1);
+      // A scientist's name was typed, not a paper's title.
+      if (people.named && !(best && S.wordCount(q) > 2)) return papersBox.remove();
+      if (!found.length) return fill(papersBox, "Papers", el("p", { class: "status" }, "No paper with this title was found."));
       fill(papersBox, "Papers", el("div", { class: "paper-list" }, found.map((w, i) => paperCard(w, best && i === 0))));
-      if (best && id === visit) body.prepend(papersBox); // a paper title was typed: show it first
-      return found;
-    }).catch(() => fill(papersBox, "Papers", problem("The paper databases did not answer.", () => results(q, id, note))));
-    await Promise.all([findPeople, findPapers]);
+      if (best && id === visit) { body.prepend(papersBox); if (!people.people.length) peopleBox.remove(); }
+    } catch { fill(papersBox, "Papers", problem("The paper databases did not answer.", () => results(q, id, note))); }
+  }
+  function notScientist(name) {
+    return el("div", { class: "notice" }, el("h2", null, `${name} is not listed as a scientist`),
+      el("p", null, `${CFG.SITE_NAME} covers scientists from every field, and their papers. It has no pages for other people.`),
+      el("p", null, el("a", { href: "#/" }, "Go to the home page")));
   }
 
-  /* ---------- physicist page ---------- */
+  /* ---------- scientist page ---------- */
   const person = (x) => (x.title ? el("a", { href: route(x.title) }, x.label) : x.label);
   const topic = (x) => (x.title ? out(wikiUrl(x.title), x.label) : x.label);
   const span = (x) => (x.start || x.end ? (x.start && x.end ? (x.start === x.end ? `${x.start}` : `${x.start}–${x.end}`) : x.start ? `From ${x.start}` : `Until ${x.end}`) : x.year ? String(x.year) : "");
@@ -294,6 +305,14 @@
     if (pg.disambiguation) return results(name, id, "Several people share this name.");
     document.title = `${pg.name} · ${CFG.SITE_NAME}`;
 
+    // Scientists only. When the short description does not settle it, the facts are read first.
+    if (!S.isScience(pg.description)) {
+      let f;
+      try { f = await S.facts(pg); } catch { if (id === visit) main.replaceChildren(el("div", { class: "results" }, el("h1", null, pg.name), problem("Wikidata did not answer.", () => show(title, id)))); return; }
+      if (id !== visit) return;
+      if (!f.human) return results(pg.name, id, `“${pg.title}” is an article about something other than a person. These results match your search.`);
+      if (!f.scientist) return main.replaceChildren(el("div", { class: "results" }, notScientist(pg.name)));
+    }
     const bio = biography(pg), more = bio.splice(4);
     const bioBox = el("div", { class: "bio" }, bio.length ? bio : el("p", { class: "status" }, "Wikipedia has no introduction for this article."));
     if (more.length) { const b = el("button", { type: "button", class: "text-button", onclick: () => { b.replaceWith(...more); } }, "Read more"); bioBox.append(b); }
@@ -325,7 +344,6 @@
       infoTable(info, figure, f);
       setPhoto(pg, figure, f, id);
       factsBox.replaceChildren(...[
-        !f.physicist && el("p", { class: "muted" }, "Wikidata does not list this person as a physicist, so some sections may be empty."),
         f.work.length && block("Main work", shortList(f.work, 10, (x) => el("li", null, topic(x), x.description && el("span", { class: "s-desc" }, ": " + x.description)), "bullets")),
         lineage(pg, f), keyDates(f),
         f.awards.length && block("Awards", shortList(f.awards, 12, dated(topic), "bullets two"))
@@ -383,25 +401,28 @@
       w.cited !== undefined && el("span", { class: "p-cited" }, el("b", null, count(w.cited)), w.cited === 1 ? " citation" : " citations"));
   }
 
-  function papersSection(slot, pg, f, id) {
-    const state = { pg, facts: f, insp: undefined, oa: undefined };
-    let inspJob, oaJob;
-    const findInsp = () => (inspJob = inspJob || S.findInspire(pg, f).then((r) => (state.insp = r)).catch((e) => { inspJob = null; throw e; }));
-    const findOa = () => (oaJob = oaJob || findInsp().catch(() => null).then((i) => S.findOpenAlex(pg, f, i)).then((r) => (state.oa = r)).catch((e) => { oaJob = null; throw e; }));
-    const guess = "These papers were matched by name only, so papers by someone with the same name may appear.";
-
+  async function papersSection(slot, pg, f, id) {
+    const body = el("div", null, loading("Confirming which papers belong to this person…"));
+    slot.replaceChildren(block("Papers", body));
+    const scholar = () => out(f.ids.scholar ? `https://scholar.google.com/citations?user=${encodeURIComponent(f.ids.scholar)}` : `https://scholar.google.com/scholar?q=author%3A%22${encodeURIComponent(pg.name)}%22`, "Search Google Scholar");
+    let who;
+    try { who = await S.identify(pg, f); }
+    catch (e) {
+      if (id === visit) body.replaceChildren(problem(e.status === 429 ? "The free daily limit of OpenAlex is used up on this connection. It resets at midnight UTC." : "The paper databases did not answer.", () => papersSection(slot, pg, f, id)));
+      return;
+    }
+    if (id !== visit) return;
     const TABS = [
-      { key: "oa", label: "OpenAlex", sorts: true, ref: findOa, works: S.openalexWorks, stats: S.openalexStats, none: "OpenAlex has no author with this name.",
-        note: (r) => (r.exact ? "Author and citation data in OpenAlex are assembled automatically and can contain mistakes." : guess) },
-      { key: "insp", label: "INSPIRE-HEP", sorts: true, ref: findInsp, works: S.inspireWorks, stats: S.inspireStats, none: "INSPIRE-HEP has no papers by this person. It covers high-energy physics, gravitation and related fields.",
-        note: (r) => (r.exact ? "" : guess) },
-      { key: "arx", label: "arXiv preprints", sorts: false, ref: async () => { await findInsp().catch(() => null); await findOa().catch(() => null); return { url: `https://arxiv.org/search/?searchtype=author&query=${encodeURIComponent(pg.name)}` }; },
-        works: (r, s, n) => S.arxivWorks(state, n), none: "No arXiv preprints were found for this person." }
-    ];
+      who.oa && { label: "All fields (OpenAlex)", sorts: true, url: who.oa.url, works: (sort, n) => S.openalexWorks(who.oa, sort, n, pg, f) },
+      who.insp && { label: "INSPIRE-HEP", sorts: true, url: who.insp.url, works: (sort, n) => S.inspireWorks(who.insp, sort, n, pg, f) },
+      (who.oa || who.insp) && !(f.death && f.death.year < 1991) && { label: "arXiv preprints", arxiv: true, url: `https://arxiv.org/search/?searchtype=author&query=${encodeURIComponent(pg.name)}`, works: (sort, n) => S.arxivWorks(who, n) }
+    ].filter(Boolean);
+    if (!TABS.length) return body.replaceChildren(el("p", null, `No papers are listed, because none could be confirmed as written by ${pg.name}. `, scholar(), "."));
+
     const tabs = el("div", { class: "tabs", role: "tablist", "aria-label": "Source of papers" });
     const panels = TABS.map((t, i) => {
-      const panel = el("div", { role: "tabpanel", id: "panel-" + t.key, "aria-labelledby": "tab-" + t.key, hidden: true });
-      const tab = el("button", { type: "button", role: "tab", id: "tab-" + t.key, "aria-controls": panel.id, "aria-selected": "false", tabindex: "-1", onclick: () => pick(i) }, t.label);
+      const panel = el("div", { role: "tabpanel", id: "panel-" + i, "aria-labelledby": "tab-" + i, hidden: true });
+      const tab = el("button", { type: "button", role: "tab", id: "tab-" + i, "aria-controls": panel.id, "aria-selected": "false", tabindex: "-1", onclick: () => pick(i) }, t.label);
       tabs.append(tab);
       return { ...t, panel, tab, started: false };
     });
@@ -416,51 +437,33 @@
       if (!panels[i].started) { panels[i].started = true; start(panels[i], "cited"); }
     }
     async function start(t, sort) {
-      const again = () => start(t, sort);
-      t.panel.replaceChildren(loading(`Reading ${t.key === "arx" ? "arXiv" : t.label}…`));
-      let ref, firstPage;
-      try {
-        ref = await t.ref();
-        if (id !== visit) return;
-        if (!ref) return t.panel.replaceChildren(el("p", { class: "status" }, t.none));
-        firstPage = await t.works(ref, sort, 1);
-      } catch (e) {
-        if (id !== visit) return;
-        const spent = t.key === "oa" && e.status === 429;
-        if (t.key === "arx") return t.panel.replaceChildren(problem("arXiv could not be reached from this site.", again), el("p", null, out(ref ? ref.url : "https://arxiv.org/", "Search this author on arXiv")));
-        return t.panel.replaceChildren(problem(spent ? "The free daily limit of OpenAlex is used up on this connection. It resets at midnight UTC." : `${t.label} did not answer.`, again));
-      }
-      if (id !== visit) return;
-      if (firstPage.early) return t.panel.replaceChildren(el("p", { class: "status" }, `arXiv opened in 1991, after ${pg.name} died, so there are no preprints to list.`));
-      if (!firstPage.items.length) return t.panel.replaceChildren(el("p", { class: "status" }, t.none), t.key === "arx" ? el("p", null, out(ref.url, "Search this author on arXiv")) : "");
-
-      const stats = el("p", { class: "stats" }, `${count(firstPage.total)} ${t.key === "arx" ? "preprint" : "paper"}${firstPage.total === 1 ? "" : "s"}`);
-      if (t.stats) t.stats(ref).then((s) => { stats.append(` · ${count(s.citations)} citations`, s.h ? ` · h-index ${s.h}` : ""); }).catch(() => {});
-      const sorter = t.sorts && el("label", { class: "sort" }, "Sort by ", el("select", { onchange: (e) => start(t, e.target.value).then(() => { const s = t.panel.querySelector("select"); if (s) s.focus(); }) },
-        el("option", { value: "cited", selected: sort === "cited" }, "Most cited"), el("option", { value: "newest", selected: sort === "newest" }, "Newest")));
-      const noteText = t.key === "arx"
-        ? (firstPage.via ? (firstPage.live ? (firstPage.exact ? `Newest first. The author was identified through ${firstPage.via}.` : `Newest first. Listed through ${firstPage.via}.`) : `Newest first. Listed through ${firstPage.via}, because arXiv itself could not be reached.`) + (firstPage.exact ? "" : " " + guess) : guess)
-        : t.note(ref);
-      const list = el("ol", { class: "papers" }, firstPage.items.map(paper));
-      const foot = el("div", { class: "more" });
-      let pageNo = 1;
-      const moreButton = () => (pageNo * S.PAGE < Math.min(firstPage.total, 10000) ? el("button", { type: "button", class: "button", onclick: next }, "Show more papers") : "");
+      t.panel.replaceChildren(loading("Loading papers…"));
+      let pageNo = 1, first;
+      const list = el("ol", { class: "papers" }), foot = el("div", { class: "more" });
+      // Some pages hold no confirmed paper: read on until one does.
+      const nextPage = async () => { let d; do { d = await t.works(sort, pageNo++); } while (!d.items.length && d.more && pageNo < 6); return d; };
+      const moreButton = (d) => (d.more ? el("button", { type: "button", class: "button", onclick: next }, "Show more papers") : "");
       async function next() {
         foot.replaceChildren(loading("Loading…"));
+        const at = pageNo;
         try {
-          const d = await t.works(ref, sort, pageNo + 1);
-          pageNo++;
-          const fresh = d.items.map(paper);
-          list.append(...fresh);
-          foot.replaceChildren(moreButton());
+          const d = await nextPage(), fresh = d.items.map(paper);
+          list.append(...fresh); foot.replaceChildren(moreButton(d));
           const a = fresh[0] && fresh[0].querySelector("a"); if (a) a.focus({ preventScroll: true });
-        } catch { foot.replaceChildren(problem("The next papers could not be loaded.", next)); }
+        } catch { pageNo = at; foot.replaceChildren(problem("The next papers could not be loaded.", next)); }
       }
-      foot.append(moreButton());
-      t.panel.replaceChildren(el("div", { class: "bar" }, stats, sorter || ""), noteText ? el("p", { class: "muted small" }, noteText) : "", list, foot,
-        el("p", { class: "source" }, out(ref.url, t.key === "arx" ? "Search this author on arXiv" : `See this author on ${t.label}`)));
+      try { first = await nextPage(); }
+      catch { if (id === visit) t.panel.replaceChildren(problem("The papers could not be loaded.", () => start(t, sort))); return; }
+      if (id !== visit) return;
+      const see = el("p", { class: "source" }, out(t.url, t.arxiv ? "Search this author on arXiv" : "See the author's profile at the source"));
+      if (!first.items.length) return t.panel.replaceChildren(el("p", { class: "status" }, t.arxiv ? "No arXiv preprints by this person were found." : "No confirmed papers were found here."), see);
+      const sorter = t.sorts ? el("label", { class: "sort" }, "Sort by ", el("select", { onchange: (e) => start(t, e.target.value).then(() => { const x = t.panel.querySelector("select"); if (x) x.focus(); }) },
+        el("option", { value: "cited", selected: sort === "cited" }, "Most cited"), el("option", { value: "newest", selected: sort === "newest" }, "Newest"))) : "";
+      const note = t.arxiv ? (first.live ? "Newest first." : "Newest first. Abstracts are missing, because arXiv could not be reached.") : `Only papers with ${pg.name} as an author.`;
+      list.append(...first.items.map(paper)); foot.append(moreButton(first));
+      t.panel.replaceChildren(el("div", { class: "bar" }, el("p", { class: "muted small" }, note), sorter), list, foot, see);
     }
-    slot.replaceChildren(block("Papers", tabs, panels.map((p) => p.panel)));
+    body.replaceChildren(tabs, ...panels.map((p) => p.panel));
     pick(0);
   }
 

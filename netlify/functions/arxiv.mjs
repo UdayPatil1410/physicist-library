@@ -51,7 +51,7 @@ export default async (req) => {
 
   try {
     const r = await fetch("https://export.arxiv.org/api/query?" + out, {
-      headers: { "User-Agent": `PhysIndex/1.0 (${process.env.URL || "local"})` },
+      headers: { "User-Agent": `ScienceAtlas/1.0 (${process.env.URL || "local"})` },
       signal: AbortSignal.timeout(9000),
     });
     const text = await r.text();

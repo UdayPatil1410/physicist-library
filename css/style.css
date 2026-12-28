@@ -184,3 +184,7 @@ details p { margin-top: 6px; max-width: 80ch; }
   .p-cited b { display: inline; font-size: .9rem; }
   .tools { gap: 12px; }
 }
+
+.notice { border: 1px solid var(--rule); background: var(--soft); border-radius: 4px; padding: 22px 24px; margin-top: 24px; }
+.notice h2 { font-size: 1.3rem; border: 0; margin: 0; padding: 0; }
+.notice p { margin-top: 10px; }
