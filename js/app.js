@@ -19,7 +19,19 @@
   }
   const safe = (u) => (/^https?:\/\//i.test(u || "") ? u : null);
   const out = (href, label, cls) => el("a", { href: safe(href), class: cls, target: "_blank", rel: "noopener" }, label);
-  const route = (title) => "#/" + encodeURIComponent(title.replace(/ /g, "_")).replace(/%2C/g, ",");
+  const route = (title) => "/scientist/" + encodeURIComponent(title.replace(/ /g, "_")).replace(/%2C/g, ",");
+  const searchRoute = (q) => "/search?q=" + encodeURIComponent(q);
+  const here = () => location.pathname + location.search;
+  function navigate(path) { if (path !== here()) history.pushState(null, "", path); render(true); }
+  // Title, description and address of the current page, for browser tabs and search engines.
+  function describe(title, { path, text, hidden } = {}) {
+    document.title = title;
+    const tag = (find, make, set) => { let n = document.head.querySelector(find); if (!n) { n = make(); document.head.append(n); } set(n); };
+    document.head.querySelectorAll('link[rel="canonical"], meta[name="robots"]').forEach((n) => n.remove());
+    if (path) document.head.append(el("link", { rel: "canonical", href: location.origin + path }));
+    if (hidden) document.head.append(el("meta", { name: "robots", content: "noindex" }));
+    tag('meta[name="description"]', () => el("meta", { name: "description" }), (n) => n.setAttribute("content", text || CFG.DESCRIPTION));
+  }
   const wikiUrl = (title) => "https://en.wikipedia.org/wiki/" + encodeURIComponent(title.replace(/ /g, "_"));
   const count = (n) => Number(n || 0).toLocaleString("en");
   const loading = (text) => el("p", { class: "status", role: "status" }, text);
@@ -100,7 +112,7 @@
   function searchBox(form, input, list) {
     let items = [], active = -1, timer, turn = 0;
     const close = () => { list.hidden = true; active = -1; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
-    const go = (hash) => { close(); clearTimeout(timer); turn++; input.blur(); if (location.hash === hash) render(); else location.hash = hash; };
+    const go = (hash) => { close(); clearTimeout(timer); turn++; input.blur(); navigate(hash); };
     const mark = (i) => {
       active = i;
       [...list.children].forEach((li, k) => li.setAttribute("aria-selected", String(k === i)));
@@ -113,7 +125,7 @@
       const kept = active >= 0 && items[active] ? items[active].hash : null;
       items = [
         ...people.map((p) => ({ hash: route(p.title), title: p.title, row: [portrait(p, "mini"), el("span", { class: "s-text" }, el("span", { class: "s-name" }, p.title), el("span", { class: "s-desc" }, p.description))] })),
-        ...papers.map((w) => ({ hash: "#/search/" + encodeURIComponent(w.title.replace(/\$/g, "")), row: [el("span", { class: "tag" }, "Paper"), el("span", { class: "s-text" }, el("span", { class: "s-name" }, rich(w.title)), el("span", { class: "s-desc" }, [w.authors, w.year].filter(Boolean).join(", ")))] }))
+        ...papers.map((w) => ({ hash: searchRoute(w.title.replace(/\$/g, "")), row: [el("span", { class: "tag" }, "Paper"), el("span", { class: "s-text" }, el("span", { class: "s-name" }, rich(w.title)), el("span", { class: "s-desc" }, [w.authors, w.year].filter(Boolean).join(", ")))] }))
       ];
       list.replaceChildren(...items.map((x, i) => option(i, x.hash, x.row)));
       list.hidden = !items.length;
@@ -144,7 +156,7 @@
       if (!q) return;
       if (active >= 0) return go(items[active].hash);
       const exact = items.find((p) => p.title && S.norm(S.bareName(p.title)) === S.norm(q));
-      go(exact ? route(exact.title) : "#/search/" + encodeURIComponent(q));
+      go(exact ? route(exact.title) : searchRoute(q));
     });
   }
 
@@ -168,7 +180,7 @@
 
   /* ---------- home ---------- */
   function home(id) {
-    document.title = CFG.SITE_NAME;
+    describe(CFG.HOME_TITLE, { path: "/" });
     const input = el("input", { id: "q-home", type: "search", placeholder: "Name of a scientist or title of a paper", autocomplete: "off", spellcheck: "false", role: "combobox", "aria-expanded": "false", "aria-autocomplete": "list", "aria-controls": "list-home" });
     const list = el("ul", { class: "suggest", id: "list-home", role: "listbox", "aria-label": "Suggestions", hidden: true });
     const form = el("form", { class: "search search-large", role: "search" }, el("label", { class: "visually-hidden", for: "q-home" }, "Search a scientist or a paper"), input, el("button", { type: "submit" }, "Search"), list);
@@ -180,7 +192,7 @@
     const example = (text, hash) => el("a", { href: hash }, text);
     main.replaceChildren(el("div", { class: "home" },
       el("section", { class: "home-head" }, el("h1", null, "Scientists and their papers"), form,
-        el("p", { class: "examples" }, "Try ", example("Paul Dirac", route("Paul Dirac")), ", ", example("Marie Curie", route("Marie Curie")), " or the paper ", example("Particle creation by black holes", "#/search/Particle%20creation%20by%20black%20holes"), ".")),
+        el("p", { class: "examples" }, "Try ", example("Paul Dirac", route("Paul Dirac")), ", ", example("Marie Curie", route("Marie Curie")), " or the paper ", example("Particle creation by black holes", searchRoute("Particle creation by black holes")), ".")),
       el("section", { class: "home-people" }, el("h2", null, "Scientists"), grid)));
     S.homePeople(CFG.HOME_PEOPLE).then((p) => { if (id === visit) draw(p); }).catch(() => {});
   }
@@ -204,7 +216,7 @@
       abstractOf(w, best));
   }
   async function results(q, id, note) {
-    document.title = `${q} · ${CFG.SITE_NAME}`;
+    describe(`${q} · ${CFG.SITE_NAME}`, { hidden: true });
     const peopleBox = el("section", null, el("h2", null, "Scientists"), loading("Searching Wikipedia…"));
     const papersBox = el("section", null, el("h2", null, "Papers"), loading("Searching papers…"));
     const body = el("div", null, peopleBox, papersBox);
@@ -235,7 +247,7 @@
   function notScientist(name) {
     return el("div", { class: "notice" }, el("h2", null, `${name} is not listed as a scientist`),
       el("p", null, `${CFG.SITE_NAME} covers scientists from every field, and their papers. It has no pages for other people.`),
-      el("p", null, el("a", { href: "#/" }, "Go to the home page")));
+      el("p", null, el("a", { href: "/" }, "Go to the home page")));
   }
 
   /* ---------- scientist page ---------- */
@@ -300,15 +312,26 @@
 
   async function show(title, id) {
     const name = S.bareName(title.replace(/_/g, " "));
-    document.title = `${name} · ${CFG.SITE_NAME}`;
-    main.replaceChildren(el("div", { class: "results" }, el("h1", null, name), loading("Reading Wikipedia…")));
+    // The server may have sent the introduction already: keep it until the full page is ready.
+    const ready = main.querySelector("[data-ready]");
+    if (ready) ready.removeAttribute("data-ready");
+    else {
+      describe(`${name} · ${CFG.SITE_NAME}`);
+      main.replaceChildren(el("div", { class: "results" }, el("h1", null, name), loading("Reading Wikipedia…")));
+    }
     let pg;
     try { pg = await S.page(title.replace(/_/g, " ")); }
-    catch { if (id === visit) main.replaceChildren(el("div", { class: "results" }, el("h1", null, name), problem("Wikipedia did not answer.", () => show(title, id)))); return; }
+    catch {
+      if (id !== visit) return;
+      const again = problem(ready ? "The rest of this page could not be loaded." : "Wikipedia did not answer.", () => show(title, id));
+      if (ready) ready.append(again);
+      else main.replaceChildren(el("div", { class: "results" }, el("h1", null, name), again));
+      return;
+    }
     if (id !== visit) return;
     if (!pg) return results(name, id, "There is no Wikipedia article with exactly this title.");
     if (pg.disambiguation) return results(name, id, "Several people share this name.");
-    document.title = `${pg.name} · ${CFG.SITE_NAME}`;
+    describe(`${pg.name} · ${CFG.SITE_NAME}`, { path: route(pg.title), text: `${pg.name}${pg.description ? ", " + pg.description : ""}: biography, key dates, awards, main work and papers with journal and arXiv links.` });
 
     // Scientists only. When the short description does not settle it, the facts are read first.
     if (!S.isScience(pg.description)) {
@@ -316,6 +339,7 @@
       try { f = await S.facts(pg); } catch { if (id === visit) main.replaceChildren(el("div", { class: "results" }, el("h1", null, pg.name), problem("Wikidata did not answer.", () => show(title, id)))); return; }
       if (id !== visit) return;
       if (!f.human) return results(pg.name, id, `“${pg.title}” is an article about something other than a person. These results match your search.`);
+      if (!f.scientist) describe(`${pg.name} · ${CFG.SITE_NAME}`, { hidden: true });
       if (!f.scientist) return main.replaceChildren(el("div", { class: "results" }, notScientist(pg.name)));
     }
     const bio = biography(pg), more = bio.splice(4);
@@ -476,14 +500,18 @@
   const topSearch = document.getElementById("search-top"), topInput = document.getElementById("q-top");
   function render(event) {
     const id = ++visit;
-    let path = location.hash.replace(/^#\/?/, "");
-    try { path = decodeURIComponent(path); } catch { /* use the address as written */ }
-    topSearch.hidden = !path;
+    // Older links look like #/Paul_Dirac.
+    const old = location.hash.match(/^#\/(search\/)?(.*)$/);
+    const read = (x) => { try { return decodeURIComponent(x); } catch { return x; } };
+    if (old) history.replaceState(null, "", !old[2] ? "/" : old[1] ? searchRoute(read(old[2])) : route(read(old[2])));
+    const q = location.pathname === "/search" ? (new URLSearchParams(location.search).get("q") || "").trim() : "";
+    const title = location.pathname.startsWith("/scientist/") ? read(location.pathname.slice(11)) : "";
+    topSearch.hidden = !q && !title;
     topInput.value = "";
     if (event) window.scrollTo(0, 0);
-    if (!path) home(id);
-    else if (path.startsWith("search/")) { topInput.value = path.slice(7); results(path.slice(7), id); }
-    else show(path, id);
+    if (q) { topInput.value = q; results(q, id); }
+    else if (title) show(title, id);
+    else home(id);
     if (event) main.focus({ preventScroll: true });
   }
   document.querySelector(".skip").addEventListener("click", (e) => { e.preventDefault(); main.focus(); });
@@ -498,6 +526,14 @@
   });
   showTheme();
   document.getElementById("channel").append(...[["YouTube", CFG.YOUTUBE_URL], ["Instagram", CFG.INSTAGRAM_URL]].filter((x) => safe(x[1])).map(([l, h]) => out(h, l)));
-  window.addEventListener("hashchange", render);
+  window.addEventListener("popstate", () => render(true));
+  // Links inside the site change the page without loading everything again.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a || a.target || a.origin !== location.origin || a.classList.contains("skip") || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.pathname !== "/" && a.pathname !== "/search" && !a.pathname.startsWith("/scientist/")) return;
+    e.preventDefault();
+    navigate(a.pathname + a.search);
+  });
   render();
 })();

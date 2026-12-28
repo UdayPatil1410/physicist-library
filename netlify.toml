@@ -15,3 +15,9 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Every search uses the same page. Scientist pages come from netlify/functions/scientist.mjs.
+[[redirects]]
+  from = "/search"
+  to = "/index.html"
+  status = 200

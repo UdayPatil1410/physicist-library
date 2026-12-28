@@ -20,11 +20,11 @@ There is nothing to build or update.
 Check it: open the site, search "Juan Maldacena", then **arXiv preprints**. The line under the count should say
 "identified through INSPIRE-HEP", and each preprint should have an **Abstract**.
 
-## GitHub Pages instead
+## Google
 
-Do steps 1 to 3 with a public repository, then **Settings > Pages > Deploy from a branch > main > / (root) > Save**.
-GitHub Pages cannot run the arXiv relay, so preprints are listed through INSPIRE-HEP or OpenAlex, and a few may lack an abstract.
-Everything else is the same.
+- `googlee7b655f327e71fc1.html` proves to Google Search Console that the site is yours. Do not delete it.
+- `sitemap.xml` lists the pages Google should read first. Add a line there for a new name on the home page.
+- Each scientist has an address such as `/scientist/Paul_Dirac`. These addresses need Netlify, so GitHub Pages does not work.
 
 ## Change something
 
@@ -47,5 +47,5 @@ use your own free key: get it at https://openalex.org/settings/api, then in Netl
 - `js/config.js`: settings
 - `js/sources.js`: requests to Wikipedia, Wikidata, OpenAlex, INSPIRE-HEP, Europe PMC and arXiv
 - `js/app.js`: search, home page and physicist page
-- `netlify/functions/`: the arXiv relay, the Europe PMC abstracts relay and the optional OpenAlex key relay
+- `netlify/functions/`: the scientist pages for search engines, the arXiv relay, the Europe PMC abstracts relay and the optional OpenAlex key relay
 - `vendor/katex/`: KaTeX, for mathematics in titles (MIT License)
