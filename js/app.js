@@ -186,6 +186,10 @@
   }
 
   /* ---------- search results: papers and scientists ---------- */
+  function abstractOf(w, open) {
+    if (w.abstract) return el("details", open ? { open: "" } : null, el("summary", null, "Abstract"), el("p", null, rich(w.abstract)));
+    return w.abstract === null && el("p", { class: "p-none" }, "No free abstract available");
+  }
   function paperCard(w, best) {
     const journal = w.doi && !/^10\.48550\//i.test(w.doi) ? "https://doi.org/" + w.doi : null;
     const row = (label, value) => el("div", null, el("dt", null, label), el("dd", null, value));
@@ -196,7 +200,8 @@
         row("Journal", journal ? out(journal, w.venue || "Read at the publisher") : el("span", { class: "muted" }, "No journal version found")),
         row("arXiv", w.arxiv ? [out("https://arxiv.org/abs/" + w.arxiv, "arXiv:" + w.arxiv), " ", out("https://arxiv.org/pdf/" + w.arxiv, "PDF", "pdf")]
           : el("span", { class: "muted" }, Number(w.year) < 1991 ? "Published before arXiv opened in 1991" : "No arXiv version found")),
-        !w.arxiv && w.pdf ? row("Free PDF", out(w.pdf, "Open the PDF")) : null));
+        !w.arxiv && w.pdf ? row("Free PDF", out(w.pdf, "Open the PDF")) : null),
+      abstractOf(w, best));
   }
   async function results(q, id, note) {
     document.title = `${q} · ${CFG.SITE_NAME}`;
@@ -396,8 +401,7 @@
       el("div", { class: "p-body" },
         el("h3", null, url ? out(url, rich(w.title)) : rich(w.title)),
         el("p", { class: "p-meta" }, [w.authors, w.venue].filter(Boolean).map((x, i) => [i ? ". " : "", x])),
-        w.abstract === null && el("p", { class: "p-none" }, "No free abstract available"),
-        w.abstract && el("details", null, el("summary", null, "Abstract"), el("p", null, rich(w.abstract))),
+        abstractOf(w),
         el("p", { class: "p-links" }, extra.map(([l, h]) => out(h, l)))),
       w.cited !== undefined && el("span", { class: "p-cited" }, el("b", null, count(w.cited)), w.cited === 1 ? " citation" : " citations"));
   }
