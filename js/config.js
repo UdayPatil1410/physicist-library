@@ -1,11 +1,11 @@
 /* ------------------------------------------------------------------
-   Settings for Science Atlas. This is the only file you need
+   Settings for PhysIndex. This is the only file you need
    to edit to change what appears on the site.
    ------------------------------------------------------------------ */
 window.LIBRARY_CONFIG = {
 
   // Name of the website, shown at the top and in the browser tab.
-  SITE_NAME: "Science Atlas",
+  SITE_NAME: "PhysIndex",
   SITE_LINE: "by Relative Physics",
 
   // Your channel links. Leave a link empty ("") to hide it.
