@@ -564,9 +564,10 @@ window.Sources = (() => {
     return d.results.map(openalexPaper).filter((w) => !NOT_PAPERS.test(w.type || "") && !NOT_TITLES.test(w.title))
       .filter((w) => { const k = plainTitle(w.title); return !seen.has(k) && seen.add(k); });
   };
+  const RESEARCH = "article|preprint|review|letter"; // not whole books, where many people wrote one chapter each
   // x: the choices made in the filter box.
   const choices = (x) => [x.field && "primary_topic.field.id:" + x.field, x.source && "primary_location.source.id:" + x.source,
-    x.type && "type:" + x.type, x.coauthor && "author.id:" + x.coauthor, x.free && "open_access.is_oa:true"].filter(Boolean);
+    (x.type || x.coauthor) && "type:" + (x.type || RESEARCH), x.coauthor && "author.id:" + x.coauthor, x.free && "open_access.is_oa:true"].filter(Boolean);
   const mine = (ref, f, x = {}) => {
     const [a, b] = active(f);
     return [`author.id:${ref.ids.join("|")}`, `publication_year:${Math.max(a, x.from || a)}-${Math.min(b, x.to || b)}`, ...choices(x)].join(",");
@@ -593,24 +594,33 @@ window.Sources = (() => {
   // Papers with more than 20 authors are left out: a list of a whole laboratory says little about who worked together.
   async function coauthors(ref, pg, f) {
     const by = new Map();
-    for (const g of await groups(mine(ref, f) + ",authors_count:<21", "authorships.author.id")) {
+    for (const g of await groups(mine(ref, f) + `,authors_count:<21,type:${RESEARCH}`, "authorships.author.id")) {
       if (ref.ids.includes(g.id) || !g.label || sameName(g.label, pg, f)) continue;
       const k = norm(g.label), x = by.get(k);
       if (x) { x.n += g.n; x.ids.push(g.id); } else by.set(k, { label: g.label, n: g.n, ids: [g.id] });
     }
     return [...by.values()].sort((a, b) => b.n - a.n).slice(0, 40).map((x) => ({ ...x, id: x.ids.join("|") }));
   }
-  // A co-author is linked to a page only when Wikidata records the same author number,
-  // or when the person is already known as an advisor or student.
-  async function linkPeople(list, f) {
-    const top = list.slice(0, 24), key = (n) => { const t = fold(plain(n)).split(" "); return t[t.length - 1] + " " + t[0][0]; };
+  // A co-author is linked to a page only when the person is a known advisor or student, or when the name
+  // leads to a scientist's Wikipedia article and one of the two articles links to the other.
+  async function linkPeople(list, pg, f) {
+    const top = list.slice(0, 40), key = (n) => { const t = fold(plain(n)).split(" "); return t[t.length - 1] + " " + t[0][0]; };
     const known = [...f.advisors, ...f.students, ...f.otherAdvisors, ...f.otherStudents].filter((x) => x.title);
     for (const x of top) { const k = known.filter((y) => key(y.label) === key(x.label)); if (k.length === 1) x.title = k[0].title; }
-    const ids = top.filter((x) => !x.title).flatMap((x) => x.ids);
-    if (!ids.length) return;
-    const d = await wikidata({ action: "query", list: "search", srnamespace: "0", srlimit: "30", srprop: "", srsearch: "haswbstatement:" + ids.map((i) => "P10283=" + i).join("|") });
-    const found = [...(await labels(d.query.search.map((x) => x.title))).values()].filter((x) => x.title && isScience(x.description));
-    for (const x of top) if (!x.title) { const k = found.filter((y) => key(y.label) === key(x.label)); if (k.length === 1) x.title = k[0].title; }
+    const open = top.filter((x) => !x.title && /^[^|#<>[\]{}]+ [^|#<>[\]{}]+$/.test(x.label));
+    if (!open.length) return;
+    const d = await wiki({ action: "query", titles: open.map((x) => x.label).join("|"), redirects: "1", prop: "description|pageprops|links", ppprop: "disambiguation", pltitles: pg.title, pllimit: "500" });
+    const moved = new Map([...(d.query.normalized || []), ...(d.query.redirects || [])].map((r) => [r.from, r.to])), by = new Map((d.query.pages || []).map((p) => [p.title, p]));
+    for (const x of open) {
+      let t = x.label;
+      for (let i = 0; i < 3 && moved.has(t); i++) t = moved.get(t);
+      const p = by.get(t);
+      if (p && !p.missing && !(p.pageprops && "disambiguation" in p.pageprops) && isScience(p.description) && t !== pg.title) x.page = p;
+    }
+    const found = open.filter((x) => x.page), unsure = found.filter((x) => !x.page.links);
+    const back = unsure.length ? await wiki({ action: "query", titles: pg.title, prop: "links", pltitles: unsure.map((x) => x.page.title).join("|"), pllimit: "500" }) : null;
+    const mentioned = new Set(back ? (back.query.pages[0].links || []).map((l) => l.title) : []);
+    for (const x of found) if (x.page.links || mentioned.has(x.page.title)) x.title = x.page.title;
   }
   const facets = async (ref, f) => {
     const [field, source, type] = await Promise.all(["primary_topic.field.id", "primary_location.source.id", "type"].map((g) => groups(mine(ref, f), g)));

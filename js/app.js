@@ -643,7 +643,7 @@
   }
   function coauthorBlock(people, tabs) {
     return block("Co-authors", shortList(people, 12, (x) => el("li", null, x.title ? el("a", { href: route(x.title) }, x.label) : x.label, " ",
-      el("button", { type: "button", class: "text-button count", "aria-label": `Show ${x.n} papers with ${x.label}`, onclick: () => tabs.filter({ coauthor: x.id }) }, `${x.n} paper${x.n === 1 ? "" : "s"}`)), "coauthors"));
+      el("button", { type: "button", class: "text-button count", "aria-label": `Show ${x.n === 1 ? "the paper" : x.n + " papers"} with ${x.label}`, onclick: () => tabs.filter({ coauthor: x.id }) }, `${x.n} paper${x.n === 1 ? "" : "s"}`)), "coauthors"));
   }
 
   async function papersSection(slot, pg, f, id, contents) {
@@ -671,7 +671,7 @@
     if (id !== visit) return;
     const draw = () => { explore.replaceChildren(...[bins.length > 1 && timelineBlock(bins, best, tabs), partners.length > 0 && coauthorBlock(partners, tabs)].filter(Boolean)); contents(); };
     draw();
-    S.linkPeople(partners, f).then(() => { if (id === visit && partners.some((x) => x.title)) { const old = explore.querySelector('[data-title="Co-authors"]'); if (old) old.replaceWith(coauthorBlock(partners, tabs)); contents(); } }).catch(() => {});
+    S.linkPeople(partners, pg, f).then(() => { if (id === visit && partners.some((x) => x.title)) { const old = explore.querySelector('[data-title="Co-authors"]'); if (old) old.replaceWith(coauthorBlock(partners, tabs)); contents(); } }).catch(() => {});
   }
 
   /* ---------- a paper's own page ---------- */
