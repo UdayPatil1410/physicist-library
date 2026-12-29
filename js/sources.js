@@ -582,7 +582,8 @@ window.Sources = (() => {
       return list ? { q: list.includes(" or ") ? `(${list})` : list, url: "https://inspirehep.net/literature?q=" + encodeURIComponent(list) } : null;
     };
     const [oa, found] = await Promise.all([inOpenAlex().catch(() => null), inInspire().catch(() => null)]);
-    f.aliases = uniq([...f.aliases, ...names]);
+    // Initials are left out: a bare "G." would also let Galina in.
+    f.aliases = uniq([...f.aliases, ...names.filter(Boolean).map((n) => n.split(/[\s,.]+/).filter((w) => w.length > 1).join(" "))]);
     return { oa, insp: found };
   }
   async function identify(pg, f) {
