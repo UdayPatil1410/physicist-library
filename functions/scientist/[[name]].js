@@ -20,7 +20,7 @@ const html = (body) => new Response(body, {
 
 async function introduction(title) {
   const ask = new URLSearchParams({ action: "query", format: "json", formatversion: "2", redirects: "1", prop: "extracts|description|pageprops", ppprop: "disambiguation", exintro: "1", explaintext: "1", titles: title });
-  const r = await fetch("https://en.wikipedia.org/w/api.php?" + ask, { headers: { "User-Agent": `PhysIndex/1.0 (${SITE})` }, signal: wait(4000), cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400, "300-599": 0 } } });
+  const r = await fetch("https://en.wikipedia.org/w/api.php?" + ask, { headers: { "User-Agent": `PhysIndex/1.0 (${SITE})` }, signal: wait(3000), cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400, "300-599": 0 } } });
   if (!r.ok) throw new Error("Wikipedia: " + r.status);
   const p = (await r.json()).query.pages[0];
   const about = p.description || "";
@@ -35,15 +35,15 @@ async function introduction(title) {
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
-  const shell = await (await env.ASSETS.fetch(new URL("/", url))).text();
+  const loading = env.ASSETS.fetch(new URL("/", url)).then((r) => r.text()), plainPage = () => loading.then(html);
   let title = "";
   try { title = decodeURIComponent(url.pathname.slice("/scientist/".length)).replace(/_/g, " ").trim(); } catch { /* not a readable address */ }
-  if (!title || title.length > 150 || /[|<>[\]{}#]/.test(title)) return html(shell);
+  if (!title || title.length > 150 || /[|<>[\]{}#]/.test(title)) return plainPage();
   let x;
-  try { x = await introduction(title); } catch (e) { console.log(title, e.message); return html(shell); }
-  if (!x) return html(shell);
+  try { x = await introduction(title); } catch (e) { console.log(title, e.message); return plainPage(); }
+  if (!x) return plainPage();
 
-  const link = SITE + route(x.title);
+  const shell = await loading, link = SITE + route(x.title);
   const heading = esc(`${x.name} · PhysIndex`), summary = esc(`${x.name}, ${x.about}: biography, key dates, awards, main work and papers with journal and arXiv links.`);
   const wiki = "https://en.wikipedia.org/wiki/" + encodeURIComponent(x.title.replace(/ /g, "_"));
   const body = `<div class="results" data-ready><h1>${esc(x.name)}</h1><p class="role">${esc(x.about)}</p><div class="bio">${x.text.map((t) => `<p>${esc(t)}</p>`).join("")}</div>` +

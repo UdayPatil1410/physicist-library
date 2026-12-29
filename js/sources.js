@@ -117,8 +117,8 @@ window.Sources = (() => {
     return list.slice(0, 8);
   }
   async function search(q) {
-    const prefix = await byPrefix(q).catch(() => []);
-    const all = rank(q, [...prefix, ...await byTitle(q, "~")]);
+    const [prefix, titled] = await Promise.all([byPrefix(q).catch(() => []), byTitle(q, "~")]);
+    const all = rank(q, [...prefix, ...titled]);
     const people = await scientists(all, 6);
     // The name of a known person who is not a scientist.
     const exact = prefix.find((p) => norm(bareName(p.title)) === norm(q));
@@ -152,7 +152,7 @@ window.Sources = (() => {
       description: cap(p.description || ""),
       qid: p.pageprops && p.pageprops.wikibase_item,
       disambiguation: Boolean(p.pageprops && "disambiguation" in p.pageprops),
-      image: p.pageimage, thumb: p.thumbnail && p.thumbnail.source,
+      image: p.pageimage, thumb: p.thumbnail && p.thumbnail.source, size: p.thumbnail && [p.thumbnail.width, p.thumbnail.height],
       doc, box: infobox(doc)
     };
   }
@@ -400,13 +400,14 @@ window.Sources = (() => {
 
   /* ---------- INSPIRE-HEP ---------- */
   async function findInspire(pg, f) {
-    for (const v of uniq([...f.ids.bai, pg.title.replace(/ /g, "_"), f.ids.orcid])) {
+    const values = uniq([...f.ids.bai, pg.title.replace(/ /g, "_"), f.ids.orcid]);
+    const found = await Promise.allSettled(values.map(async (v) => {
       const d = await inspire("authors", { q: `ids.value:"${v}"`, size: "2", fields: "ids,name,control_number" });
       const hit = (d.hits.hits || []).find((h) => (h.metadata.ids || []).some((i) => i.value === v));
       const bai = hit && hit.metadata.ids.find((i) => i.schema === "INSPIRE BAI");
-      if (bai) return { q: "a " + bai.value, url: "https://inspirehep.net/authors/" + hit.metadata.control_number };
-    }
-    return null;
+      return bai ? { q: "a " + bai.value, url: "https://inspirehep.net/authors/" + hit.metadata.control_number } : null;
+    }));
+    return (found.find((x) => x.value) || {}).value || null;
   }
   // No author record under the person's own identifiers: take papers already verified through
   // OpenAlex, and read which INSPIRE author profile they belong to.
@@ -468,6 +469,18 @@ window.Sources = (() => {
     for (const w of missing()) w.abstract = null;
     return items;
   }
+  // Papers listed by INSPIRE-HEP do not say whether the full text is free: OpenAlex knows.
+  async function addAccess(items) {
+    const need = items.filter((w) => w.free === undefined && w.doi && !/[|,\s"]/.test(w.doi)).slice(0, 40);
+    if (!need.length) return;
+    const d = await openalex("works", { filter: "doi:" + need.map((w) => w.doi).join("|"), per_page: "50", select: "id,doi,open_access" });
+    const by = new Map(d.results.map((x) => [(x.doi || "").replace("https://doi.org/", "").toLowerCase(), x]));
+    for (const w of need) { const x = by.get(w.doi.toLowerCase()); if (x) Object.assign(w, { id: shortId(x.id) }, access(x)); }
+  }
+  const FILE = /\.(bib|ris|xml)$/i;
+  const access = (w) => { const o = w.open_access || {}; return { free: !!o.is_oa, full: o.is_oa && o.oa_url && !FILE.test(o.oa_url) ? o.oa_url : null }; };
+  // Details that may arrive late. The list is shown first and completed afterwards.
+  const extras = (items) => Promise.allSettled([addAbstracts(items), addAccess(items)]);
   function fromInspire(h) {
     const m = h.metadata, pubs = (m.publication_info || []).filter((x) => x.journal_title), pub = pubs.find((x) => !/reprint|translation|erratum|addendum/.test(x.material || "")) || pubs[0] || {};
     const titles = (m.titles || []).map((t) => t.title);
@@ -479,6 +492,7 @@ window.Sources = (() => {
       venue: [pub.journal_title && pub.journal_title.replace(/\.(?=\S)/g, ". "), pub.journal_volume].filter(Boolean).join(" "),
       cited: m.citation_count, authorCount: m.author_count, names: (m.authors || []).map((a) => a.full_name),
       abstract: inspireAbstract(m), doi: m.dois && m.dois[0].value, arxiv: m.arxiv_eprints && m.arxiv_eprints[0].value,
+      free: m.arxiv_eprints ? true : undefined, recid: m.control_number,
       links: [{ label: "INSPIRE", href: "https://inspirehep.net/literature/" + m.control_number }]
     };
   }
@@ -487,7 +501,8 @@ window.Sources = (() => {
   const theirs = (list, pg, f, strict) => list.filter((w) => inYears(w.year, f) && w.names.some((n) => sameName(n, pg, f, strict)));
   async function inspireWorks(ref, sort, pageNo, pg, f) {
     const d = await inspire("literature", { q: ref.q, sort: ISORT[sort], size: String(PAGE), page: String(pageNo), fields: FIELDS });
-    return { more: pageNo * PAGE < d.hits.total, items: await addAbstracts(theirs(d.hits.hits.map(fromInspire), pg, f)) };
+    const items = theirs(d.hits.hits.map(fromInspire), pg, f);
+    return { more: pageNo * PAGE < d.hits.total, items, extra: () => extras(items) };
   }
 
   /* ---------- OpenAlex ---------- */
@@ -534,22 +549,142 @@ window.Sources = (() => {
     const names = (w.authorships || []).map((a) => a.raw_author_name || a.author.display_name);
     const arx = arxivId(oa.landing_page_url) || arxivId(loc.landing_page_url) || arxivId(w.doi);
     return {
-      title: trim(w.display_name), year: w.publication_year || "",
+      id: shortId(w.id), ...access(w), title: trim(w.display_name), year: w.publication_year || "",
       authors: names.length > 3 ? `${names[0]} and ${names.length - 1} others` : names.join(", "),
       venue: (loc.source && loc.source.display_name) || "",
       type: w.type, names, abstract: openalexAbstract(w.abstract_inverted_index), cited: w.cited_by_count, doi: arxivId(w.doi) ? null : (w.doi || "").replace("https://doi.org/", ""), arxiv: arx,
-      pdf: oa.pdf_url && !/arxiv\.org|\.(bib|ris|xml)$/i.test(oa.pdf_url) ? oa.pdf_url : null,
+      pdf: oa.pdf_url && !/arxiv\.org/i.test(oa.pdf_url) && !FILE.test(oa.pdf_url) ? oa.pdf_url : null,
       links: [{ label: "OpenAlex", href: w.id }]
     };
   }
-  async function openalexWorks(ref, sort, pageNo, pg, f) {
-    const [a, b] = active(f), size = 25;
-    const d = await openalex("works", { filter: `author.id:${ref.ids.join("|")},publication_year:${a}-${b}`, sort: OSORT[sort], per_page: String(size), page: String(pageNo), select: "id,doi,type,display_name,publication_year,cited_by_count,primary_location,best_oa_location,authorships,abstract_inverted_index" });
+  const NOT_PAPERS = /peer-review|paratext|erratum|retraction|dataset/;
+  const NOT_TITLES = /^(untitled|index|front matter|back matter|contents|discussion|errata?)$/i;
+  const fromList = (d) => {
     const seen = new Set();
-    const items = d.results.filter((w) => (w.authorships || []).some((x) => ref.ids.includes(shortId(x.author.id)) && sameName(x.raw_author_name || x.author.display_name, pg, f, ref.strict)))
-      .map(fromOpenAlex).filter((w) => !/peer-review|paratext|erratum|retraction|dataset/.test(w.type || "") && !/^(untitled|index|front matter|back matter|contents|discussion|errata?)$/i.test(w.title))
+    return d.results.map(openalexPaper).filter((w) => !NOT_PAPERS.test(w.type || "") && !NOT_TITLES.test(w.title))
       .filter((w) => { const k = plainTitle(w.title); return !seen.has(k) && seen.add(k); });
-    return { more: pageNo * size < d.meta.count, items: await addAbstracts(items) };
+  };
+  // x: the choices made in the filter box.
+  const choices = (x) => [x.field && "primary_topic.field.id:" + x.field, x.source && "primary_location.source.id:" + x.source,
+    x.type && "type:" + x.type, x.coauthor && "author.id:" + x.coauthor, x.free && "open_access.is_oa:true"].filter(Boolean);
+  const mine = (ref, f, x = {}) => {
+    const [a, b] = active(f);
+    return [`author.id:${ref.ids.join("|")}`, `publication_year:${Math.max(a, x.from || a)}-${Math.min(b, x.to || b)}`, ...choices(x)].join(",");
+  };
+  async function openalexWorks(ref, sort, pageNo, pg, f, x) {
+    const size = 25;
+    if (x && x.from && x.to && Number(x.from) > Number(x.to)) return { items: [], more: false };
+    const d = await openalex("works", { filter: mine(ref, f, x), sort: OSORT[sort], per_page: String(size), page: String(pageNo), select: OA_FIELDS });
+    const own = d.results.filter((w) => (w.authorships || []).some((y) => ref.ids.includes(shortId(y.author.id)) && sameName(y.raw_author_name || y.author.display_name, pg, f, ref.strict)));
+    const items = fromList({ results: own });
+    return { more: pageNo * size < d.meta.count, items, extra: () => extras(items) };
+  }
+
+  /* ---------- timeline, filters and co-authors: counted by OpenAlex ---------- */
+  const groups = async (filter, by) => (await openalex("works", { filter, group_by: by })).group_by
+    .filter((g) => g.key && !/unknown|null/i.test(g.key)).map((g) => ({ id: shortId(String(g.key)), label: g.key_display_name, n: g.count }));
+  async function timeline(ref, f) {
+    const g = (await groups(mine(ref, f), "publication_year")).map((x) => ({ year: Number(x.id), n: x.n })).filter((x) => x.year).sort((a, b) => a.year - b.year);
+    if (g.length < 2) return [];
+    const first = g[0].year, last = g[g.length - 1].year, range = last - first + 1, step = range <= 36 ? 1 : range <= 80 ? 2 : 5, bins = [];
+    for (let y = step === 1 ? first : first - (first % step); y <= last; y += step) bins.push({ from: y, to: y + step - 1, n: g.filter((x) => x.year >= y && x.year < y + step).reduce((a, x) => a + x.n, 0) });
+    return bins;
+  }
+  // Papers with more than 20 authors are left out: a list of a whole laboratory says little about who worked together.
+  async function coauthors(ref, pg, f) {
+    const by = new Map();
+    for (const g of await groups(mine(ref, f) + ",authors_count:<21", "authorships.author.id")) {
+      if (ref.ids.includes(g.id) || !g.label || sameName(g.label, pg, f)) continue;
+      const k = norm(g.label), x = by.get(k);
+      if (x) { x.n += g.n; x.ids.push(g.id); } else by.set(k, { label: g.label, n: g.n, ids: [g.id] });
+    }
+    return [...by.values()].sort((a, b) => b.n - a.n).slice(0, 40).map((x) => ({ ...x, id: x.ids.join("|") }));
+  }
+  // A co-author is linked to a page only when Wikidata records the same author number,
+  // or when the person is already known as an advisor or student.
+  async function linkPeople(list, f) {
+    const top = list.slice(0, 24), key = (n) => { const t = fold(plain(n)).split(" "); return t[t.length - 1] + " " + t[0][0]; };
+    const known = [...f.advisors, ...f.students, ...f.otherAdvisors, ...f.otherStudents].filter((x) => x.title);
+    for (const x of top) { const k = known.filter((y) => key(y.label) === key(x.label)); if (k.length === 1) x.title = k[0].title; }
+    const ids = top.filter((x) => !x.title).flatMap((x) => x.ids);
+    if (!ids.length) return;
+    const d = await wikidata({ action: "query", list: "search", srnamespace: "0", srlimit: "30", srprop: "", srsearch: "haswbstatement:" + ids.map((i) => "P10283=" + i).join("|") });
+    const found = [...(await labels(d.query.search.map((x) => x.title))).values()].filter((x) => x.title && isScience(x.description));
+    for (const x of top) if (!x.title) { const k = found.filter((y) => key(y.label) === key(x.label)); if (k.length === 1) x.title = k[0].title; }
+  }
+  const facets = async (ref, f) => {
+    const [field, source, type] = await Promise.all(["primary_topic.field.id", "primary_location.source.id", "type"].map((g) => groups(mine(ref, f), g)));
+    return { field, source: source.slice(0, 60), type: type.filter((t) => !NOT_PAPERS.test(t.id)) };
+  };
+
+  /* ---------- one paper: who cites it, what it cites, what is close to it ---------- */
+  async function paper(key) {
+    const arx = (key.match(/^arxiv:(.+)$/i) || [])[1], doi = /^10\.\d/.test(key) ? key : arx ? "10.48550/arXiv." + arx : null;
+    if (!doi && !/^W\d+$/.test(key)) return null;
+    const read = (path) => openalex("works/" + path, { select: OA_FIELDS + ",referenced_works,primary_topic" });
+    let raw = null, hep = null, failed = null;
+    try { raw = await read(doi ? "doi:" + doi : key); } catch (e) { if (e.status !== 404) failed = e; }
+    if (!raw && doi) {
+      const d = await inspire("literature", { q: arx ? "arxiv:" + arx : `doi:"${doi}"`, size: "1", fields: FIELDS }).catch((e) => { failed = failed || e; return null; });
+      hep = d && d.hits.hits[0] ? fromInspire(d.hits.hits[0]) : null;
+      if (hep && arx && hep.doi) raw = await read("doi:" + hep.doi).catch(() => null);
+    }
+    if (!raw && !hep) { if (failed) throw failed; return null; }
+    if (!raw) return { ...hep, refs: [], extra: () => extras([hep]).then(() => hep) };
+    const w = openalexPaper(raw), t = raw.primary_topic;
+    if (arx && !w.arxiv) w.arxiv = arx;
+    Object.assign(w, { refs: (raw.referenced_works || []).map(shortId), topic: t && { id: shortId(t.id), label: t.display_name }, authorIds: (raw.authorships || []).map((a) => shortId(a.author.id)).filter(Boolean) });
+    return { ...w, extra: () => extras([w]).then(() => w) };
+  }
+  const listed = (d, more) => { const items = fromList(d); return { items, more, extra: () => extras(items) }; };
+  async function hepList(q, sort, pageNo) {
+    const d = await inspire("literature", { q, sort: ISORT[sort], size: "25", page: String(pageNo), fields: FIELDS }), items = d.hits.hits.map(fromInspire);
+    return { items, more: pageNo * 25 < d.hits.total, extra: () => extras(items) };
+  }
+  async function citing(w, sort, pageNo) {
+    if (!w.id) return hepList("refersto:recid:" + w.recid, sort, pageNo);
+    const d = await openalex("works", { filter: "cites:" + w.id, sort: OSORT[sort], per_page: "25", page: String(pageNo), select: OA_FIELDS });
+    return listed(d, pageNo * 25 < d.meta.count);
+  }
+  async function references(w, sort, pageNo) {
+    if (!w.id) return hepList("citedby:recid:" + w.recid, sort, pageNo);
+    const ids = w.refs.slice((pageNo - 1) * 50, pageNo * 50);
+    if (!ids.length) return { items: [], more: false };
+    return listed(await openalex("works", { filter: "openalex:" + ids.join("|"), sort: OSORT.cited, per_page: "50", select: OA_FIELDS }), pageNo * 50 < w.refs.length);
+  }
+  // OpenAlex has its own "related works", but they are often unreviewed notes with a similar title.
+  // Papers on the same topic that cite the same earlier work are a better sign.
+  async function related(w) {
+    if (!w.id || !w.topic) return { items: [], more: false };
+    const topic = "primary_topic.id:" + w.topic.id, refs = new Set(w.refs), writers = new Set(w.authorIds.slice(0, 20));
+    const ask = (filter) => openalex("works", { filter: filter + "," + topic, sort: OSORT.cited, per_page: "50", select: OA_FIELDS + ",referenced_works" }).then((d) => d.results).catch(() => []);
+    const [a, b] = await Promise.all([refs.size ? ask("cites:" + [...refs].slice(0, 50).join("|")) : [], writers.size ? ask("author.id:" + [...writers].join("|")) : []]);
+    const raw = [...new Map([...a, ...b].map((x) => [x.id, x])).values()].filter((x) => shortId(x.id) !== w.id);
+    const score = raw.map((x) => {
+      const theirRefs = x.referenced_works || [], shared = theirRefs.filter((y) => refs.has(shortId(y))).length;
+      const author = (x.authorships || []).some((y) => writers.has(shortId(y.author.id)));
+      return { x, shared, author, value: shared / Math.sqrt((theirRefs.length || 1) * (refs.size || 1)) * 10 + (author ? 1 : 0) + Math.log10(x.cited_by_count + 1) / 4 };
+    }).sort((p, q) => q.value - p.value).slice(0, 20);
+    const why = new Map(score.map((y) => [shortId(y.x.id), [y.shared && `${y.shared} reference${y.shared > 1 ? "s" : ""} in common`, y.author && "same author"].filter(Boolean).join(", ")]));
+    const d = listed({ results: score.map((y) => y.x) }, false);
+    d.items = d.items.filter((x) => plainTitle(x.title) !== plainTitle(w.title)).slice(0, 12);
+    d.items.forEach((x) => { x.why = why.get(x.id); });
+    return d;
+  }
+
+  // Paper search with the filter box. Author and journal are typed as names.
+  async function findPapers(q, sort, pageNo, x) {
+    let source = null;
+    if (x.journal) {
+      const d = await openalex("sources", { search: x.journal, per_page: "10", select: "id,display_name" });
+      const exact = d.results.filter((y) => norm(y.display_name) === norm(x.journal));
+      source = (exact.length ? exact : d.results).map((y) => shortId(y.id)).join("|");
+      if (!source) return { items: [], more: false };
+    }
+    const now = new Date().getFullYear() + 1;
+    const filter = [...choices({ ...x, source }), (x.from || x.to) && `publication_year:${x.from || 1500}-${x.to || now}`, x.author && "raw_author_name.search:" + norm(x.author)].filter(Boolean).join(",");
+    const d = await openalex("works", { search: plainTitle(q), ...(filter ? { filter } : {}), ...(sort === "relevance" ? {} : { sort: OSORT[sort] }), per_page: "25", page: String(pageNo), select: OA_FIELDS });
+    return listed(d, pageNo * 25 < d.meta.count);
   }
 
   // Finds the person's own author profiles. Nothing is listed when they cannot be confirmed.
@@ -594,7 +729,19 @@ window.Sources = (() => {
     f.aliases = uniq([...f.aliases, ...names.filter(Boolean).map((n) => n.split(/[\s,.]+/).filter((w) => w.length > 1).join(" "))]);
     return { oa, insp: found };
   }
+  // The answer is remembered in this browser for up to two weeks, so a second visit skips about ten requests.
+  const MEMORY = "who1:", DAY = 864e5;
   async function identify(pg, f) {
+    const key = pg.qid && MEMORY + pg.qid;
+    try {
+      const x = JSON.parse(localStorage.getItem(key));
+      if (x && Date.now() - x.t < (x.insp && x.oa ? 14 : 1) * DAY) { f.aliases = uniq([...f.aliases, ...x.aliases]); return { pg, facts: f, insp: x.insp, oa: x.oa }; }
+    } catch { /* storage is closed or empty */ }
+    const who = await lookUp(pg, f);
+    if (key && (who.oa || who.insp)) try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), insp: who.insp, oa: who.oa, aliases: f.aliases })); } catch { /* full or closed */ }
+    return who;
+  }
+  async function lookUp(pg, f) {
     let insp = await findInspire(pg, f).catch(() => null), failed = null;
     let oa = await findOpenAlex(pg, f, insp).catch((e) => { failed = e; return null; });
     if (!oa) {
@@ -646,15 +793,13 @@ window.Sources = (() => {
     }
     const seen = new Set();
     items = items.filter((w) => !seen.has(w.arxiv) && seen.add(w.arxiv));
-    await addAbstracts(items);
-    const strip = (w) => ({ ...w, links: [], cited: undefined });
-    if (!items.length || items.some((w) => w.abstract)) return { items: items.map(strip), more, live: true };
-    try {
-      const live = new Map((await relay({ ids: items.map((w) => w.arxiv).join(",") })).map((w) => [w.arxiv, w]));
-      return { items: items.map((w) => live.get(w.arxiv) || strip(w)), more, live: true };
-    } catch {
-      return { items: items.map(strip), more, live: false };
-    }
+    items = items.map((w) => ({ ...w, links: [], cited: undefined }));
+    return { items, more, extra: async () => {
+      await extras(items);
+      if (!items.length || items.some((w) => w.abstract)) return;
+      const live = new Map((await relay({ ids: items.map((w) => w.arxiv).join(",") }).catch(() => [])).map((w) => [w.arxiv, w]));
+      for (const w of items) { const x = live.get(w.arxiv); if (x) w.abstract = x.abstract; }
+    } };
   }
 
   /* ---------- papers by title, arXiv number or DOI ---------- */
@@ -678,8 +823,13 @@ window.Sources = (() => {
     const d = await inspire("literature", { q: inspireTitle(q, true), sort: "mostcited", size: "4", fields: FIELDS });
     return d.hits.hits.map(fromInspire);
   }
-  const openalexPaper = (w) => ({ ...fromOpenAlex(w), arxiv: (w.locations || []).map((l) => arxivId(l.landing_page_url)).find(Boolean) || fromOpenAlex(w).arxiv });
-  const OA_FIELDS = "id,doi,type,display_name,publication_year,cited_by_count,primary_location,best_oa_location,authorships,locations,abstract_inverted_index";
+  const openalexPaper = (w) => {
+    const x = fromOpenAlex(w);
+    x.arxiv = (w.locations || []).map((l) => arxivId(l.landing_page_url)).find(Boolean) || x.arxiv;
+    x.free = x.free || !!x.arxiv;
+    return x;
+  };
+  const OA_FIELDS = "id,doi,type,display_name,publication_year,cited_by_count,primary_location,best_oa_location,open_access,authorships,locations,abstract_inverted_index";
 
   async function papers(q) {
     const text = q.trim();
@@ -700,7 +850,7 @@ window.Sources = (() => {
       const twin = out.find((x) => (x.doi && w.doi && x.doi.toLowerCase() === w.doi.toLowerCase()) || (x.arxiv && x.arxiv === w.arxiv) ||
         (plainTitle(x.title) === plainTitle(w.title) && Math.abs(x.year - w.year) <= 4 && (!x.authors || !w.authors || lastName(x.authors) === lastName(w.authors))));
       if (!twin) { out.push({ ...w }); continue; }
-      for (const k of ["doi", "arxiv", "pdf", "venue", "authors", "abstract"]) if (!twin[k] && w[k]) twin[k] = w[k];
+      for (const k of ["id", "free", "full", "doi", "arxiv", "pdf", "venue", "authors", "abstract"]) if (!twin[k] && w[k]) twin[k] = w[k];
       twin.cited = Math.max(twin.cited || 0, w.cited || 0);
       twin.links = [...twin.links, ...w.links.filter((l) => !twin.links.some((m) => m.label === l.label))];
     }
@@ -709,16 +859,19 @@ window.Sources = (() => {
       return { ...w, same: c.same, cover: c.cover, score: c.cover * 4 + c.same * 6 + Math.log10((w.cited || 0) + 1) * 0.7 };
     }).filter((w) => (tokens(text).length <= 3 ? w.cover === 1 && w.same >= 0.5 : w.cover >= 0.75)).sort((a, b) => b.score - a.score).slice(0, 12);
 
-    // Still no arXiv version for the best match: ask arXiv itself.
-    const top = scored[0];
-    if (top && !top.arxiv && top.same >= 0.6 && Number(top.year) >= 1991) {
-      const live = await relay({ title: plainTitle(top.title) }).catch(() => []);
-      const hit = live.find((w) => plainTitle(w.title) === plainTitle(top.title) && Math.abs(w.year - top.year) <= 4);
-      if (hit) { top.arxiv = hit.arxiv; top.abstract = top.abstract || hit.abstract; }
-    }
-    return addAbstracts(scored);
+    const extra = async () => {
+      // Still no arXiv version for the best match: ask arXiv itself.
+      const top = scored[0];
+      if (top && !top.arxiv && top.same >= 0.6 && Number(top.year) >= 1991) {
+        const live = await relay({ title: plainTitle(top.title) }).catch(() => []);
+        const hit = live.find((w) => plainTitle(w.title) === plainTitle(top.title) && Math.abs(w.year - top.year) <= 4);
+        if (hit) { top.arxiv = hit.arxiv; top.free = true; top.abstract = top.abstract || hit.abstract; }
+      }
+      await extras(scored);
+    };
+    return { items: scored, extra };
   }
 
   return { PAGE, isScience, papers, suggestPapers, wordCount: (q) => tokens(q).length, bareName, norm, wikiTitle, suggest, search, homePeople, page, facts, photo,
-    identify, inspireWorks, openalexWorks, arxivWorks };
+    identify, inspireWorks, openalexWorks, arxivWorks, timeline, coauthors, linkPeople, facets, paper, citing, references, related, findPapers };
 })();

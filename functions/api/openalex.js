@@ -2,8 +2,8 @@
 // It adds your key from the environment variable OPENALEX_KEY, so the key
 // never appears in the public page. Without that variable it does nothing.
 
-const PARAMS = ["search", "filter", "sort", "per_page", "page", "select"];
-const PATH = /^(?:authors(?:\/(?:A\d+|orcid:[\dX-]+))?|works(?:\/doi:10\.[^\s?#]+)?)$/;
+const PARAMS = ["search", "filter", "sort", "per_page", "page", "select", "group_by"];
+const PATH = /^(?:authors(?:\/(?:A\d+|orcid:[\dX-]+))?|works(?:\/(?:W\d+|doi:10\.[^\s?#]+))?|sources)$/;
 
 const reply = (body, status, headers = {}) =>
   new Response(body, { status, headers: { "Content-Type": "application/json", ...headers } });
@@ -21,7 +21,7 @@ export async function onRequestGet({ request, env }) {
   if (!PATH.test(path)) return reply('{"error":"bad path"}', 400);
 
   const out = new URLSearchParams();
-  for (const p of PARAMS) if (q.get(p)) out.set(p, q.get(p).slice(0, 400));
+  for (const p of PARAMS) if (q.get(p)) out.set(p, q.get(p).slice(0, 3000));
   out.set("api_key", key);
 
   try {
