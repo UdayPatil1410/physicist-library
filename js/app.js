@@ -207,7 +207,7 @@
       el("section", { class: "home-people" }, el("h2", null, "Scientists"), grid)));
     const stored = CFG.HOME_PHOTOS || {};
     draw(CFG.HOME_PEOPLE.map((title) => ({ title, thumb: stored[title] })));
-    if (CFG.HOME_PEOPLE.some((t) => !stored[t])) S.homePeople(CFG.HOME_PEOPLE).then((p) => { if (id === visit) draw(p); }).catch(() => {});
+    if (CFG.HOME_PEOPLE.some((t) => !(t in stored))) S.homePeople(CFG.HOME_PEOPLE).then((p) => { if (id === visit) draw(p); }).catch(() => {});
   }
 
   /* ---------- how a paper is shown ---------- */

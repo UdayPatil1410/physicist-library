@@ -40,7 +40,9 @@ window.LIBRARY_CONFIG = {
   ],
 
   // Addresses of the photos on the home page, so it opens at once. A name that is missing here is looked up on Wikipedia.
+  // Two quotation marks with nothing between them mean: no free photo exists.
   HOME_PHOTOS: {
+    "Amal Kumar Raychaudhuri": "",
     "Albert Einstein": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Albert_Einstein_Head_cleaned.jpg/330px-Albert_Einstein_Head_cleaned.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "Marie Curie": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Marie_Curie_c._1920s.jpg/330px-Marie_Curie_c._1920s.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "Isaac Newton": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Portrait_of_Sir_Isaac_Newton%2C_1689_%28brightened%29.jpg/330px-Portrait_of_Sir_Isaac_Newton%2C_1689_%28brightened%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
