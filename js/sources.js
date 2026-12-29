@@ -382,7 +382,8 @@ window.Sources = (() => {
     const family = f.families.map((x) => fold(x).split(" ").filter((w) => !TITLES.has(w))).find((w) => w.length && w.every((x) => t.includes(x)));
     if (!family) return false;
     t = t.filter((w) => !family.includes(w) && !TITLES.has(w));
-    if (!t.length) return false;
+    // Someone known by one name only, such as Harish-Chandra, has no first name to compare.
+    if (!t.length) return !fold(pg.name).split(" ").some((w) => !family.includes(w) && !TITLES.has(w));
     const given = uniq([pg.name, ...f.aliases].flatMap((n) => fold(n).split(" "))).filter((w) => !family.includes(w) && !TITLES.has(w));
     const fits = (w) => given.some((g) => (w.length === 1 || g.length === 1 ? g[0] === w[0] : g === w || (w.length > 3 && (g.startsWith(w) || w.startsWith(g)))));
     const joined = given.join("");
@@ -450,6 +451,13 @@ window.Sources = (() => {
         for (const { metadata: m } of d.hits.hits) {
           const ids = new Set([...(m.dois || []), ...(m.arxiv_eprints || [])].map((x) => key(x.value)));
           put((w) => ids.has(key(w.doi)) || ids.has(key(w.arxiv)), inspireAbstract(m));
+        }
+      }),
+      // Preprints that INSPIRE-HEP does not cover, mostly mathematics.
+      need.some((w) => w.arxiv) && openalex("works", { filter: "doi:" + need.filter((w) => w.arxiv).slice(0, 40).map((w) => "10.48550/arxiv." + w.arxiv).join("|"), per_page: "50", select: "doi,locations,abstract_inverted_index" }).then((d) => {
+        for (const x of d.results) {
+          const ids = new Set((x.locations || []).map((l) => key(arxivId(l.landing_page_url))).filter(Boolean));
+          put((w) => w.arxiv && ids.has(key(w.arxiv)), openalexAbstract(x.abstract_inverted_index));
         }
       }),
       dois.length > 0 && get(query("/api/abstracts", { dois: dois.slice(0, 30).join("|") })).then((d) => {
@@ -620,14 +628,24 @@ window.Sources = (() => {
   async function arxivWorks(state, pageNo) {
     const { pg, facts: f, insp, oa } = state;
     let items = [], more = false;
-    if (insp) {
-      const d = await inspire("literature", { q: insp.q + " and arxiv_eprints.value:*", sort: "mostrecent", size: String(PAGE), page: String(pageNo), fields: FIELDS });
-      items = theirs(d.hits.hits.map(fromInspire), pg, f); more = pageNo * PAGE < d.hits.total;
+    const fromInspireHep = () => inspire("literature", { q: insp.q + " and arxiv_eprints.value:*", sort: "mostrecent", size: String(PAGE), page: String(pageNo), fields: FIELDS });
+    const fromAlex = () => openalex("works", { filter: `author.id:${oa.ids.join("|")},locations.source.id:S4306400194`, sort: OSORT.newest, per_page: "25", page: String(pageNo), select: OA_FIELDS });
+    let a = null, b = null;
+    if (!state.arxivFrom) {
+      // INSPIRE-HEP is the more exact list for physics, but it holds only a few papers of a mathematician or biologist.
+      [a, b] = await Promise.all([insp && fromInspireHep().catch(() => null), oa && fromAlex().catch(() => null)]);
+      if (!a && !b) throw new Error("No list of preprints");
+      state.arxivFrom = b && b.meta.count > 1.5 * (a ? a.hits.total : 0) ? "openalex" : a ? "inspire" : "openalex";
     }
-    if (!items.length && !more && oa) {
-      const d = await openalex("works", { filter: `author.id:${oa.ids.join("|")},locations.source.id:S4306400194`, sort: OSORT.newest, per_page: "25", page: String(pageNo), select: OA_FIELDS });
+    if (state.arxivFrom === "inspire") {
+      const d = a || await fromInspireHep();
+      items = theirs(d.hits.hits.map(fromInspire), pg, f); more = pageNo * PAGE < d.hits.total;
+    } else {
+      const d = b || await fromAlex();
       items = theirs(d.results.map(openalexPaper), pg, f, oa.strict).filter((w) => w.arxiv); more = pageNo * 25 < d.meta.count;
     }
+    const seen = new Set();
+    items = items.filter((w) => !seen.has(w.arxiv) && seen.add(w.arxiv));
     await addAbstracts(items);
     const strip = (w) => ({ ...w, links: [], cited: undefined });
     if (!items.length || items.some((w) => w.abstract)) return { items: items.map(strip), more, live: true };
