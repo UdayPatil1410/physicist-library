@@ -425,8 +425,8 @@ window.Sources = (() => {
     const x = (t || "").replace(/^\s*(<[^>]+>\s*)*(abstract|summary)\b[\s.:]*(<\/[^>]+>)?\s*/i, "").trim();
     return x.replace(/<[^>]+>/g, "").length > 60 ? x : undefined;
   };
-  // arXiv's own text first: its formulas are written in TeX.
-  const inspireAbstract = (m) => { const a = m.abstracts || []; return tidy((a.find((x) => x.source === "arXiv") || a[0] || {}).value); };
+  // INSPIRE-HEP allows reuse only of abstracts that came from arXiv or CERN. arXiv first: its formulas are written in TeX.
+  const inspireAbstract = (m) => { const a = m.abstracts || [], from = (s) => a.find((x) => (x.source || "").toLowerCase() === s); return tidy((from("arxiv") || from("cern") || {}).value); };
   // OpenAlex stores an abstract as a list of words with their positions.
   function openalexAbstract(index) {
     if (!index) return undefined;

@@ -33,7 +33,10 @@ Edit `js/config.js` on GitHub (pencil icon, then Commit changes). Netlify publis
 - `SITE_NAME`, `SITE_LINE`, `YOUTUBE_URL`, `INSTAGRAM_URL`: site name and channel links.
 - The logo is in `index.html`, with copies in `logo.svg` and `logo-dark.svg`.
 - `HOME_PEOPLE`: names on the home page.
-- `MY_PHOTOS`: your own photos, for people without a free photo on Wikipedia. Upload the picture to `photos/`.
+- `VIDEOS`: your YouTube videos on scientist pages.
+- `SUPPORT_URL`: your Buy Me a Coffee page.
+- `MY_PHOTOS`: your own photos, for people without a free photo on Wikipedia. Upload the picture to `photos/`. Use only photos you may publish.
+- `PHOTO_LINKS`: for a copyrighted photo, a link to it instead of a copy.
 
 ## OpenAlex key (optional)
 

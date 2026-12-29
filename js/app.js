@@ -264,6 +264,22 @@
   const block = (title, ...body) => el("section", { class: "block", "data-title": title }, el("h2", null, title), body);
   const dated = (inner) => (x) => el("li", null, inner(x), span(x) && el("span", { class: "when" }, ` (${span(x)})`));
 
+  // The channel's own videos. YouTube is contacted only after a click.
+  function videos(pg) {
+    const list = (CFG.VIDEOS && CFG.VIDEOS[pg.title]) || [];
+    if (!list.length) return null;
+    return block(list.length > 1 ? "Videos" : "Video", list.map((v) => {
+      const play = el("button", { type: "button", class: "video-play" },
+        el("span", { class: "video-icon", "aria-hidden": "true" }), el("span", null, el("span", { class: "video-title" }, v.title), el("span", { class: "s-desc" }, "Play the video by Relative Physics")));
+      const box = el("div", { class: "video" }, play);
+      play.addEventListener("click", () => {
+        const player = el("iframe", { src: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0`, title: v.title, allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true });
+        box.classList.add("playing"); box.replaceChildren(player); player.focus();
+      });
+      return el("div", null, box, el("p", { class: "source" }, out("https://www.youtube.com/watch?v=" + encodeURIComponent(v.id), "Watch on YouTube")));
+    }));
+  }
+
   function keyDates(f) {
     const rows = [], place = (p) => p && p.label;
     if (f.birth) rows.push([f.birth.text, "Born" + (place(f.birthPlace) ? ` in ${place(f.birthPlace)}` : ""), f.birth.year]);
@@ -374,7 +390,7 @@
       setPhoto(pg, figure, f, id);
       factsBox.replaceChildren(...[
         f.work.length && block("Main work", shortList(f.work, 10, (x) => el("li", null, topic(x), x.description && el("span", { class: "s-desc" }, ": " + x.description)), "bullets")),
-        lineage(pg, f), keyDates(f),
+        videos(pg), lineage(pg, f), keyDates(f),
         f.awards.length && block("Awards", shortList(f.awards, 12, dated(topic), "bullets two"))
       ].filter(Boolean));
       papersSection(papers, pg, f, id);
@@ -400,7 +416,7 @@
   }
 
   async function setPhoto(pg, frame, f, id) {
-    const box = frame.querySelector(".frame"), blank = () => el("span", { class: "no-photo" }, silhouette(), el("small", null, "No free photo available"));
+    const link = CFG.PHOTO_LINKS && CFG.PHOTO_LINKS[pg.title], box = frame.querySelector(".frame"), blank = () => el("span", { class: "no-photo" }, silhouette(), el("small", null, "No free photo available"), link && el("small", null, out(link, "See a photo on Wikipedia")));
     const p = await S.photo(pg, f).catch(() => null);
     if (id !== visit) return;
     if (!p) return box.replaceChildren(blank());
@@ -525,7 +541,8 @@
     showTheme();
   });
   showTheme();
-  document.getElementById("channel").append(...[["YouTube", CFG.YOUTUBE_URL], ["Instagram", CFG.INSTAGRAM_URL]].filter((x) => safe(x[1])).map(([l, h]) => out(h, l)));
+  document.getElementById("channel").append(...[["YouTube", CFG.YOUTUBE_URL], ["Instagram", CFG.INSTAGRAM_URL], ["Support", CFG.SUPPORT_URL]].filter((x) => safe(x[1])).map(([l, h]) => out(h, l)));
+  if (safe(CFG.SUPPORT_URL)) document.querySelector(".site-footer .bar-in").prepend(el("p", null, "PhysIndex is free to use. You can ", out(CFG.SUPPORT_URL, "support Relative Physics on Buy Me a Coffee"), "."));
   window.addEventListener("popstate", () => render(true));
   // Links inside the site change the page without loading everything again.
   document.addEventListener("click", (e) => {
