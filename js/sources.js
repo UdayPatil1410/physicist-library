@@ -626,7 +626,7 @@ window.Sources = (() => {
   }
   const facets = async (ref, f) => {
     const [field, source, type] = await Promise.all(["primary_topic.field.id", "primary_location.source.id", "type"].map((g) => groups(mine(ref, f), g)));
-    return { field, source: source.slice(0, 60), type: type.filter((t) => !NOT_PAPERS.test(t.id)) };
+    return { field, source: source.slice(0, 60).map((x) => ({ ...x, label: venue(x.label) })), type: type.filter((t) => !NOT_PAPERS.test(t.id)) };
   };
 
   /* ---------- one paper: who cites it, what it cites, what is close to it ---------- */
@@ -689,13 +689,14 @@ window.Sources = (() => {
     let source = null;
     if (x.journal) {
       const d = await openalex("sources", { search: x.journal, per_page: "10", select: "id,display_name" });
-      const exact = d.results.filter((y) => norm(y.display_name) === norm(x.journal));
+      // "Physical Review D" is also kept as "Physical review. D. Particles, fields…". "Nature Communications" is not "Nature".
+      const typed = norm(x.journal), exact = d.results.filter((y) => norm(y.display_name) === typed || y.display_name.split(/[.,:/(]/).some((_, i, a) => i > 0 && norm(a.slice(0, i).join(" ")) === typed));
       source = (exact.length ? exact : d.results).map((y) => shortId(y.id)).join("|");
       if (!source) return { items: [], more: false };
     }
     const now = new Date().getFullYear() + 1;
-    const filter = [...choices({ ...x, source }), (x.from || x.to) && `publication_year:${x.from || 1500}-${x.to || now}`, x.author && "raw_author_name.search:" + norm(x.author)].filter(Boolean).join(",");
-    const d = await openalex("works", { search: plainTitle(q), ...(filter ? { filter } : {}), ...(sort === "relevance" ? {} : { sort: OSORT[sort] }), per_page: "25", page: String(pageNo), select: OA_FIELDS });
+    const filter = [...choices({ ...x, source }), (x.from || x.to) && `publication_year:${x.from || 1500}-${x.to || now}`, x.author && "raw_author_name.search:" + norm(x.author), "title_and_abstract.search:" + plainTitle(q)].filter(Boolean).join(",");
+    const d = await openalex("works", { filter, ...(sort === "relevance" ? {} : { sort: OSORT[sort] }), per_page: "25", page: String(pageNo), select: OA_FIELDS });
     return listed(d, pageNo * 25 < d.meta.count);
   }
 
