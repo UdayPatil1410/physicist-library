@@ -372,7 +372,12 @@ window.Sources = (() => {
   const fold = (s) => norm(s).replace(/oe/g, "o").replace(/ue/g, "u").replace(/ae/g, "a");
   const TITLES = new Set(["sir", "dr", "prof", "professor", "jr", "sr", "ii", "iii", "lord", "baron", "von", "van", "der", "de", "la", "le"]);
   // strict: for author profiles found by name alone. "Abul Kalam" is then not enough for "A. P. J. Abdul Kalam".
+  // "Perel'man" and "Perelman" are the same name, so names are also compared without apostrophes.
+  const plain = (s) => (s || "").replace(/['’‘ʹʼ′`]/g, "");
   function sameName(raw, pg, f, strict) {
+    return fitsName(raw, pg, f, strict) || (plain(raw) !== raw && fitsName(plain(raw), { name: plain(pg.name) }, { families: f.families.map(plain), aliases: f.aliases.map(plain) }, strict));
+  }
+  function fitsName(raw, pg, f, strict) {
     let t = fold(raw).split(" ").filter(Boolean);
     const family = f.families.map((x) => fold(x).split(" ").filter((w) => !TITLES.has(w))).find((w) => w.length && w.every((x) => t.includes(x)));
     if (!family) return false;
@@ -540,9 +545,54 @@ window.Sources = (() => {
   }
 
   // Finds the person's own author profiles. Nothing is listed when they cannot be confirmed.
+  // Some people publish under another first name: Grigori Perelman signs as Grisha. Wikidata lists papers
+  // whose author is this very person, so those papers show the name and the author record to use.
+  async function fromProvenPapers(pg, f, insp) {
+    const d = pg.qid && await wikidata({ action: "query", list: "search", srnamespace: "0", srlimit: "20", srprop: "", srsearch: "haswbstatement:P50=" + pg.qid });
+    const ids = d && d.query ? d.query.search.map((x) => x.title) : [];
+    if (!ids.length) return {};
+    const e = await wikidata({ action: "wbgetentities", ids: ids.join("|"), props: "claims" });
+    const value = (x, p) => { const c = x.claims && x.claims[p] && x.claims[p][0]; return c && c.mainsnak.datavalue && c.mainsnak.datavalue.value; };
+    const works = Object.values(e.entities || {}).map((x) => ({ doi: value(x, "P356"), arxiv: value(x, "P818") }));
+    const arxiv = uniq(works.map((w) => w.arxiv)), dois = uniq([...works.map((w) => w.doi), ...arxiv.map((a) => "10.48550/arxiv." + a)]).filter((x) => !/[|,\s"]/.test(x));
+    const family = f.families.map((x) => fold(plain(x)).split(" ").filter((w) => !TITLES.has(w))).filter((w) => w.length);
+    const isFamily = (n) => { const t = fold(plain(n)).split(" "); return family.some((w) => w.every((y) => t.includes(y))); };
+    // The family name must point to exactly one author of the paper.
+    const only = (authors, name) => { const a = (authors || []).filter((x) => isFamily(name(x))); return a.length === 1 ? a[0] : null; };
+    const names = [], count = (votes) => Object.keys(votes).sort((a, b) => votes[b] - votes[a]).slice(0, 2);
+    const inOpenAlex = async () => {
+      if (!dois.length) return null;
+      const r = await openalex("works", { filter: "doi:" + dois.slice(0, 30).join("|"), per_page: "30", select: "id,authorships" }), votes = {};
+      for (const w of r.results) {
+        const a = only(w.authorships, (x) => x.raw_author_name || x.author.display_name);
+        if (a && a.author.id) { votes[shortId(a.author.id)] = (votes[shortId(a.author.id)] || 0) + 1; names.push(a.raw_author_name, a.author.display_name); }
+      }
+      const list = count(votes);
+      return list.length ? { ids: list, url: "https://openalex.org/authors/" + list[0] } : null;
+    };
+    const inInspire = async () => {
+      const q = [...arxiv.map((a) => "arxiv:" + a), ...dois.filter((x) => !/^10\.48550\//i.test(x)).map((x) => `doi:"${x}"`)].slice(0, 20).join(" or ");
+      if (insp || !q) return null;
+      const r = await inspire("literature", { q, size: "20", fields: "authors.full_name,authors.ids" }), votes = {};
+      for (const h of r.hits.hits) {
+        const a = only(h.metadata.authors, (x) => x.full_name), bai = a && (a.ids || []).find((i) => i.schema === "INSPIRE BAI");
+        if (bai) { votes[bai.value] = (votes[bai.value] || 0) + 1; names.push(a.full_name); }
+      }
+      const list = count(votes).map((b) => "a " + b).join(" or ");
+      return list ? { q: list.includes(" or ") ? `(${list})` : list, url: "https://inspirehep.net/literature?q=" + encodeURIComponent(list) } : null;
+    };
+    const [oa, found] = await Promise.all([inOpenAlex().catch(() => null), inInspire().catch(() => null)]);
+    f.aliases = uniq([...f.aliases, ...names]);
+    return { oa, insp: found };
+  }
   async function identify(pg, f) {
-    let insp = await findInspire(pg, f).catch(() => null);
-    const oa = await findOpenAlex(pg, f, insp).catch((e) => { if (!insp) throw e; return null; });
+    let insp = await findInspire(pg, f).catch(() => null), failed = null;
+    let oa = await findOpenAlex(pg, f, insp).catch((e) => { failed = e; return null; });
+    if (!oa) {
+      const more = await fromProvenPapers(pg, f, insp).catch(() => ({}));
+      oa = more.oa || null; insp = insp || more.insp || null;
+    }
+    if (failed && !oa && !insp) throw failed;
     if (!insp && oa) insp = await inspireFromPapers(pg, f, oa).catch(() => null);
     return { pg, facts: f, insp, oa };
   }
