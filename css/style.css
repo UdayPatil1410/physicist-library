@@ -231,3 +231,4 @@ details p { margin-top: 6px; max-width: 80ch; }
 .paper-lists { margin-top: 32px; }
 .infobox .frame img { height: auto; }
 @media (max-width: 680px) { .bar-tools { margin-left: 0; width: 100%; justify-content: space-between; } .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .f-check, .f-end { grid-column: 1 / -1; } .steps li { grid-template-columns: 40px minmax(0, 1fr); gap: 10px; } }
+.s-desc .access { margin-left: 8px; }

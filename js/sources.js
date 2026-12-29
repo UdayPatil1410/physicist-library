@@ -544,6 +544,8 @@ window.Sources = (() => {
   }
   const OSORT = { cited: "cited_by_count:desc", newest: "publication_date:desc" };
   const arxivId = (u) => ((u || "").match(/arxiv\.org\/(?:abs|pdf)\/([^\s?#]+?)(?:v\d+)?(?:\.pdf)?$/i) || (u || "").match(/10\.48550\/arxiv\.([^\s?#]+)$/i) || [])[1];
+  // "Physical review. D. Particles, fields/Physical review. D. Particles" names one journal twice.
+  const venue = (n) => { const [a, b] = (n || "").split("/"); return b && norm(b).split(" ").slice(0, 2).join() === norm(a).split(" ").slice(0, 2).join() ? a : n || ""; };
   function fromOpenAlex(w) {
     const loc = w.primary_location || {}, oa = w.best_oa_location || {};
     const names = (w.authorships || []).map((a) => a.raw_author_name || a.author.display_name);
@@ -551,7 +553,7 @@ window.Sources = (() => {
     return {
       id: shortId(w.id), ...access(w), title: trim(w.display_name), year: w.publication_year || "",
       authors: names.length > 3 ? `${names[0]} and ${names.length - 1} others` : names.join(", "),
-      venue: (loc.source && loc.source.display_name) || "",
+      venue: venue(loc.source && loc.source.display_name),
       type: w.type, names, abstract: openalexAbstract(w.abstract_inverted_index), cited: w.cited_by_count, doi: arxivId(w.doi) ? null : (w.doi || "").replace("https://doi.org/", ""), arxiv: arx,
       pdf: oa.pdf_url && !/arxiv\.org/i.test(oa.pdf_url) && !FILE.test(oa.pdf_url) ? oa.pdf_url : null,
       links: [{ label: "OpenAlex", href: w.id }]
