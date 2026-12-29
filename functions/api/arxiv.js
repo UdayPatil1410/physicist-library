@@ -13,17 +13,12 @@ const reply = (body, status, type, cache) =>
     status,
     headers: {
       "Content-Type": type,
-      // Keep each answer on Netlify's network for a day: fewer calls to arXiv.
-      ...(cache && {
-        "Cache-Control": "public, max-age=3600",
-        "Netlify-CDN-Cache-Control": "public, durable, s-maxage=86400, stale-while-revalidate=604800",
-        "Netlify-Vary": "query=ids|name|title",
-      }),
+      "Cache-Control": cache ? "public, max-age=3600" : "no-store",
     },
   });
 
-export default async (req) => {
-  const q = new URL(req.url).searchParams;
+export async function onRequestGet({ request }) {
+  const q = new URL(request.url).searchParams;
   const out = new URLSearchParams({ start: "0" });
 
   if (q.get("ids")) {
@@ -51,8 +46,10 @@ export default async (req) => {
 
   try {
     const r = await fetch("https://export.arxiv.org/api/query?" + out, {
-      headers: { "User-Agent": `PhysIndex/1.0 (${process.env.URL || "local"})` },
-      signal: AbortSignal.timeout(5000),
+      headers: { "User-Agent": `PhysIndex/1.0 (https://physindex.pages.dev)` },
+      signal: AbortSignal.timeout(8000),
+      // Cloudflare keeps each good answer for a day: fewer calls to arXiv.
+      cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400, "300-599": 0 } },
     });
     const text = await r.text();
     if (!r.ok || !text.includes("<feed"))
@@ -61,6 +58,4 @@ export default async (req) => {
   } catch {
     return reply("arXiv did not answer", 504, "text/plain");
   }
-};
-
-export const config = { path: "/api/arxiv" };
+}

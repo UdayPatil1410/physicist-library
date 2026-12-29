@@ -51,7 +51,7 @@ window.LIBRARY_CONFIG = {
   },
 
   // Optional OpenAlex key, only for GitHub Pages. It is visible to
-  // everyone there. On Netlify leave this empty and set the environment
+  // everyone there. On Cloudflare leave this empty and set the environment
   // variable OPENALEX_KEY instead (see README.md).
   OPENALEX_KEY: ""
 };

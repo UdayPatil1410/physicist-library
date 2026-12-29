@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://physindex.netlify.app/sitemap.xml
+Sitemap: https://physindex.pages.dev/sitemap.xml

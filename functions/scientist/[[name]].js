@@ -7,21 +7,20 @@ const PUBLIC_LIFE = /politician|prime minister|president of|chief minister|minis
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const route = (title) => "/scientist/" + encodeURIComponent(title.replace(/ /g, "_")).replace(/%2C/g, ",");
+const SITE = "https://physindex.pages.dev";
 const wait = (ms) => AbortSignal.timeout(ms);
-const html = (body, cache) => new Response(body, {
+const html = (body) => new Response(body, {
   headers: {
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "public, max-age=0, must-revalidate",
     "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Netlify-CDN-Cache-Control": cache ? "public, durable, s-maxage=86400, stale-while-revalidate=604800" : "no-store",
-    "Netlify-Vary": "query=none"
+    "Referrer-Policy": "strict-origin-when-cross-origin"
   }
 });
 
 async function introduction(title) {
   const ask = new URLSearchParams({ action: "query", format: "json", formatversion: "2", redirects: "1", prop: "extracts|description|pageprops", ppprop: "disambiguation", exintro: "1", explaintext: "1", titles: title });
-  const r = await fetch("https://en.wikipedia.org/w/api.php?" + ask, { headers: { "User-Agent": `PhysIndex/1.0 (${process.env.URL || "https://physindex.netlify.app"})` }, signal: wait(4000) });
+  const r = await fetch("https://en.wikipedia.org/w/api.php?" + ask, { headers: { "User-Agent": `PhysIndex/1.0 (${SITE})` }, signal: wait(4000), cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400, "300-599": 0 } } });
   if (!r.ok) throw new Error("Wikipedia: " + r.status);
   const p = (await r.json()).query.pages[0];
   const about = p.description || "";
@@ -34,17 +33,17 @@ async function introduction(title) {
   return text.length ? { title: p.title, name: p.title.replace(/ \([^)]*\)$/, ""), about, text } : null;
 }
 
-export default async (req) => {
-  const url = new URL(req.url);
-  const shell = await (await fetch(new URL("/index.html", url), { signal: wait(4000) })).text();
+export async function onRequestGet({ request, env }) {
+  const url = new URL(request.url);
+  const shell = await (await env.ASSETS.fetch(new URL("/", url))).text();
   let title = "";
   try { title = decodeURIComponent(url.pathname.slice("/scientist/".length)).replace(/_/g, " ").trim(); } catch { /* not a readable address */ }
-  if (!title || title.length > 150 || /[|<>[\]{}#]/.test(title)) return html(shell, false);
+  if (!title || title.length > 150 || /[|<>[\]{}#]/.test(title)) return html(shell);
   let x;
-  try { x = await introduction(title); } catch (e) { console.log(title, e.message); return html(shell, false); }
-  if (!x) return html(shell, true);
+  try { x = await introduction(title); } catch (e) { console.log(title, e.message); return html(shell); }
+  if (!x) return html(shell);
 
-  const origin = (process.env.URL || url.origin).replace(/^http:\/\/(?!localhost)/, "https://"), link = origin + route(x.title);
+  const link = SITE + route(x.title);
   const heading = esc(`${x.name} · PhysIndex`), summary = esc(`${x.name}, ${x.about}: biography, key dates, awards, main work and papers with journal and arXiv links.`);
   const wiki = "https://en.wikipedia.org/wiki/" + encodeURIComponent(x.title.replace(/ /g, "_"));
   const body = `<div class="results" data-ready><h1>${esc(x.name)}</h1><p class="role">${esc(x.about)}</p><div class="bio">${x.text.map((t) => `<p>${esc(t)}</p>`).join("")}</div>` +
@@ -54,7 +53,5 @@ export default async (req) => {
     .replace(/(<meta name="description" content=")[^"]*/, (_, a) => a + summary)
     .replace(/(<meta property="og:title" content=")[^"]*/, (_, a) => a + heading)
     .replace(/(<meta property="og:description" content=")[^"]*/, (_, a) => a + summary)
-    .replace(/(<main id="main"[^>]*>)/, (_, a) => a + body), true);
-};
-
-export const config = { path: "/scientist/*" };
+    .replace(/(<main id="main"[^>]*>)/, (_, a) => a + body));
+}

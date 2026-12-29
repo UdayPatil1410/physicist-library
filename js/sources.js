@@ -1,6 +1,6 @@
 /* Everything that talks to the outside sources lives in this file.
    Wikipedia, Wikidata, Commons, OpenAlex and INSPIRE-HEP are called directly
-   from the visitor's browser. arXiv goes through /api/arxiv (Netlify). */
+   from the visitor's browser. arXiv goes through /api/arxiv (Cloudflare). */
 window.Sources = (() => {
   "use strict";
   const CFG = window.LIBRARY_CONFIG;
@@ -54,7 +54,7 @@ window.Sources = (() => {
     try {
       return await get(query("https://api.openalex.org/" + path, direct));
     } catch (e) {
-      // The visitor's free allowance is used up: try the site's own key on Netlify.
+      // The visitor's free allowance is used up: try the site's own key on Cloudflare.
       if (![401, 403, 409, 429].includes(e.status)) throw e;
       return get(query("/api/openalex", { path, ...p }));
     }

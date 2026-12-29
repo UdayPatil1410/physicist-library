@@ -8,15 +8,15 @@ const PATH = /^(?:authors(?:\/(?:A\d+|orcid:[\dX-]+))?|works(?:\/doi:10\.[^\s?#]
 const reply = (body, status, headers = {}) =>
   new Response(body, { status, headers: { "Content-Type": "application/json", ...headers } });
 
-export default async (req) => {
-  const key = process.env.OPENALEX_KEY;
+export async function onRequestGet({ request, env }) {
+  const key = env.OPENALEX_KEY;
   if (!key) return reply('{"error":"no key set"}', 501);
 
   // Only this site may spend the key's daily allowance.
-  if (req.headers.get("sec-fetch-site") !== "same-origin")
+  if (request.headers.get("sec-fetch-site") !== "same-origin")
     return reply('{"error":"not allowed"}', 403);
 
-  const q = new URL(req.url).searchParams;
+  const q = new URL(request.url).searchParams;
   const path = q.get("path") || "";
   if (!PATH.test(path)) return reply('{"error":"bad path"}', 400);
 
@@ -31,6 +31,4 @@ export default async (req) => {
   } catch {
     return reply('{"error":"OpenAlex did not answer"}', 504);
   }
-};
-
-export const config = { path: "/api/openalex" };
+}
