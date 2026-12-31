@@ -1008,6 +1008,6 @@ window.Sources = (() => {
     return { text, bibtex };
   }
 
-  return { V: 7, PAGE, isScience, papers, suggestPapers, wordCount: (q) => tokens(q).length, bareName, norm, wikiTitle, suggest, search, homePeople, page, facts, photo,
+  return { V: 8, PAGE, isScience, papers, suggestPapers, wordCount: (q) => tokens(q).length, bareName, norm, wikiTitle, suggest, search, homePeople, page, facts, photo,
     identify, inspireWorks, openalexWorks, arxivWorks, timeline, coauthors, linkPeople, facets, paper, citing, references, related, findPapers, topics, news, preprints, channel, citation, catalog, topicPath, suggestTopics, exactTopic, similarTopics, opening, article, linksOf, topicPapers };
 })();
