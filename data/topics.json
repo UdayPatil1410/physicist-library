@@ -147,7 +147,8 @@
    "07uWOsrdrDY"
   ],
   "feed": "space_time/black_holes",
-  "words": "black hole|event horizon|sagittarius a|quasar"
+  "words": "black hole|event horizon|sagittarius a|quasar",
+  "wiki": "Black hole"
  },
  {
   "slug": "general-relativity",
@@ -282,7 +283,8 @@
    "07uWOsrdrDY"
   ],
   "feed": "matter_energy/albert_einstein",
-  "words": "relativity|einstein|spacetime|space-time|gravitational (wave|lens|redshift)|black hole"
+  "words": "relativity|einstein|spacetime|space-time|gravitational (wave|lens|redshift)|black hole",
+  "wiki": "General relativity"
  },
  {
   "slug": "gravitational-waves",
@@ -396,7 +398,8 @@
   ],
   "videos": [],
   "feed": "space_time/astrophysics",
-  "words": "gravitational wave|ligo|virgo|spacetime ripple"
+  "words": "gravitational wave|ligo|virgo|spacetime ripple",
+  "wiki": "Gravitational wave"
  },
  {
   "slug": "big-bang",
@@ -505,7 +508,8 @@
    "5nzLXX6jGJw"
   ],
   "feed": "space_time/big_bang",
-  "words": "big bang|early universe|inflation|cosmic microwave|first stars|first galax|cosmolog"
+  "words": "big bang|early universe|inflation|cosmic microwave|first stars|first galax|cosmolog",
+  "wiki": "Big Bang"
  },
  {
   "slug": "dark-matter",
@@ -594,7 +598,8 @@
   ],
   "videos": [],
   "feed": "space_time/dark_matter",
-  "words": "dark matter"
+  "words": "dark matter",
+  "wiki": "Dark matter"
  },
  {
   "slug": "dark-energy",
@@ -696,7 +701,8 @@
   ],
   "videos": [],
   "feed": "space_time/cosmology",
-  "words": "dark energy|accelerating expansion|expansion of the universe|cosmological constant|hubble tension"
+  "words": "dark energy|accelerating expansion|expansion of the universe|cosmological constant|hubble tension",
+  "wiki": "Dark energy"
  },
  {
   "slug": "standard-model",
@@ -836,7 +842,8 @@
    "2cH0J7Ig7mE"
   ],
   "feed": "phys",
-  "words": "quark|higgs|neutrino|muon|boson|hadron|collider|standard model|cern|antimatter|particle physics"
+  "words": "quark|higgs|neutrino|muon|boson|hadron|collider|standard model|cern|antimatter|particle physics",
+  "wiki": "Standard Model"
  },
  {
   "slug": "quantum-mechanics",
@@ -970,7 +977,8 @@
    "hnrd3ooWexY"
   ],
   "feed": "matter_energy/quantum_physics",
-  "words": "quantum"
+  "words": "quantum",
+  "wiki": "Quantum mechanics"
  },
  {
   "slug": "string-theory",
@@ -1105,6 +1113,7 @@
   ],
   "videos": [],
   "feed": "phys",
-  "words": "string theor|superstring|quantum gravity|holographic (principle|universe|duality)|extra dimension"
+  "words": "string theor|superstring|quantum gravity|holographic (principle|universe|duality)|extra dimension",
+  "wiki": "String theory"
  }
 ]

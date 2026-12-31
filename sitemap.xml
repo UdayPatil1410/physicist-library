@@ -2,6 +2,17 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://physindex.pages.dev/</loc></url>
   <url><loc>https://physindex.pages.dev/topics</loc></url>
+  <url><loc>https://physindex.pages.dev/topics/physics</loc></url>
+  <url><loc>https://physindex.pages.dev/topics/astronomy</loc></url>
+  <url><loc>https://physindex.pages.dev/topics/mathematics</loc></url>
+  <url><loc>https://physindex.pages.dev/topics/chemistry</loc></url>
+  <url><loc>https://physindex.pages.dev/topics/biology</loc></url>
+  <url><loc>https://physindex.pages.dev/topics/medicine</loc></url>
+  <url><loc>https://physindex.pages.dev/topics/mind</loc></url>
+  <url><loc>https://physindex.pages.dev/topics/earth</loc></url>
+  <url><loc>https://physindex.pages.dev/topics/computing</loc></url>
+  <url><loc>https://physindex.pages.dev/topics/engineering</loc></url>
+  <url><loc>https://physindex.pages.dev/topics/society</loc></url>
   <url><loc>https://physindex.pages.dev/papers</loc></url>
   <url><loc>https://physindex.pages.dev/scientists</loc></url>
   <url><loc>https://physindex.pages.dev/news</loc></url>

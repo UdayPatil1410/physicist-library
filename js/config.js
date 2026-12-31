@@ -7,8 +7,8 @@ window.LIBRARY_CONFIG = {
   // Name of the website, shown at the top and in the browser tab.
   SITE_NAME: "PhysIndex",
   SITE_LINE: "by Relative Physics",
-  HOME_TITLE: "PhysIndex by Relative Physics: search scientists and their papers",
-  DESCRIPTION: "Search a scientist to read about their life and work, or search a paper to get its journal and arXiv links together.",
+  HOME_TITLE: "PhysIndex by Relative Physics: science topics, scientists and their papers",
+  DESCRIPTION: "Search any science topic, scientist or paper. Full explanations, key scientists, papers with journal and arXiv links, and research news.",
 
   // Your channel links. Leave a link empty ("") to hide it.
   YOUTUBE_URL: "https://www.youtube.com/@relative.physics-byuday",

@@ -887,8 +887,101 @@ window.Sources = (() => {
 
   /* ---------- pages made for this site ---------- */
   const own = async (url) => { const d = await get(url); if (d.error) { cache.delete(url); throw new Error(d.error); } return d; };
-  const topics = () => get("/data/topics.json?v=1");
-  const news = (topic) => own("/api/news?topic=" + encodeURIComponent(topic));
+  const topics = () => get("/data/topics.json?v=2");
+  const news = (topic, about) => own("/api/news?topic=" + encodeURIComponent(topic) + (about ? "&about=" + encodeURIComponent(about) : ""));
+
+  /* ---------- topics from every science ---------- */
+  // data/catalog.json lists the topics by field. Any other science topic on Wikipedia can be opened as well.
+  let book;
+  async function catalog() {
+    if (book) return book;
+    const [d, guides] = await Promise.all([get("/data/catalog.json?v=1"), topics()]);
+    const all = [], byTitle = new Map(), guide = new Map(guides.map((g) => [g.wiki, g]));
+    for (const f of d.fields) for (const g of f.groups) g.topics = g.topics.map(([title, description, alias]) => {
+      const t = { title, description, name: alias || bareName(title), alias, field: f, group: g.title, slug: (guide.get(title) || {}).slug };
+      all.push(t); byTitle.set(title, t); return t;
+    });
+    return book = { fields: d.fields, all, byTitle, guides, guide, yes: new RegExp(d.yes, "i"), no: new RegExp(d.no, "i") };
+  }
+  const topicPath = (title) => { const g = book && book.guide.get(title); return "/topic/" + (g ? g.slug : encodeURIComponent(title.replace(/ /g, "_")).replace(/%2C/g, ",").replace(/%2F/g, "/")); };
+  const LIFE = /\(\s*(?:born|died|c\.|fl\.|\d{3,4}\s*[–-]|\d{3,4} BC)|\bborn \d/i;
+  const isTopic = (p) => !!book && (book.byTitle.has(p.title) || (!/^(List|Lists|Outline|Index|Glossary|Timeline) of /.test(p.title) && !LIFE.test(p.description) && !book.no.test(p.description) && book.yes.test(p.description)));
+  const stem = (x) => norm(x).replace(/\b(\w{3,}?)s\b/g, "$1");
+  const topicItem = (p) => { const t = book.byTitle.get(p.title); return { title: p.title, name: t ? t.name : bareName(p.title), description: p.description || (t && t.description) || "", thumb: p.thumb, field: t && t.field }; };
+  // Topics whose name fits the typed words: the list first, then Wikipedia's titles.
+  function fromCatalog(q) {
+    const w = stem(q).split(" ").filter(Boolean), whole = stem(q);
+    if (!w.length) return [];
+    return book.all.map((t) => {
+      const names = [stem(t.name), stem(t.title)], hit = names.some((n) => { const x = n.split(" "); return w.every((y) => x.some((z) => z.startsWith(y))); });
+      return hit ? { t, rank: names.includes(whole) ? 0 : names.some((n) => n.startsWith(whole)) ? 1 : 2, len: t.name.length } : null;
+    }).filter(Boolean).sort((a, b) => a.rank - b.rank || a.len - b.len).map((x) => ({ ...topicItem(x.t), exact: x.rank === 0 }));
+  }
+  const distinct = (list) => { const seen = new Set(); return list.filter((t) => !seen.has(t.title) && seen.add(t.title)); };
+  async function suggestTopics(q) {
+    await catalog();
+    const mine = fromCatalog(q), more = await byPrefix(q).catch(() => []);
+    return distinct([...mine.slice(0, 5), ...more.filter(isTopic).map(topicItem)]).slice(0, 6);
+  }
+  // The one topic that has exactly this name, if there is one.
+  async function exactTopic(q) {
+    await catalog();
+    const known = fromCatalog(q).filter((t) => t.exact);
+    if (known.length) return known[0];
+    if (/[|#<>[\]{}]/.test(q)) return null;
+    const p = read(await wiki({ action: "query", titles: q, redirects: "1", ...LISTING }).then((d) => ({ query: { pages: ((d.query && d.query.pages) || []).filter((x) => !x.missing) } })))[0];
+    return p && isTopic(p) ? topicItem(p) : null;
+  }
+  async function similarTopics(q) {
+    await catalog();
+    const [a, b] = await Promise.all([byPrefix(q).catch(() => []), wiki({ action: "query", generator: "search", gsrsearch: q, gsrlimit: "20", ...LISTING }).then(read).catch(() => [])]);
+    const w = stem(q).split(" ").filter((x) => x.length > 2);
+    const near = b.filter((p) => { const t = stem(p.title); return w.some((x) => t.includes(x)); });
+    return distinct([...fromCatalog(q).slice(0, 8), ...a.filter(isTopic).map(topicItem), ...near.filter(isTopic).map(topicItem)]);
+  }
+  const opening = async (title) => { const d = await wiki({ action: "query", titles: title, redirects: "1", prop: "extracts", exintro: "1", explaintext: "1", exsentences: "3" }); return ((d.query.pages[0] || {}).extract || "").replace(/\s+/g, " ").trim(); };
+
+  // The whole article, for the topic page.
+  async function article(title) {
+    await catalog();
+    const [info, parsed] = await Promise.all([
+      wiki({ action: "query", titles: title, redirects: "1", prop: "pageprops|pageimages|description|categories", ppprop: "wikibase_item|disambiguation", piprop: "thumbnail|name", pithumbsize: "500", clshow: "!hidden", cllimit: "50" }),
+      wiki({ action: "parse", page: title, redirects: "1", prop: "text", disableeditsection: "1", disabletoc: "1" }).catch(() => null)
+    ]);
+    const p = info.query && info.query.pages && info.query.pages[0];
+    if (!p || p.missing || p.invalid) return null;
+    const description = cap(p.description || ""), cats = (p.categories || []).map((c) => c.title.replace(/^Category:/, "")).join("; ");
+    const person = LIFE.test(description) || /\b\d{3,4}s? (births|deaths)\b|Living people/i.test(cats);
+    const science = isTopic({ title: p.title, description }) || (!person && !book.no.test(description) && /physic|mathemat|chemi|biolog|astronom|cosmolog|geolog|medic|disease|comput|engineer|technolog|scien|quantum|genetic|ecolog|psycholog|neuro|climat|meteorolog|materials|econom/i.test(cats));
+    if (!parsed) throw new Error("No text");
+    return { title: p.title, name: (book.byTitle.get(p.title) || {}).name || bareName(p.title), description, person, science, disambiguation: Boolean(p.pageprops && "disambiguation" in p.pageprops),
+      thumb: p.thumbnail && p.thumbnail.source, size: p.thumbnail && [p.thumbnail.width, p.thumbnail.height], image: p.pageimage, doc: new DOMParser().parseFromString(parsed.parse.text, "text/html"), entry: book.byTitle.get(p.title) };
+  }
+  // What each link of an article leads to: a scientist, a science topic or something else.
+  async function linksOf(title) {
+    await catalog();
+    const kinds = new Map(), moved = new Map();
+    let next = {};
+    for (let i = 0; i < 5 && next; i++) {
+      const d = await wiki({ action: "query", titles: title, generator: "links", gplnamespace: "0", gpllimit: "500", redirects: "1", prop: "description", ...next });
+      for (const x of (d.query && d.query.redirects) || []) moved.set(x.from, x.to);
+      for (const p of (d.query && d.query.pages) || []) if (!p.missing && p.description) {
+        const description = cap(p.description), human = LIFE.test(description);
+        const kind = human ? (isScience(description) ? "scientist" : null) : isTopic({ title: p.title, description }) ? "topic" : null;
+        if (kind) kinds.set(p.title, { kind, title: p.title, description });
+      }
+      next = d.continue || null;
+    }
+    return (t) => kinds.get(moved.get(t) || t) || null;
+  }
+  // Papers with the topic's name in their title, inside the right field of science.
+  async function topicPapers(t, sort, pageNo, x = {}) {
+    const phrase = bareName(t.name || t.title).replace(/[–—-]/g, " ").replace(/[^\p{L}\p{N}' ]/gu, " ").replace(/\s+/g, " ").trim();
+    const now = new Date().getFullYear() + 1, entry = t.entry || (book && book.byTitle.get(t.title)), fields = (entry && entry.field.openalex) || (t.field && t.field.openalex);
+    const filter = [`display_name.search:"${phrase}"`, ...choices({ ...x, type: x.type || "article|review", field: x.field || fields }), (x.from || x.to) && `publication_year:${x.from || 1500}-${x.to || now}`].filter(Boolean).join(",");
+    const d = await openalex("works", { filter, sort: OSORT[sort], per_page: "25", page: String(pageNo), select: OA_FIELDS });
+    return listed(d, pageNo * 25 < d.meta.count);
+  }
   const preprints = (field) => own("/api/preprints?field=" + encodeURIComponent(field));
   const channel = () => own("/api/videos").then((d) => d.items);
 
@@ -913,5 +1006,5 @@ window.Sources = (() => {
   }
 
   return { PAGE, isScience, papers, suggestPapers, wordCount: (q) => tokens(q).length, bareName, norm, wikiTitle, suggest, search, homePeople, page, facts, photo,
-    identify, inspireWorks, openalexWorks, arxivWorks, timeline, coauthors, linkPeople, facets, paper, citing, references, related, findPapers, topics, news, preprints, channel, citation };
+    identify, inspireWorks, openalexWorks, arxivWorks, timeline, coauthors, linkPeople, facets, paper, citing, references, related, findPapers, topics, news, preprints, channel, citation, catalog, topicPath, suggestTopics, exactTopic, similarTopics, opening, article, linksOf, topicPapers };
 })();

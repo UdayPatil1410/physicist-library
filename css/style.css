@@ -288,3 +288,62 @@ details p { margin-top: 6px; max-width: 80ch; }
 .cite-top { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
 .cite-box pre { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: .85rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
 @media (max-width: 680px) { .site-header .bar-in { gap: 10px 14px; } .menu-button { margin: 0 -6px 0 -10px; } .papers.landmarks > li { grid-template-columns: minmax(0, 1fr); } .home-more:not(:empty) { margin-top: 34px; } }
+
+/* menu arrow */
+.menu-row { display: flex; align-items: center; justify-content: space-between; }
+.menu-row a { flex: 1; }
+.menu-row button { width: 40px; height: 40px; margin-right: -10px; background: none; border: 0; border-radius: 4px; display: grid; place-items: center; }
+.menu-row button:hover { background: var(--head); }
+.menu-row button::before { content: ""; width: 9px; height: 9px; border: solid var(--dim); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.menu-row button[aria-expanded="true"]::before { transform: translateY(2px) rotate(-135deg); }
+
+/* search groups */
+.suggest li.s-head { cursor: default; padding: 8px 12px 4px; font-size: .78rem; font-weight: 600; color: var(--dim); background: var(--soft); }
+.suggest li.s-head:hover { background: var(--soft); }
+.suggest li + li.s-head { border-top: 1px solid var(--rule); }
+.near { margin-top: 22px; }
+.near h3 { font-size: 1rem; margin-bottom: 10px; }
+.near-note { margin: -8px 0 14px; }
+.results .topics-found a { padding: 8px 0; }
+.two-col { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 28px; }
+
+/* topic browser */
+.crumb { font-size: .9rem; color: var(--dim); margin-bottom: 6px; }
+.topic-filter { margin: 20px 0 6px; max-width: 480px; }
+.topic-filter input { width: 100%; background: var(--bg); border: 1px solid #8a9097; border-radius: 4px; padding: 9px 14px; }
+
+/* full topic page */
+.person.topic .block > h2, .part > summary h2 { font-size: 1.4rem; }
+.topic .block > p { max-width: 80ch; }
+.topic .block > p + p, .art-lead p + p, .part-in p + p { margin-top: .9em; }
+.art-lead { margin-top: 16px; }
+.all-parts { margin-top: 26px; margin-bottom: -14px; }
+.part { font-size: 1rem; margin-top: 30px; }
+.part > summary { width: 100%; color: var(--text); list-style: none; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--rule); padding-bottom: 5px; }
+.part > summary::-webkit-details-marker { display: none; }
+.part > summary::before { content: ""; flex: none; width: 8px; height: 8px; margin: 0 4px 0 2px; border: solid var(--dim); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.part[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
+.part > summary h2 { font-weight: 600; }
+.part-in { display: flow-root; padding-top: 12px; }
+.part-in > p, .art-lead > p { max-width: 80ch; }
+.part-in p, .topic .part-in p { margin-top: 0; }
+.part-in > * + *, .art-lead > * + * { margin-top: .9em; }
+.part-in h3 { font-size: 1.15rem; margin-top: 1.5em; clear: none; }
+.part-in h4 { font-size: 1rem; margin-top: 1.3em; line-height: 1.3; }
+.part-in ul li, .art-lead ul li { list-style: disc; margin-left: 22px; }
+.part-in ol li, .art-lead ol li { list-style: decimal; margin-left: 24px; }
+.part-in li + li { margin-top: 4px; }
+.indent { margin-left: 24px; overflow-x: auto; overflow-y: hidden; }
+.indent p + p { margin-top: .4em; }
+.part-in blockquote { margin: 0 0 0 4px; border-left: 3px solid var(--rule); padding-left: 16px; }
+.art-fig { float: right; clear: right; width: 260px; max-width: 45%; margin: 4px 0 18px 26px !important; border: 1px solid var(--rule); background: var(--soft); padding: 8px; }
+.art-fig img { display: block; width: 100%; height: auto; background: #fff; }
+.art-fig figcaption { font-size: .8rem; line-height: 1.45; padding-top: 6px; }
+.lead-fig { width: 300px; }
+.table-wrap { overflow-x: auto; clear: both; }
+.table-wrap caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+.table-wrap .wikitable { font-size: .9rem; }
+.code { overflow-x: auto; background: var(--soft); border: 1px solid var(--rule); border-radius: 4px; padding: 10px 14px; font: .85rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
+.katex-display { overflow-x: auto; overflow-y: hidden; }
+.tabs.many { flex-wrap: wrap; }
+@media (max-width: 680px) { .art-fig, .lead-fig { float: none; width: 100%; max-width: 100%; margin: 14px 0 !important; } .two-col { grid-template-columns: minmax(0, 1fr); } .tabs.many { flex-wrap: nowrap; overflow-x: auto; } .tabs.many button { white-space: nowrap; } .indent { margin-left: 12px; } }

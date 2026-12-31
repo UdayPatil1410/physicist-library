@@ -1,0 +1,53 @@
+// Serves /topic/black-holes and /topic/Entropy with its text already written in, so search engines and link previews can read it.
+import topics from "../../data/topics.json";
+import catalog from "../../data/catalog.json";
+const SITE = "https://physindex.pages.dev";
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+const YES = new RegExp(catalog.yes, "i"), NO = new RegExp(catalog.no, "i"), LIFE = /\((?:born|died|c\.|\d{3,4}\s*[–-])/i;
+const listed = new Set(catalog.fields.flatMap((f) => f.groups.flatMap((g) => g.topics.map((t) => t[0]))));
+const headers = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin" };
+const route = (title) => "/topic/" + encodeURIComponent(title.replace(/ /g, "_")).replace(/%2C/g, ",").replace(/%2F/g, "/");
+
+function page(shell, { title, summary, link, body }) {
+  const heading = esc(`${title} · PhysIndex`), text = esc(summary);
+  return new Response(shell
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${heading}</title>\n<link rel="canonical" href="${esc(SITE + link)}">`)
+    .replace(/(<meta name="description" content=")[^"]*/, (_, a) => a + text)
+    .replace(/(<meta property="og:title" content=")[^"]*/, (_, a) => a + heading)
+    .replace(/(<meta property="og:description" content=")[^"]*/, (_, a) => a + text)
+    .replace(/(<main id="main"[^>]*>)/, (_, a) => a + body), { headers });
+}
+
+async function introduction(title) {
+  const ask = new URLSearchParams({ action: "query", format: "json", formatversion: "2", redirects: "1", prop: "extracts|description|pageprops", ppprop: "disambiguation", exintro: "1", explaintext: "1", titles: title });
+  const r = await fetch("https://en.wikipedia.org/w/api.php?" + ask, { headers: { "User-Agent": `PhysIndex/1.0 (${SITE})` }, signal: AbortSignal.timeout(3000), cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400, "300-599": 0 } } });
+  if (!r.ok) throw new Error("Wikipedia: " + r.status);
+  const p = (await r.json()).query.pages[0], about = p.description || "";
+  if (p.missing || !p.extract || (p.pageprops && "disambiguation" in p.pageprops)) return null;
+  if (!listed.has(p.title) && (LIFE.test(about) || NO.test(about) || !YES.test(about))) return null;
+  const text = p.extract.split(/\n+/).filter((t) => t.trim() && !/\\displaystyle|\\textstyle/.test(t)).map((t) => t.replace(/\s+/g, " ").replace(/\(\s*(?:[;,]\s*)*\)/g, "").trim()).filter((t) => t.length > 40).slice(0, 5);
+  return text.length ? { title: p.title, about: about.charAt(0).toUpperCase() + about.slice(1), text } : null;
+}
+
+export async function onRequestGet({ request, env }) {
+  const url = new URL(request.url), loading = env.ASSETS.fetch(new URL("/", url)).then((r) => r.text()), plain = async () => new Response(await loading, { headers });
+  let name = "";
+  try { name = decodeURIComponent(url.pathname.slice("/topic/".length)).replace(/_/g, " ").replace(/\/$/, "").trim(); } catch { /* not a readable address */ }
+  if (!name || name.length > 200 || /[|<>[\]{}#]/.test(name)) return plain();
+  const t = topics.find((x) => x.slug === name || x.wiki === name);
+  if (t) {
+    const body = `<article class="results topic" data-ready><h1>${esc(t.title)}</h1><p class="role">${esc(t.summary)}</p>` +
+      t.sections.map((s) => `<h2>${esc(s.title)}</h2>` + s.text.map((p) => `<p>${esc(p.text)}</p>`).join("")).join("") +
+      `<h2>Landmark papers</h2><ul>${t.papers.map((p) => `<li>${p.year}: <a href="/paper/${esc(p.doi)}">${esc(p.title)}</a>, ${esc(p.authors)}. ${esc(p.note)}</li>`).join("")}</ul>` +
+      `<h2>Sources</h2><ol>${t.sources.map((s) => `<li><a href="${esc(s.url)}">${esc(s.label)}</a></li>`).join("")}</ol></article>`;
+    return page(await loading, { title: t.title, summary: `${t.summary} A full explanation with key scientists, landmark papers and sources.`, link: "/topic/" + t.slug, body });
+  }
+  let x;
+  try { x = await introduction(name); } catch (e) { console.log(name, e.message); return plain(); }
+  if (!x) return plain();
+  const short = x.title.replace(/ \([^)]*\)$/, "");
+  const body = `<div class="results" data-ready><h1>${esc(short)}</h1><p class="role">${esc(x.about)}</p><div class="bio">${x.text.map((p) => `<p>${esc(p)}</p>`).join("")}</div>` +
+    `<p class="source">Text from <a href="https://en.wikipedia.org/wiki/${esc(encodeURIComponent(x.title.replace(/ /g, "_")))}" target="_blank" rel="noopener">the Wikipedia article</a>, CC BY-SA 4.0.</p></div>`;
+  return page(await loading, { title: short, summary: `${short}${x.about ? ": " + x.about : ""}. A full explanation with key scientists and papers.`, link: route(x.title), body });
+}
