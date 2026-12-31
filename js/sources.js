@@ -893,7 +893,10 @@ window.Sources = (() => {
   /* ---------- topics from every science ---------- */
   // data/catalog.json lists the topics by field. Any other science topic on Wikipedia can be opened as well.
   let book;
-  async function catalog() {
+  // Asked for by several parts of the page at once, but prepared only once.
+  let preparing = null;
+  const catalog = () => preparing || (preparing = prepareCatalog().catch((e) => { preparing = null; throw e; }));
+  async function prepareCatalog() {
     if (book) return book;
     const [d, guides] = await Promise.all([get("/data/catalog.json?v=1"), topics()]);
     const all = [], byTitle = new Map(), guide = new Map(guides.map((g) => [g.wiki, g]));

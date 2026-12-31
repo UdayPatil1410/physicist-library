@@ -358,7 +358,7 @@
     if (!live()) return;
     const topic = t.value || null, who = w.value || { people: [], named: false, blocked: null };
     if (who.blocked && !topic) return body.replaceChildren(notScientist(who.blocked));
-    const others = (like.value || []).filter((x) => !topic || x.title !== topic.title), named = who.people.filter((p) => p.match === 0);
+    const rest = (like.value || []).filter((x) => !topic || x.title !== topic.title), same = topic ? rest.filter((x) => S.norm(S.bareName(x.title)) === S.norm(S.bareName(topic.title))) : [], others = rest.filter((x) => !same.includes(x)), named = who.people.filter((p) => p.match === 0);
     const section = (name, ...kids) => ({ name, box: el("section", null, kids) });
     const topicList = (title, list) => [el("h2", null, title), el("ul", { class: "result-list topics-found" }, list.map(topicRow))];
 
@@ -366,6 +366,7 @@
       const text = el("p", null, topic.description), people = el("div"), papersBox = el("div", null, el("h2", null, "Papers"), loading("Searching papers…"));
       const list = [
         section("Topics", el("h2", null, "Topic"), el("article", { class: "paper-card best" }, el("h3", null, el("a", { href: S.topicPath(topic.title) }, topic.name)), text, el("p", { class: "p-cite" }, el("a", { href: S.topicPath(topic.title) }, "Read the full page"))),
+          same.length > 0 && el("div", { class: "near" }, el("h3", null, `Other meanings of “${topic.name}”`), el("ul", { class: "result-list topics-found" }, same.slice(0, 5).map((x) => topicRow({ ...x, name: x.title })))),
           others.length > 0 && el("div", { class: "near" }, el("h3", null, "Similar topics"), el("ul", { class: "chips" }, others.slice(0, 10).map((x) => el("li", null, el("a", { href: S.topicPath(x.title) }, x.name)))))),
         section("Scientists", people), section("Papers", papersBox)];
       lay(list);
@@ -373,8 +374,12 @@
       people.append(el("h2", null, "Scientists"), loading("Finding the scientists behind this topic…"));
       topicPeople(topic.title).then((found) => {
         if (!live()) return;
-        const all = [...named, ...found.filter((p) => !named.some((n) => n.title === p.title))].slice(0, 12);
-        if (all.length) return people.replaceChildren(el("h2", null, "Scientists linked to this topic"), el("ul", { class: "result-list two-col" }, all.map(personRow)));
+        const all = found.slice(0, 12), called = named.filter((p) => !all.some((x) => x.title === p.title)).slice(0, 6);
+        if (all.length || called.length) {
+          people.replaceChildren(...(all.length ? [el("h2", null, "Scientists linked to this topic"), el("ul", { class: "result-list two-col" }, all.map(personRow))] : []),
+            ...(called.length ? [el("h2", null, `Scientists named ${topic.name}`), el("ul", { class: "result-list two-col" }, called.map(personRow))] : []));
+          return;
+        }
         lay(sections.filter((s) => s.name !== "Scientists"));
       }).catch(() => { if (live()) lay(sections.filter((s) => s.name !== "Scientists")); });
       const load = () => S.topicPapers(topic, "cited", 1).then((d) => {
@@ -956,7 +961,9 @@
   };
   async function topicPeople(title) {
     const [pg, kindOf] = await Promise.all([S.article(title), S.linksOf(title)]);
-    return pg ? mentions(pg.doc, kindOf) : [];
+    const list = pg ? mentions(pg.doc, kindOf).slice(0, 12) : [];
+    const photos = list.length ? await S.homePeople(list.map((p) => p.title)).catch(() => []) : [];
+    return list.map((p, i) => ({ ...p, thumb: photos[i] && photos[i].thumb }));
   }
 
   async function topicPage(slug, id) {
