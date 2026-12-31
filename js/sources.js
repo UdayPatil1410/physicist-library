@@ -885,6 +885,33 @@ window.Sources = (() => {
     return { items: scored, extra };
   }
 
+  /* ---------- pages made for this site ---------- */
+  const own = async (url) => { const d = await get(url); if (d.error) { cache.delete(url); throw new Error(d.error); } return d; };
+  const topics = () => get("/data/topics.json?v=1");
+  const news = (topic) => own("/api/news?topic=" + encodeURIComponent(topic));
+  const preprints = (field) => own("/api/preprints?field=" + encodeURIComponent(field));
+  const channel = () => own("/api/videos").then((d) => d.items);
+
+  /* ---------- references to copy ---------- */
+  async function citation(w) {
+    const names = (w.names || []).map((n) => { const [a, b] = n.split(/,\s+/); return b && !/^(jr|sr|ii|iii)\.?$/i.test(b) ? `${b} ${a}` : n; });
+    const title = (w.title || "").replace(/<[^>]+>/g, ""), place = w.doi ? "https://doi.org/" + w.doi : w.arxiv ? "https://arxiv.org/abs/" + w.arxiv : "";
+    const who = names.length > 10 ? names[0] + " et al." : names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0] || w.authors || "";
+    const venue = w.venue && !/^arxiv/i.test(w.venue) ? ", " + w.venue : w.arxiv ? ", arXiv:" + w.arxiv : "";
+    const text = `${who}, “${title}”${venue} (${w.year}).${place ? " " + place : ""}`;
+    const q = w.arxiv ? "arxiv:" + w.arxiv : w.doi ? `doi:"${w.doi}"` : "";
+    const good = (t) => (/^\s*@\w+\s*\{/.test(t || "") ? t.trim() : null);
+    let bibtex = q && await get(query("https://inspirehep.net/api/literature", { q, size: "1", format: "bibtex" }), "text").then(good).catch(() => null);
+    if (!bibtex && w.doi) bibtex = await get(`https://api.crossref.org/works/${encodeURIComponent(w.doi)}/transform/application/x-bibtex`, "text").then(good).catch(() => null);
+    if (bibtex && !bibtex.includes("\n")) bibtex = bibtex.replace(/, (?=[a-zA-Z]+=)/g, ",\n  ").replace(/\s*\}$/, "\n}");
+    if (!bibtex) {
+      const key = (norm(names[0] || "paper").split(" ").pop() || "paper") + (w.year || "");
+      const f = [["title", `{${title}}`], ["author", names.join(" and ")], ["year", w.year], ["journal", venue && !w.venue ? "" : /^arxiv/i.test(w.venue || "") ? "" : w.venue], ["doi", w.doi], ["eprint", w.arxiv], ["archivePrefix", w.arxiv && "arXiv"]].filter((x) => x[1]);
+      bibtex = `@article{${key},\n${f.map(([k, v]) => `  ${k} = {${v}}`).join(",\n")}\n}`;
+    }
+    return { text, bibtex };
+  }
+
   return { PAGE, isScience, papers, suggestPapers, wordCount: (q) => tokens(q).length, bareName, norm, wikiTitle, suggest, search, homePeople, page, facts, photo,
-    identify, inspireWorks, openalexWorks, arxivWorks, timeline, coauthors, linkPeople, facets, paper, citing, references, related, findPapers };
+    identify, inspireWorks, openalexWorks, arxivWorks, timeline, coauthors, linkPeople, facets, paper, citing, references, related, findPapers, topics, news, preprints, channel, citation };
 })();

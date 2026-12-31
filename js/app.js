@@ -201,10 +201,15 @@
     const grid = el("ul", { class: "people" });
     const draw = (people) => grid.replaceChildren(...people.map((p) => el("li", null, el("a", { href: route(p.title) }, portrait(p, "tile"), el("span", null, S.bareName(p.title))))));
     const example = (text, hash) => el("a", { href: hash }, text);
+    const topicsBox = el("section", { class: "home-topics" }), newsBox = el("section", { class: "home-more" }), videoBox = el("section", { class: "home-more" });
     main.replaceChildren(el("div", { class: "home" },
       el("section", { class: "home-head" }, el("h1", null, "Scientists and their papers"), form,
         el("p", { class: "examples" }, "Try ", example("Paul Dirac", route("Paul Dirac")), ", ", example("Marie Curie", route("Marie Curie")), " or the paper ", example("Particle creation by black holes", searchRoute("Particle creation by black holes")), ".")),
-      el("section", { class: "home-people" }, el("h2", null, "Scientists"), grid)));
+      topicsBox, el("section", { class: "home-people" }, el("h2", null, "Scientists"), grid), newsBox, videoBox));
+    S.topics().then((list) => { if (id === visit) topicsBox.replaceChildren(el("h2", null, "Topics"), el("ul", { class: "chips" }, list.map((t) => el("li", null, el("a", { href: "/topic/" + t.slug }, t.title))))); }).catch(() => {});
+    const row = (title, href, label) => el("div", { class: "head-row" }, el("h2", null, title), el("a", { href }, label));
+    S.news("physics").then((d) => { if (id === visit && d.items.length) newsBox.replaceChildren(row("Latest research news", "/news", "All news"), newsList(d.items.slice(0, 3))); }).catch(() => {});
+    S.channel().then((d) => { const v = d.filter((x) => !x.short).slice(0, 3); if (id === visit && v.length) videoBox.replaceChildren(row("Latest videos", "/videos", "All videos"), videoGrid(v)); }).catch(() => {});
     const stored = CFG.HOME_PHOTOS || {};
     draw(CFG.HOME_PEOPLE.map((title) => ({ title, thumb: stored[title] })));
     if (CFG.HOME_PEOPLE.some((t) => !(t in stored))) S.homePeople(CFG.HOME_PEOPLE).then((p) => { if (id === visit) draw(p); }).catch(() => {});
@@ -221,12 +226,32 @@
   }
   const outside = (w) => (w.doi ? "https://doi.org/" + w.doi : w.arxiv ? "https://arxiv.org/abs/" + w.arxiv : w.links[0] && w.links[0].href);
   const titleOf = (w) => { const to = paperRoute(w); return to ? el("a", { href: to }, rich(w.title)) : outside(w) ? out(outside(w), rich(w.title)) : rich(w.title); };
+  // A ready-made reference. BibTeX comes from INSPIRE-HEP or the publisher's own record (Crossref).
+  function citeBox(w) {
+    const box = el("div", { class: "cite-box", hidden: true });
+    let asked = false;
+    const copy = (label, text) => {
+      const b = el("button", { type: "button", class: "button small-button", onclick: async () => {
+        try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } catch { b.textContent = "Select the text to copy it"; }
+        setTimeout(() => { b.textContent = "Copy"; }, 2000);
+      } }, "Copy");
+      return el("div", { class: "cite-part" }, el("div", { class: "cite-top" }, el("span", null, label), b), el("pre", null, text));
+    };
+    const button = el("button", { type: "button", class: "text-button cite", "aria-expanded": "false", onclick: async () => {
+      box.hidden = !box.hidden; button.setAttribute("aria-expanded", String(!box.hidden));
+      if (asked || box.hidden) return;
+      asked = true; box.replaceChildren(loading("Preparing the reference…"));
+      const c = await S.citation(w);
+      box.replaceChildren(copy("Reference", c.text), copy("BibTeX, for LaTeX", c.bibtex));
+    } }, "Cite");
+    return { button, box };
+  }
   // Draws a list now, and again when late details such as abstracts arrive.
   function lateRows(d, make, id) {
     const rows = d.items.map((w, i) => make(w, false, i));
     if (d.extra) d.extra().finally(() => {
       if (id !== visit) return;
-      d.items.forEach((w, i) => { const old = rows[i]; if (!old.isConnected || old.contains(document.activeElement) || old.querySelector("details[open]:not([data-open])")) return; old.replaceWith(make(w, true, i)); });
+      d.items.forEach((w, i) => { const old = rows[i]; if (!old.isConnected || old.contains(document.activeElement) || old.querySelector(".cite-box:not([hidden])") || old.querySelector("details[open]:not([data-open])")) return; old.replaceWith(make(w, true, i)); });
     });
     return rows;
   }
@@ -235,7 +260,7 @@
   function paperCard(w, best, settled) {
     const journal = w.doi && !/^10\.48550\//i.test(w.doi) ? "https://doi.org/" + w.doi : null;
     const row = (label, value) => el("div", null, el("dt", null, label), el("dd", null, value));
-    const abstract = abstractOf(w, best);
+    const abstract = abstractOf(w, best), cite = citeBox(w);
     if (best && abstract) abstract.dataset.open = "";
     return el("article", { class: best ? "paper-card best" : "paper-card" },
       el("h3", null, titleOf(w)),
@@ -245,7 +270,7 @@
         row("arXiv", w.arxiv ? [out("https://arxiv.org/abs/" + w.arxiv, "arXiv:" + w.arxiv), " ", out("https://arxiv.org/pdf/" + w.arxiv, "PDF", "pdf")]
           : el("span", { class: "muted" }, Number(w.year) < 1991 ? "Published before arXiv opened in 1991" : "No arXiv version found")),
         !w.arxiv && freeCopy(w) ? row("Free copy", out(freeCopy(w), w.pdf ? "Open the PDF" : "Read the full text")) : null),
-      abstract);
+      abstract, el("div", { class: "p-cite" }, cite.button), cite.box);
   }
   const freeCopy = (w) => w.pdf || (w.full && w.full !== outside(w) ? w.full : null);
 
@@ -350,8 +375,8 @@
   const dated = (inner) => (x) => el("li", null, inner(x), span(x) && el("span", { class: "when" }, ` (${span(x)})`));
 
   // The channel's own videos. YouTube is contacted only after a click.
-  function videos(pg) {
-    const list = (CFG.VIDEOS && CFG.VIDEOS[pg.title]) || [];
+  function videos(title, more = []) {
+    const own = (CFG.VIDEOS && CFG.VIDEOS[title]) || [], list = [...own, ...more.filter((v) => !own.some((x) => x.id === v.id))];
     if (!list.length) return null;
     return block(list.length > 1 ? "Videos" : "Video", list.map((v) => {
       const play = el("button", { type: "button", class: "video-play" },
@@ -478,9 +503,13 @@
       if (!early) setPhoto(pg, figure, f, id);
       factsBox.replaceChildren(...[
         f.work.length && block("Main work", shortList(f.work, 10, (x) => el("li", null, topic(x), x.description && el("span", { class: "s-desc" }, ": " + x.description)), "bullets")),
-        videos(pg), lineage(pg, f), keyDates(f),
+        el("div", { class: "video-slot" }, videos(pg.title)), lineage(pg, f), keyDates(f),
         f.awards.length && block("Awards", shortList(f.awards, 12, dated(topic), "bullets two"))
       ].filter(Boolean));
+      S.channel().then((all) => {
+        const mine = all.filter((v) => v.pages.some((p) => S.norm(p) === S.norm("scientist/" + pg.title))), slot = factsBox.querySelector(".video-slot"), b = mine.length && videos(pg.title, mine);
+        if (id === visit && slot && b) { slot.replaceChildren(b); contents(); }
+      }).catch(() => {});
       papersSection(papers, pg, f, id, contents);
       end.replaceChildren(links(pg, f));
       contents();
@@ -527,6 +556,7 @@
       !w.arxiv && freeCopy(w) && [w.pdf ? "PDF" : "Free copy", freeCopy(w)],
       ...w.links.map((l) => [l.label, l.href])
     ].filter(Boolean);
+    const cite = citeBox(w);
     return el("li", null,
       el("span", { class: "p-year" }, w.year || ""),
       el("div", { class: "p-body" },
@@ -534,7 +564,7 @@
         el("p", { class: "p-meta" }, [w.authors, w.venue].filter(Boolean).map((x, i) => [i ? ". " : "", x])),
         w.why && el("p", { class: "p-meta" }, w.why.charAt(0).toUpperCase() + w.why.slice(1)),
         abstractOf(w),
-        el("p", { class: "p-links" }, access(w, settled), extra.map(([l, h]) => out(h, l)))),
+        el("p", { class: "p-links" }, access(w, settled), extra.map(([l, h]) => out(h, l)), cite.button), cite.box),
       w.cited !== undefined && el("span", { class: "p-cited" }, el("b", null, count(w.cited)), w.cited === 1 ? " citation" : " citations"));
   }
 
@@ -686,9 +716,10 @@
     const plain = w.title.replace(/<[^>]+>/g, "");
     describe(`${plain} · ${CFG.SITE_NAME}`, { hidden: true });
     const names = w.names.map((n) => { const [a, b] = n.split(/,\s+/); return b && !/^(jr|sr|ii|iii)\.?$/i.test(b) ? `${b} ${a}` : n; });
+    const cite = citeBox(w);
     const head = (x, settled) => {
       const go = [x.arxiv && ["Read the PDF", "https://arxiv.org/pdf/" + x.arxiv], !x.arxiv && freeCopy(x) && [x.pdf ? "Read the PDF" : "Read the full text", freeCopy(x)], x.doi && ["Journal", "https://doi.org/" + x.doi], x.arxiv && ["arXiv:" + x.arxiv, "https://arxiv.org/abs/" + x.arxiv], ...x.links.map((l) => [l.label, l.href])].filter(Boolean);
-      return el("div", { class: "paper-head" }, el("p", { class: "p-links" }, access(x, settled), go.map(([l, h]) => out(h, l))),
+      return el("div", { class: "paper-head" }, el("p", { class: "p-links" }, access(x, settled), go.map(([l, h]) => out(h, l)), cite.button), cite.box,
         x.abstract ? [el("h2", null, "Abstract"), el("p", { class: "abstract" }, rich(x.abstract))] : null);
     };
     let top = head(w, false);
@@ -705,6 +736,118 @@
     w.extra().then((x) => { if (id === visit) { const now = head(x || w, true); top.replaceWith(now); top = now; } }).catch(() => {});
   }
 
+  /* ---------- news, videos, topics, papers and scientists pages ---------- */
+  const when = (iso) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "");
+  function newsList(items) {
+    return el("ul", { class: "news" }, items.map((x) => el("li", null, el("h3", null, out(x.link, x.title)), x.text && el("p", null, x.text), el("p", { class: "s-desc" }, [x.source, when(x.date)].filter(Boolean).join(" · ")))));
+  }
+  function videoGrid(items) {
+    return el("ul", { class: "videos" }, items.map((v) => el("li", null, el("a", { href: "https://www.youtube.com/watch?v=" + encodeURIComponent(v.id), target: "_blank", rel: "noopener" },
+      el("img", { src: `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg`, alt: "", width: "320", height: "180", loading: "lazy", referrerpolicy: "no-referrer" }), el("span", null, v.title)))));
+  }
+  const pageHead = (title, text) => [el("h1", null, title), text && el("p", { class: "muted" }, text)];
+  const standard = (path, title, text) => describe(`${title} · ${CFG.SITE_NAME}`, { path, text });
+
+  function newsPage(id) {
+    standard("/news", "Research news", "New research in physics, space and mathematics from Phys.org, ScienceDaily and NASA, and the newest papers on arXiv.");
+    const TABS = [["physics", "Physics"], ["space", "Space"], ["math", "Mathematics"], ["arxiv", "New papers"]], box = el("div");
+    let turn = 0;
+    const choices = el("div", { class: "tabs", role: "group", "aria-label": "Kind of news" }, TABS.map(([k, l]) => el("button", { type: "button", "data-k": k, "aria-pressed": "false", onclick: () => pick(k) }, l)));
+    const live = (mine) => id === visit && mine === turn;
+    async function pick(k) {
+      const mine = ++turn;
+      for (const b of choices.children) b.setAttribute("aria-pressed", String(b.dataset.k === k));
+      if (k === "arxiv") return preprints(mine, "relativity");
+      box.replaceChildren(loading("Loading news…"));
+      try {
+        const d = await S.news(k);
+        if (live(mine)) box.replaceChildren(d.items.length ? newsList(d.items) : el("p", { class: "status" }, "There is no news here right now."), el("p", { class: "source" }, "Headlines and summaries belong to the sites named under them. Each link opens the full article there."));
+      } catch { if (live(mine)) box.replaceChildren(problem("The news sites did not answer.", () => pick(k))); }
+    }
+    async function preprints(mine, field) {
+      const list = el("div", null, loading("Loading new papers…"));
+      const select = el("select", { onchange: (e) => preprints(++turn, e.target.value) }, [["relativity", "Relativity and gravity"], ["cosmology", "Cosmology"], ["particles", "Particles and strings"], ["quantum", "Quantum physics"], ["mathematics", "Mathematical physics and geometry"]].map(([v, l]) => el("option", { value: v, selected: v === field }, l)));
+      box.replaceChildren(el("div", { class: "bar" }, el("p", { class: "muted small" }, "Preprints from arXiv, not yet peer reviewed."), el("label", { class: "sort" }, "Field ", select)), list);
+      try {
+        const d = await S.preprints(field);
+        if (!live(mine)) return;
+        list.replaceChildren(d.items.length ? el("ul", { class: "news" }, d.items.map((x) => el("li", null, el("h3", null, out("https://arxiv.org/abs/" + x.id, rich(x.title.replace(/</g, "&lt;")))), el("p", { class: "s-desc" }, [x.authors, when(x.date)].filter(Boolean).join(" · ")),
+          el("details", null, el("summary", null, "Abstract"), el("p", null, rich(x.abstract.replace(/</g, "&lt;")))), el("p", { class: "p-links" }, out("https://arxiv.org/abs/" + x.id, "arXiv:" + x.id), out("https://arxiv.org/pdf/" + x.id, "PDF"))))) : el("p", { class: "status" }, "arXiv announced no new papers today. It does not announce papers on Saturdays, Sundays and some holidays."));
+      } catch { if (live(mine)) list.replaceChildren(problem("arXiv did not answer.", () => preprints(++turn, field))); }
+    }
+    main.replaceChildren(el("div", { class: "results wide" }, pageHead("Research news", "New research from trusted sources, updated through the day."), choices, box));
+    pick("physics");
+  }
+
+  async function videosPage(id) {
+    standard("/videos", "Videos", "Physics videos by Relative Physics.");
+    const box = el("div", null, loading("Loading videos…"));
+    main.replaceChildren(el("div", { class: "results wide" }, pageHead("Videos", "By Relative Physics. Each one opens on YouTube."), box));
+    const feed = await S.channel().catch(() => []);
+    if (id !== visit) return;
+    const older = Object.values(CFG.VIDEOS || {}).flat().filter((v) => !feed.some((x) => x.id === v.id));
+    const long = [...feed.filter((v) => !v.short), ...older], short = feed.filter((v) => v.short);
+    box.replaceChildren(...[long.length > 0 && el("section", null, el("h2", null, "Videos"), videoGrid(long)), short.length > 0 && el("section", null, el("h2", null, "Shorts"), videoGrid(short)), safe(CFG.YOUTUBE_URL) && el("p", { class: "source" }, out(CFG.YOUTUBE_URL, "See all videos on YouTube"))].filter(Boolean));
+  }
+
+  const paperLink = (p) => "/paper/" + encodeURIComponent(p.doi).replace(/%2F/g, "/");
+  const landmark = (p) => el("li", null, el("span", { class: "p-year" }, p.year), el("div", null, el("h3", null, el("a", { href: paperLink(p) }, p.title)), el("p", { class: "p-meta" }, p.authors), el("p", null, p.note)));
+  const failed = (again) => main.replaceChildren(el("div", { class: "results" }, problem("This page could not be loaded.", again)));
+
+  async function topicsPage(id) {
+    standard("/topics", "Topics", "Short introductions to the main topics of modern physics, with key scientists, landmark papers and sources.");
+    let list; try { list = await S.topics(); } catch { if (id === visit) failed(() => topicsPage(id)); return; }
+    if (id !== visit) return;
+    main.replaceChildren(el("div", { class: "results wide" }, pageHead("Topics", "Short introductions, with the people and papers behind each one."),
+      el("ul", { class: "cards" }, list.map((t) => el("li", null, el("a", { href: "/topic/" + t.slug }, el("span", { class: "s-name" }, t.title), el("span", { class: "s-desc" }, t.summary)))))));
+  }
+  async function topicPage(slug, id) {
+    if (!main.querySelector("[data-ready]")) main.replaceChildren(el("div", { class: "results" }, loading("Loading…")));
+    let all; try { all = await S.topics(); } catch { if (id === visit) failed(() => topicPage(slug, id)); return; }
+    if (id !== visit) return;
+    const t = all.find((x) => x.slug === slug);
+    if (!t) { describe(`Not found · ${CFG.SITE_NAME}`, { hidden: true }); return main.replaceChildren(el("div", { class: "results" }, el("div", { class: "notice" }, el("h2", null, "There is no topic with this name"), el("p", null, el("a", { href: "/topics" }, "See all topics"))))); }
+    describe(`${t.title} · ${CFG.SITE_NAME}`, { path: "/topic/" + t.slug, text: `${t.summary} Key scientists, landmark papers and sources.` });
+    const mark = (n) => el("sup", null, out(t.sources[n - 1].url, `[${n}]`));
+    const videoBox = el("div"), newsBox = el("div"), people = el("ul", { class: "nodes start" }, t.people.map((n) => el("li", null, el("a", { href: route(n) }, S.bareName(n)))));
+    main.replaceChildren(el("article", { class: "results wide topic" }, el("h1", null, t.title), el("p", { class: "role" }, t.summary),
+      t.sections.map((s) => el("section", null, el("h2", null, s.title), s.text.map((p) => el("p", null, p.text, p.refs.map(mark))))),
+      videoBox,
+      el("section", null, el("h2", null, "Key scientists"), people),
+      el("section", null, el("h2", null, "Landmark papers"), el("p", { class: "muted small" }, "In the order they were written, so you can follow how the idea grew."), el("ol", { class: "papers landmarks" }, t.papers.map(landmark))),
+      newsBox,
+      el("section", null, el("h2", null, "Sources"), el("ol", { class: "sources" }, t.sources.map((s) => el("li", null, out(s.url, s.label)))))));
+    const known = Object.values(CFG.VIDEOS || {}).flat();
+    S.channel().catch(() => []).then((feed) => {
+      const v = [...feed, ...known.filter((x) => !feed.some((y) => y.id === x.id))].filter((x) => t.videos.includes(x.id) || (x.pages || []).includes("topic/" + t.slug));
+      if (id === visit && v.length) videoBox.replaceChildren(el("section", null, el("h2", null, v.length > 1 ? "Videos" : "Video"), videoGrid(v)));
+    });
+    S.news(t.slug).then((d) => { if (id === visit && d.items.length) newsBox.replaceChildren(el("section", null, el("h2", null, "Latest news"), newsList(d.items))); }).catch(() => {});
+  }
+  async function papersPage(id) {
+    standard("/papers", "Papers", "Search any paper, or start with the landmark papers of modern physics.");
+    let all; try { all = await S.topics(); } catch { if (id === visit) failed(() => papersPage(id)); return; }
+    if (id !== visit) return;
+    main.replaceChildren(el("div", { class: "results wide" }, pageHead("Papers", "Type a title in the search box above to find any paper, or start with these landmark papers."),
+      all.map((t) => el("section", null, el("h2", null, el("a", { href: "/topic/" + t.slug }, t.title)), el("ol", { class: "papers landmarks" }, t.papers.map(landmark))))));
+  }
+  async function scientistsPage(id) {
+    standard("/scientists", "Scientists", "Scientists by topic. Search any other name from any field of science.");
+    let all; try { all = await S.topics(); } catch { if (id === visit) failed(() => scientistsPage(id)); return; }
+    if (id !== visit) return;
+    const names = (a) => el("ul", { class: "nodes start" }, a.map((n) => el("li", null, el("a", { href: route(n) }, S.bareName(n)))));
+    const used = new Set(all.flatMap((t) => t.people)), rest = CFG.HOME_PEOPLE.filter((n) => !used.has(n));
+    main.replaceChildren(el("div", { class: "results wide" }, pageHead("Scientists", "Use the search box above to find any scientist, from any field. These are a good place to start."),
+      all.map((t) => el("section", null, el("h2", null, t.title), names(t.people))), rest.length > 0 && el("section", null, el("h2", null, "More scientists"), names(rest))));
+  }
+  const PAGES = { "/news": newsPage, "/videos": videosPage, "/topics": topicsPage, "/papers": papersPage, "/scientists": scientistsPage };
+
+  /* ---------- menu ---------- */
+  const menu = document.getElementById("menu"), menuButton = document.getElementById("menu-button");
+  menuButton.addEventListener("click", () => { menu.showModal(); menuButton.setAttribute("aria-expanded", "true"); });
+  menu.addEventListener("close", () => menuButton.setAttribute("aria-expanded", "false"));
+  menu.addEventListener("click", (e) => { if (e.target === menu || e.target.closest("a, [data-close]")) menu.close(); });
+
   /* ---------- routing ---------- */
   const topSearch = document.getElementById("search-top"), topInput = document.getElementById("q-top");
   function render(event) {
@@ -716,12 +859,15 @@
     const q = location.pathname === "/search" ? (new URLSearchParams(location.search).get("q") || "").trim() : "";
     const title = location.pathname.startsWith("/scientist/") ? read(location.pathname.slice(11)) : "";
     const key = location.pathname.startsWith("/paper/") ? read(location.pathname.slice(7)) : "";
-    topSearch.hidden = !q && !title && !key;
+    const path = location.pathname.replace(/(.)\/$/, "$1"), extra = PAGES[path], slug = path.startsWith("/topic/") ? path.slice(7) : "";
+    topSearch.hidden = !q && !title && !key && !extra && !slug;
     topInput.value = "";
     if (event) window.scrollTo(0, 0);
     if (q) { topInput.value = q; results(q, id); }
     else if (title) show(title, id);
     else if (key) showPaper(key, id);
+    else if (slug) topicPage(slug, id);
+    else if (extra) extra(id);
     else home(id);
     if (event) main.focus({ preventScroll: true });
   }
@@ -743,7 +889,7 @@
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("a[href]");
     if (!a || a.target || a.origin !== location.origin || a.classList.contains("skip") || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (a.pathname !== "/" && a.pathname !== "/search" && !/^\/(scientist|paper)\//.test(a.pathname)) return;
+    if (a.pathname !== "/" && a.pathname !== "/search" && !/^\/(scientist|paper|topic)\//.test(a.pathname) && !PAGES[a.pathname]) return;
     e.preventDefault();
     navigate(a.pathname + a.search);
   });

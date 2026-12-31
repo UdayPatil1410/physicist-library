@@ -232,3 +232,59 @@ details p { margin-top: 6px; max-width: 80ch; }
 .infobox .frame img { height: auto; }
 @media (max-width: 680px) { .bar-tools { margin-left: 0; width: 100%; justify-content: space-between; } .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .f-check, .f-end { grid-column: 1 / -1; } .steps li { grid-template-columns: 40px minmax(0, 1fr); gap: 10px; } }
 .s-desc .access { margin-left: 8px; }
+
+/* menu */
+.menu-button { flex: none; width: 42px; height: 42px; padding: 11px 10px; background: none; border: 1px solid transparent; border-radius: 4px; display: flex; flex-direction: column; justify-content: space-between; margin: 0 -14px 0 -10px; }
+.menu-button:hover { background: var(--head); }
+.menu-button span { display: block; height: 2px; border-radius: 1px; background: var(--text); }
+.menu { position: fixed; inset: 0 auto 0 0; width: min(310px, 86vw); height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; border-right: 1px solid var(--rule); background: var(--bg); color: var(--text); overflow: auto; }
+.menu::backdrop { background: rgb(0 0 0 / .45); }
+.menu-in { min-height: 100%; padding: 12px 22px 28px; }
+.menu-top { display: flex; align-items: center; justify-content: space-between; font-weight: 600; border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin-bottom: 8px; }
+.menu-top button { width: 40px; height: 40px; margin-right: -10px; background: none; border: 0; border-radius: 4px; font-size: 1.6rem; line-height: 1; }
+.menu-top button:hover { background: var(--head); }
+.menu ul a { display: block; padding: 8px 0; font-size: 1.05rem; }
+.menu ul ul { border-left: 2px solid var(--rule); padding-left: 16px; margin-bottom: 6px; }
+.menu ul ul a { padding: 6px 0; font-size: .95rem; }
+.menu-out { display: flex; flex-wrap: wrap; gap: 6px 20px; border-top: 1px solid var(--rule); margin-top: 12px; padding-top: 14px; font-size: .95rem; }
+
+/* topics, news, videos */
+.results.wide { max-width: 960px; }
+.home-topics { padding-bottom: 40px; }
+.home-topics h2, .home-more h2 { font-size: 1.3rem; font-weight: 600; }
+.home-topics h2 { border-bottom: 1px solid var(--rule); padding-bottom: 6px; margin-bottom: 16px; }
+.home-more:not(:empty) { margin-top: 44px; }
+.home-topics:empty { display: none; }
+.home-head { padding-bottom: 40px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chips a { display: block; border: 1px solid var(--rule); border-radius: 4px; background: var(--soft); padding: 6px 14px; font-size: .95rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 22px; }
+.cards a { display: block; height: 100%; border: 1px solid var(--rule); border-radius: 4px; padding: 14px 16px; }
+.cards .s-name, .cards .s-desc { display: block; }
+.cards .s-desc { margin-top: 4px; color: var(--dim); }
+.tabs button[aria-pressed="true"] { color: var(--text); font-weight: 600; border-color: var(--rule); background: var(--bg); }
+.results > .tabs { margin-top: 20px; }
+.news > li { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.news h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
+.news p { margin-top: 4px; max-width: 80ch; }
+.videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+.videos a { display: block; font-weight: 600; font-size: .95rem; line-height: 1.4; }
+.videos img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--head); border-radius: 4px; margin-bottom: 8px; }
+.topic section > p, .topic > p { max-width: 75ch; }
+.topic section > p + p { margin-top: .9em; }
+.topic h2 { margin-top: 0; }
+.topic[data-ready] h2 { margin-top: 30px; }
+.topic sup { line-height: 0; font-size: .72rem; margin-left: 2px; }
+.nodes.start { justify-content: flex-start; gap: 8px 24px; }
+.papers.landmarks > li { grid-template-columns: 48px minmax(0, 1fr); }
+.landmarks p:last-child { font-size: .95rem; margin-top: 2px; }
+.sources li { list-style: decimal; margin: 0 0 5px 22px; }
+
+/* references */
+.cite { padding: 0; font-size: inherit; }
+.p-cite { margin-top: 10px; font-size: .92rem; }
+.cite-box { border: 1px solid var(--rule); border-radius: 4px; background: var(--soft); padding: 10px 14px; margin-top: 10px; font-size: .9rem; }
+.cite-part + .cite-part { margin-top: 12px; }
+.cite-top { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+.cite-box pre { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: .85rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
+@media (max-width: 680px) { .site-header .bar-in { gap: 10px 14px; } .menu-button { margin: 0 -6px 0 -10px; } .papers.landmarks > li { grid-template-columns: minmax(0, 1fr); } .home-more:not(:empty) { margin-top: 34px; } }

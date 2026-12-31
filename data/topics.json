@@ -1,0 +1,1110 @@
+[
+ {
+  "slug": "black-holes",
+  "title": "Black holes",
+  "summary": "Regions where gravity is so strong that not even light can leave.",
+  "sections": [
+   {
+    "title": "What they are",
+    "text": [
+     {
+      "text": "A black hole is a very large amount of matter packed into a very small space. Despite the name, it is not an empty hole.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "Its edge is called the event horizon. It is a boundary rather than a solid surface, and nothing that crosses it can come back out, including light. What matter looks like inside is not known.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "title": "How they form",
+    "text": [
+     {
+      "text": "One kind is left behind when a massive star uses up its fuel and explodes as a supernova. Much larger ones, called supermassive black holes, sit at the centres of galaxies.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "In January 1965 Roger Penrose proved that general relativity really does lead to black holes. He received half of the 2020 Nobel Prize in Physics for this.",
+      "refs": [
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "title": "How we know they exist",
+    "text": [
+     {
+      "text": "Black holes give off no light of their own, so they are found through their effect on things nearby: glowing gas around them, the paths of nearby stars, gravitational waves and the bending of light from behind them.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "Teams led by Reinhard Genzel and Andrea Ghez followed stars around the centre of the Milky Way from the early 1990s. They found about four million times the mass of the Sun in a space no larger than the Solar System.",
+      "refs": [
+       2
+      ]
+     },
+     {
+      "text": "The Event Horizon Telescope published the first image of a black hole in 2019, of the one in the galaxy M87, whose mass is about 6.5 billion Suns. An image of Sagittarius A*, the one in our own galaxy, followed in 2022.",
+      "refs": [
+       3,
+       4
+      ]
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "NASA: Black holes",
+    "url": "https://science.nasa.gov/universe/black-holes/"
+   },
+   {
+    "label": "Nobel Prize in Physics 2020",
+    "url": "https://www.nobelprize.org/prizes/physics/2020/press-release/"
+   },
+   {
+    "label": "Event Horizon Telescope Collaboration, 2019",
+    "url": "https://doi.org/10.3847/2041-8213/ab0ec7"
+   },
+   {
+    "label": "US National Science Foundation: first image of Sagittarius A*",
+    "url": "https://www.nsf.gov/news/we-got-it-astronomers-reveal-first-image-black"
+   }
+  ],
+  "people": [
+   "Roger Penrose",
+   "Stephen Hawking",
+   "Amal Kumar Raychaudhuri",
+   "Karl Schwarzschild",
+   "Roy Kerr",
+   "Jacob Bekenstein",
+   "Andrea Ghez",
+   "Reinhard Genzel"
+  ],
+  "papers": [
+   {
+    "doi": "10.1103/PhysRev.56.455",
+    "year": 1939,
+    "authors": "J. R. Oppenheimer, H. Snyder",
+    "title": "On Continued Gravitational Contraction",
+    "note": "Follows a collapsing star with general relativity."
+   },
+   {
+    "doi": "10.1103/PhysRev.98.1123",
+    "year": 1955,
+    "authors": "A. Raychaudhuri",
+    "title": "Relativistic Cosmology. I",
+    "note": "Contains the equation that describes how gravity focuses moving matter, later used in the singularity theorems."
+   },
+   {
+    "doi": "10.1103/PhysRevLett.11.237",
+    "year": 1963,
+    "authors": "R. P. Kerr",
+    "title": "Gravitational Field of a Spinning Mass as an Example of Algebraically Special Metrics",
+    "note": "The exact solution for a rotating black hole."
+   },
+   {
+    "doi": "10.1103/PhysRevLett.14.57",
+    "year": 1965,
+    "authors": "R. Penrose",
+    "title": "Gravitational Collapse and Space-Time Singularities",
+    "note": "Shows that a singularity forms even when the collapse is not perfectly round."
+   },
+   {
+    "doi": "10.1103/PhysRevD.7.2333",
+    "year": 1973,
+    "authors": "J. D. Bekenstein",
+    "title": "Black Holes and Entropy",
+    "note": "Argues that a black hole has entropy proportional to the area of its horizon."
+   },
+   {
+    "doi": "10.1007/BF02345020",
+    "year": 1975,
+    "authors": "S. W. Hawking",
+    "title": "Particle creation by black holes",
+    "note": "Quantum effects make black holes give off heat radiation."
+   },
+   {
+    "doi": "10.3847/2041-8213/ab0ec7",
+    "year": 2019,
+    "authors": "Event Horizon Telescope Collaboration",
+    "title": "First M87 Event Horizon Telescope Results. I. The Shadow of the Supermassive Black Hole",
+    "note": "The first image of a black hole."
+   }
+  ],
+  "videos": [
+   "4v8yARi26hk",
+   "07uWOsrdrDY"
+  ],
+  "feed": "space_time/black_holes",
+  "words": "black hole|event horizon|sagittarius a|quasar"
+ },
+ {
+  "slug": "general-relativity",
+  "title": "General relativity",
+  "summary": "Einstein’s theory of gravity: matter curves spacetime, and curved spacetime guides matter.",
+  "sections": [
+   {
+    "title": "The idea",
+    "text": [
+     {
+      "text": "In general relativity gravity is not an ordinary force. It is a property of the shape of spacetime. Matter bends spacetime, and spacetime in turn tells matter how to move.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "Einstein joined space and time into one curved, four-dimensional spacetime. He completed the theory with a three-page article on 25 November 1915.",
+      "refs": [
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "title": "What it predicts",
+    "text": [
+     {
+      "text": "Light follows the straightest possible path through curved spacetime, so it is bent when it passes a heavy object.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "The theory also predicts gravitational waves and black holes.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "title": "How it was tested",
+    "text": [
+     {
+      "text": "The first test was the orbit of Mercury, where Newton’s theory and Einstein’s give slightly different answers.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "On 29 May 1919 astronomers used a total solar eclipse to look at stars close to the Sun and check whether its gravity bends their light. The result made Einstein famous.",
+      "refs": [
+       3,
+       2
+      ]
+     },
+     {
+      "text": "In 2015 LIGO detected gravitational waves directly, about a century after Einstein predicted them.",
+      "refs": [
+       4
+      ]
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "Einstein Online: General relativity",
+    "url": "https://www.einstein-online.info/en/category/elementary/general-relativity-elementary/"
+   },
+   {
+    "label": "Max Planck Society: A solar eclipse sheds light on physics",
+    "url": "https://www.mpg.de/9244824/solar-eclipse-1919"
+   },
+   {
+    "label": "NASA: 10 things Einstein got right",
+    "url": "https://science.nasa.gov/solar-system/10-things-einstein-got-right/"
+   },
+   {
+    "label": "LIGO: What are gravitational waves?",
+    "url": "https://www.ligo.caltech.edu/page/what-are-gw"
+   }
+  ],
+  "people": [
+   "Albert Einstein",
+   "Arthur Eddington",
+   "Karl Schwarzschild",
+   "Amal Kumar Raychaudhuri",
+   "Roger Penrose",
+   "Stephen Hawking",
+   "Kip Thorne"
+  ],
+  "papers": [
+   {
+    "doi": "10.1002/andp.19163540702",
+    "year": 1916,
+    "authors": "A. Einstein",
+    "title": "Die Grundlage der allgemeinen Relativitätstheorie",
+    "note": "Einstein’s full account of the theory, in German."
+   },
+   {
+    "doi": "10.1098/rsta.1920.0009",
+    "year": 1920,
+    "authors": "F. W. Dyson, A. S. Eddington, C. Davidson",
+    "title": "A determination of the deflection of light by the Sun’s gravitational field",
+    "note": "The measurements made during the eclipse of 1919."
+   },
+   {
+    "doi": "10.1103/PhysRev.98.1123",
+    "year": 1955,
+    "authors": "A. Raychaudhuri",
+    "title": "Relativistic Cosmology. I",
+    "note": "Contains what is now called the Raychaudhuri equation."
+   },
+   {
+    "doi": "10.1098/rspa.1970.0021",
+    "year": 1970,
+    "authors": "S. W. Hawking, R. Penrose",
+    "title": "The singularities of gravitational collapse and cosmology",
+    "note": "A general theorem on when spacetime must contain singularities."
+   },
+   {
+    "doi": "10.1103/PhysRevLett.116.061102",
+    "year": 2016,
+    "authors": "LIGO and Virgo Collaborations",
+    "title": "Observation of Gravitational Waves from a Binary Black Hole Merger",
+    "note": "The first direct detection of gravitational waves."
+   }
+  ],
+  "videos": [
+   "Kf3W9PwQbd0",
+   "07uWOsrdrDY"
+  ],
+  "feed": "matter_energy/albert_einstein",
+  "words": "relativity|einstein|gravity|gravitational|spacetime|space-time"
+ },
+ {
+  "slug": "gravitational-waves",
+  "title": "Gravitational waves",
+  "summary": "Ripples in spacetime made by some of the most violent events in the universe.",
+  "sections": [
+   {
+    "title": "What they are",
+    "text": [
+     {
+      "text": "Gravitational waves are ripples in spacetime that travel at the speed of light. Einstein predicted them in 1916.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "The strongest ones come from colliding black holes, supernovae and colliding neutron stars.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "title": "The first sign",
+    "text": [
+     {
+      "text": "In 1974 Russell Hulse and Joseph Taylor found a pulsar in orbit with another star. The orbit later turned out to change at the rate general relativity predicts, which was indirect proof of the waves. They received the 1993 Nobel Prize in Physics.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "title": "The first detection",
+    "text": [
+     {
+      "text": "On 14 September 2015 LIGO detected the waves directly. They came from two black holes that merged about 1.3 billion light-years away.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "The two black holes were about 29 and 36 times as heavy as the Sun. About three solar masses were turned into the energy of the waves.",
+      "refs": [
+       2,
+       3
+      ]
+     },
+     {
+      "text": "By the time the waves reached Earth, the change in distance they caused was about 10,000 times smaller than the nucleus of an atom.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "LIGO: What are gravitational waves?",
+    "url": "https://www.ligo.caltech.edu/page/what-are-gw"
+   },
+   {
+    "label": "LIGO news release, 11 February 2016",
+    "url": "https://www.ligo.caltech.edu/news/ligo20160211"
+   },
+   {
+    "label": "LIGO and Virgo, 2016",
+    "url": "https://doi.org/10.1103/PhysRevLett.116.061102"
+   }
+  ],
+  "people": [
+   "Albert Einstein",
+   "Joseph Hooton Taylor Jr.",
+   "Russell Alan Hulse",
+   "Rainer Weiss",
+   "Kip Thorne",
+   "Barry Barish"
+  ],
+  "papers": [
+   {
+    "doi": "10.1086/181708",
+    "year": 1975,
+    "authors": "R. A. Hulse, J. H. Taylor",
+    "title": "Discovery of a pulsar in a binary system",
+    "note": "The pulsar that gave the first indirect evidence."
+   },
+   {
+    "doi": "10.1086/159690",
+    "year": 1982,
+    "authors": "J. H. Taylor, J. M. Weisberg",
+    "title": "A new test of general relativity: Gravitational radiation and the binary pulsar PSR 1913+16",
+    "note": "Compares the shrinking orbit with Einstein’s prediction."
+   },
+   {
+    "doi": "10.1103/PhysRevLett.116.061102",
+    "year": 2016,
+    "authors": "LIGO and Virgo Collaborations",
+    "title": "Observation of Gravitational Waves from a Binary Black Hole Merger",
+    "note": "The first direct detection."
+   },
+   {
+    "doi": "10.1103/PhysRevLett.119.161101",
+    "year": 2017,
+    "authors": "LIGO and Virgo Collaborations",
+    "title": "GW170817: Observation of Gravitational Waves from a Binary Neutron Star Inspiral",
+    "note": "The first signal from two neutron stars."
+   }
+  ],
+  "videos": [],
+  "feed": "space_time/astrophysics",
+  "words": "gravitational wave|ligo|virgo|spacetime ripple"
+ },
+ {
+  "slug": "big-bang",
+  "title": "The Big Bang and inflation",
+  "summary": "How the universe began hot and dense, and grew into what we see today.",
+  "sections": [
+   {
+    "title": "The beginning",
+    "text": [
+     {
+      "text": "The universe is about 13.8 billion years old. At the start it went through inflation: for a fraction of a second it expanded faster than light.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "One second after the Big Bang the temperature was about 10 billion degrees Celsius. In the first minutes the lightest elements formed, including most of the helium that exists today.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "title": "The oldest light",
+    "text": [
+     {
+      "text": "About 380,000 years later, nuclei captured electrons and formed the first atoms. Light could then travel freely. We still see it as the cosmic microwave background, the oldest light that can be observed.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Stars and galaxies",
+    "text": [
+     {
+      "text": "The next 200 million years were dark, because there were no stars. The first stars were 30 to 300 times as heavy as the Sun, and the first galaxies grew after them.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "In 1998 astronomers found that the expansion is speeding up.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "NASA: Universe overview",
+    "url": "https://science.nasa.gov/universe/overview/"
+   }
+  ],
+  "people": [
+   "Georges Lemaître",
+   "Edwin Hubble",
+   "George Gamow",
+   "Arno Allan Penzias",
+   "Robert Woodrow Wilson",
+   "Alan Guth",
+   "Jim Peebles"
+  ],
+  "papers": [
+   {
+    "doi": "10.1073/pnas.15.3.168",
+    "year": 1929,
+    "authors": "E. Hubble",
+    "title": "A relation between distance and radial velocity among extra-galactic nebulae",
+    "note": "Farther galaxies move away faster."
+   },
+   {
+    "doi": "10.1103/PhysRev.73.803",
+    "year": 1948,
+    "authors": "R. A. Alpher, H. Bethe, G. Gamow",
+    "title": "The Origin of Chemical Elements",
+    "note": "Proposes that elements were made in the hot early universe."
+   },
+   {
+    "doi": "10.1086/148307",
+    "year": 1965,
+    "authors": "A. A. Penzias, R. W. Wilson",
+    "title": "A Measurement of Excess Antenna Temperature at 4080 Mc/s",
+    "note": "The discovery of the cosmic microwave background."
+   },
+   {
+    "doi": "10.1103/PhysRevD.23.347",
+    "year": 1981,
+    "authors": "A. H. Guth",
+    "title": "Inflationary universe: A possible solution to the horizon and flatness problems",
+    "note": "Introduces cosmic inflation."
+   },
+   {
+    "doi": "10.1051/0004-6361/201833910",
+    "year": 2020,
+    "authors": "Planck Collaboration",
+    "title": "Planck 2018 results. VI. Cosmological parameters",
+    "note": "Precise values for the contents and age of the universe."
+   }
+  ],
+  "videos": [
+   "5nzLXX6jGJw"
+  ],
+  "feed": "space_time/big_bang",
+  "words": "big bang|early universe|inflation|cosmic microwave|first stars|first galax|cosmolog"
+ },
+ {
+  "slug": "dark-matter",
+  "title": "Dark matter",
+  "summary": "Matter we cannot see, known only from its gravity.",
+  "sections": [
+   {
+    "title": "What it is",
+    "text": [
+     {
+      "text": "Dark matter makes up about 27% of the universe. Ordinary matter, everything we can see, is only about 5%.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "It does not absorb, reflect or give off light. So far it has been noticed only through its gravity.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "title": "The evidence",
+    "text": [
+     {
+      "text": "Galaxies turn so fast that the gravity of their visible matter could not hold them together. Galaxies inside clusters show the same problem.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "title": "What it could be",
+    "text": [
+     {
+      "text": "Nobody knows yet. Some theories suggest new particles, such as the partners of known particles predicted by supersymmetry.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "Some of these particles may be light enough to be made at the Large Hadron Collider. They would leave the detectors unseen, so physicists look for missing energy and momentum.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "CERN: Dark matter",
+    "url": "https://home.cern/science/physics/dark-matter"
+   }
+  ],
+  "people": [
+   "Fritz Zwicky",
+   "Vera Rubin",
+   "Jim Peebles"
+  ],
+  "papers": [
+   {
+    "doi": "10.1086/143864",
+    "year": 1937,
+    "authors": "F. Zwicky",
+    "title": "On the Masses of Nebulae and of Clusters of Nebulae",
+    "note": "Early evidence that galaxy clusters hold more mass than can be seen."
+   },
+   {
+    "doi": "10.1086/150317",
+    "year": 1970,
+    "authors": "V. C. Rubin, W. K. Ford",
+    "title": "Rotation of the Andromeda Nebula from a Spectroscopic Survey of Emission Regions",
+    "note": "Measures how fast the Andromeda galaxy turns."
+   },
+   {
+    "doi": "10.1086/508162",
+    "year": 2006,
+    "authors": "D. Clowe and others",
+    "title": "A Direct Empirical Proof of the Existence of Dark Matter",
+    "note": "Two colliding clusters in which most of the mass is not where the gas is."
+   }
+  ],
+  "videos": [],
+  "feed": "space_time/dark_matter",
+  "words": "dark matter"
+ },
+ {
+  "slug": "dark-energy",
+  "title": "Dark energy",
+  "summary": "The unknown cause of the faster and faster expansion of the universe.",
+  "sections": [
+   {
+    "title": "The discovery",
+    "text": [
+     {
+      "text": "In 1998 two teams studied distant exploding stars, called type Ia supernovae, whose true brightness is known. They looked dimmer than expected, so they were farther away than expected. This meant that the expansion of the universe is speeding up.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "Saul Perlmutter, Brian Schmidt and Adam Riess received the 2011 Nobel Prize in Physics for this work.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "title": "How much there is",
+    "text": [
+     {
+      "text": "Dark energy makes up about 68% of the universe. It seems to be spread evenly through space, and it does not gather around galaxies as matter does.",
+      "refs": [
+       2,
+       1
+      ]
+     },
+     {
+      "text": "The expansion began to speed up about nine billion years after the Big Bang.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "title": "What it could be",
+    "text": [
+     {
+      "text": "It may be the energy of empty space, linked to Einstein’s cosmological constant. But the amount that theory predicts does not agree with observations. This is known as the cosmological constant problem.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "Other ideas are a field that changes with time, or that general relativity needs a correction. The answer is not known.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "NASA: Dark energy",
+    "url": "https://science.nasa.gov/dark-energy/"
+   },
+   {
+    "label": "CERN: Dark matter",
+    "url": "https://home.cern/science/physics/dark-matter"
+   }
+  ],
+  "people": [
+   "Saul Perlmutter",
+   "Brian Schmidt",
+   "Adam Riess",
+   "Steven Weinberg",
+   "Albert Einstein"
+  ],
+  "papers": [
+   {
+    "doi": "10.1103/RevModPhys.61.1",
+    "year": 1989,
+    "authors": "S. Weinberg",
+    "title": "The cosmological constant problem",
+    "note": "A review of why empty space should hold far more energy than is seen."
+   },
+   {
+    "doi": "10.1086/300499",
+    "year": 1998,
+    "authors": "A. G. Riess and others",
+    "title": "Observational Evidence from Supernovae for an Accelerating Universe and a Cosmological Constant",
+    "note": "One of the two discovery papers."
+   },
+   {
+    "doi": "10.1086/307221",
+    "year": 1999,
+    "authors": "S. Perlmutter and others",
+    "title": "Measurements of Ω and Λ from 42 High-Redshift Supernovae",
+    "note": "The other discovery paper."
+   }
+  ],
+  "videos": [],
+  "feed": "space_time/cosmology",
+  "words": "dark energy|accelerating expansion|expansion of the universe|cosmological constant|hubble tension"
+ },
+ {
+  "slug": "standard-model",
+  "title": "The Standard Model",
+  "summary": "The theory of the known particles and three of the four forces.",
+  "sections": [
+   {
+    "title": "The particles",
+    "text": [
+     {
+      "text": "Matter is made of two kinds of elementary particle, quarks and leptons. There are six of each, in three generations. All stable matter is made from the first and lightest generation.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "The quarks are up, down, charm, strange, top and bottom. The leptons are the electron, the muon, the tau and their three neutrinos.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "title": "The forces",
+    "text": [
+     {
+      "text": "Forces act through the exchange of particles called bosons: gluons for the strong force, photons for electromagnetism, and the W and Z bosons for the weak force.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "title": "The Higgs boson",
+    "text": [
+     {
+      "text": "On 4 July 2012 the ATLAS and CMS experiments at CERN each announced a new particle that matched the Higgs boson. François Englert and Peter Higgs received the 2013 Nobel Prize in Physics.",
+      "refs": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "title": "What is missing",
+    "text": [
+     {
+      "text": "The model agrees with almost every experiment so far, but it is not complete. It leaves out gravity.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "It also has no particle that explains dark matter.",
+      "refs": [
+       2
+      ]
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "CERN: The Standard Model",
+    "url": "https://home.cern/science/physics/standard-model"
+   },
+   {
+    "label": "CERN: Dark matter",
+    "url": "https://home.cern/science/physics/dark-matter"
+   }
+  ],
+  "people": [
+   "Steven Weinberg",
+   "Abdus Salam",
+   "Sheldon Glashow",
+   "Peter Higgs",
+   "François Englert",
+   "Murray Gell-Mann",
+   "Yang Chen-Ning",
+   "Wolfgang Pauli"
+  ],
+  "papers": [
+   {
+    "doi": "10.1103/PhysRev.96.191",
+    "year": 1954,
+    "authors": "C. N. Yang, R. L. Mills",
+    "title": "Conservation of Isotopic Spin and Isotopic Gauge Invariance",
+    "note": "The kind of theory on which the Standard Model is built."
+   },
+   {
+    "doi": "10.1103/PhysRevLett.13.321",
+    "year": 1964,
+    "authors": "F. Englert, R. Brout",
+    "title": "Broken Symmetry and the Mass of Gauge Vector Mesons",
+    "note": "One of the first papers on how force particles get mass."
+   },
+   {
+    "doi": "10.1103/PhysRevLett.13.508",
+    "year": 1964,
+    "authors": "P. W. Higgs",
+    "title": "Broken Symmetries and the Masses of Gauge Bosons",
+    "note": "Predicts the particle now called the Higgs boson."
+   },
+   {
+    "doi": "10.1103/PhysRevLett.19.1264",
+    "year": 1967,
+    "authors": "S. Weinberg",
+    "title": "A Model of Leptons",
+    "note": "Joins the electromagnetic and weak forces."
+   },
+   {
+    "doi": "10.1103/PhysRevLett.30.1343",
+    "year": 1973,
+    "authors": "D. J. Gross, F. Wilczek",
+    "title": "Ultraviolet Behavior of Non-Abelian Gauge Theories",
+    "note": "Shows that the strong force gets weaker at very short distances."
+   },
+   {
+    "doi": "10.1016/j.physletb.2012.08.020",
+    "year": 2012,
+    "authors": "ATLAS Collaboration",
+    "title": "Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC",
+    "note": "The Higgs boson seen by ATLAS."
+   },
+   {
+    "doi": "10.1016/j.physletb.2012.08.021",
+    "year": 2012,
+    "authors": "CMS Collaboration",
+    "title": "Observation of a new boson at a mass of 125 GeV with the CMS experiment at the LHC",
+    "note": "The Higgs boson seen by CMS."
+   }
+  ],
+  "videos": [
+   "5VqCoAYdDEw",
+   "2cH0J7Ig7mE"
+  ],
+  "feed": "phys",
+  "words": "quark|higgs|neutrino|muon|boson|hadron|collider|standard model|cern|antimatter|particle physics"
+ },
+ {
+  "slug": "quantum-mechanics",
+  "title": "Quantum mechanics",
+  "summary": "The theory of matter and light at the scale of atoms.",
+  "sections": [
+   {
+    "title": "How it began",
+    "text": [
+     {
+      "text": "In 1900 Max Planck was the first to suggest that light comes in small packets of energy. Einstein developed the idea further.",
+      "refs": [
+       1
+      ]
+     },
+     {
+      "text": "The full theory came in and after 1925 from Werner Heisenberg, Erwin Schrödinger and Paul Dirac, who started from different points. Heisenberg received the 1932 Nobel Prize in Physics, and Schrödinger and Dirac shared the 1933 prize.",
+      "refs": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "title": "What it says",
+    "text": [
+     {
+      "text": "A physical system is described by a quantum state. Between measurements the state changes smoothly and predictably, following Schrödinger’s equation.",
+      "refs": [
+       3
+      ]
+     },
+     {
+      "text": "A measurement gives one definite result. The theory gives only the probability of each result, by a rule named after Max Born.",
+      "refs": [
+       3
+      ]
+     }
+    ]
+   },
+   {
+    "title": "What is still argued about",
+    "text": [
+     {
+      "text": "The mathematics is well understood and its predictions are extremely successful. What it says about the world itself is not agreed.",
+      "refs": [
+       3
+      ]
+     },
+     {
+      "text": "The theory does not say clearly which events count as a measurement. This is known as the measurement problem.",
+      "refs": [
+       3
+      ]
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "Nobel Prize ceremony speech, 1932 and 1933",
+    "url": "https://www.nobelprize.org/prizes/physics/1932/ceremony-speech/"
+   },
+   {
+    "label": "Nobel Prize in Physics 1933",
+    "url": "https://www.nobelprize.org/prizes/physics/1933/summary/"
+   },
+   {
+    "label": "Stanford Encyclopedia of Philosophy: Quantum mechanics",
+    "url": "https://plato.stanford.edu/entries/qm/"
+   }
+  ],
+  "people": [
+   "Max Planck",
+   "Albert Einstein",
+   "Niels Bohr",
+   "Werner Heisenberg",
+   "Erwin Schrödinger",
+   "Paul Dirac",
+   "Max Born",
+   "Satyendra Nath Bose",
+   "John Stewart Bell"
+  ],
+  "papers": [
+   {
+    "doi": "10.1002/andp.19013090310",
+    "year": 1901,
+    "authors": "M. Planck",
+    "title": "Ueber das Gesetz der Energieverteilung im Normalspectrum",
+    "note": "Introduces packets of energy to explain heat radiation. In German."
+   },
+   {
+    "doi": "10.1007/BF01328377",
+    "year": 1925,
+    "authors": "W. Heisenberg",
+    "title": "Über quantentheoretische Umdeutung kinematischer und mechanischer Beziehungen",
+    "note": "The start of matrix mechanics. In German."
+   },
+   {
+    "doi": "10.1002/andp.19263840404",
+    "year": 1926,
+    "authors": "E. Schrödinger",
+    "title": "Quantisierung als Eigenwertproblem",
+    "note": "Introduces Schrödinger’s wave equation. In German."
+   },
+   {
+    "doi": "10.1098/rspa.1928.0023",
+    "year": 1928,
+    "authors": "P. A. M. Dirac",
+    "title": "The quantum theory of the electron",
+    "note": "Joins quantum mechanics with special relativity."
+   },
+   {
+    "doi": "10.1103/PhysRev.47.777",
+    "year": 1935,
+    "authors": "A. Einstein, B. Podolsky, N. Rosen",
+    "title": "Can Quantum-Mechanical Description of Physical Reality Be Considered Complete?",
+    "note": "Argues that something is missing from the theory."
+   },
+   {
+    "doi": "10.1103/PhysicsPhysiqueFizika.1.195",
+    "year": 1964,
+    "authors": "J. S. Bell",
+    "title": "On the Einstein Podolsky Rosen paradox",
+    "note": "Shows how that argument can be tested by experiment."
+   }
+  ],
+  "videos": [
+   "UM4y3ke1jKs",
+   "hnrd3ooWexY"
+  ],
+  "feed": "matter_energy/quantum_physics",
+  "words": "quantum"
+ },
+ {
+  "slug": "string-theory",
+  "title": "String theory",
+  "summary": "An unproven idea: every particle is a tiny vibrating string.",
+  "sections": [
+   {
+    "title": "The idea",
+    "text": [
+     {
+      "text": "String theory proposes that the basic objects of nature are not points but one-dimensional strings. Different vibrations of a string appear as different particles.",
+      "refs": [
+       1,
+       2
+      ]
+     },
+     {
+      "text": "One of these vibrations behaves like the graviton, the expected carrier of gravity. This is why the theory includes gravity in a natural way.",
+      "refs": [
+       3,
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Why physicists study it",
+    "text": [
+     {
+      "text": "General relativity and quantum mechanics do not fit together in the usual way. In string theory the infinities that cause trouble for point particles do not appear, because strings are spread out in space.",
+      "refs": [
+       3
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Extra dimensions",
+    "text": [
+     {
+      "text": "The theory needs more than three dimensions of space. The extra ones could be curled up so small, perhaps around 10⁻³⁵ metres, that we would not notice them.",
+      "refs": [
+       4
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Where it stands",
+    "text": [
+     {
+      "text": "It has not been confirmed by any experiment. The strings would be so small that seeing them directly looks out of reach, even for the best accelerator anyone could build.",
+      "refs": [
+       2,
+       3
+      ]
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "label": "IEEE: String theory",
+    "url": "https://technav.ieee.org/topic/string-theory/"
+   },
+   {
+    "label": "Georgia Tech Physics Book: String theory",
+    "url": "https://physicsbook.gatech.edu/String_Theory"
+   },
+   {
+    "label": "Perimeter Institute: Quantum fields and strings",
+    "url": "https://perimeterinstitute.ca/research/research-areas/quantum-fields-and-strings"
+   },
+   {
+    "label": "Perimeter Institute: Explore quantum fields and strings",
+    "url": "https://perimeterinstitute.ca/explore-quantum-fields-and-strings"
+   }
+  ],
+  "people": [
+   "Gabriele Veneziano",
+   "Leonard Susskind",
+   "John Henry Schwarz",
+   "Michael Green (physicist)",
+   "Edward Witten",
+   "Joseph Polchinski",
+   "Juan Maldacena",
+   "Ashoke Sen"
+  ],
+  "papers": [
+   {
+    "doi": "10.1007/BF02824451",
+    "year": 1968,
+    "authors": "G. Veneziano",
+    "title": "Construction of a crossing-symmetric, Regge-behaved amplitude for linearly rising trajectories",
+    "note": "The formula from which string theory grew."
+   },
+   {
+    "doi": "10.1016/0550-3213(74)90010-8",
+    "year": 1974,
+    "authors": "J. Scherk, J. H. Schwarz",
+    "title": "Dual models for non-hadrons",
+    "note": "Proposes strings as a theory of gravity and the other forces."
+   },
+   {
+    "doi": "10.1016/0370-2693(84)91565-X",
+    "year": 1984,
+    "authors": "M. B. Green, J. H. Schwarz",
+    "title": "Anomaly cancellations in supersymmetric D = 10 gauge theory and superstring theory",
+    "note": "Led to the first superstring revolution."
+   },
+   {
+    "doi": "10.1016/0550-3213(95)00158-O",
+    "year": 1995,
+    "authors": "E. Witten",
+    "title": "String theory dynamics in various dimensions",
+    "note": "Connects the different string theories."
+   },
+   {
+    "doi": "10.1103/PhysRevLett.75.4724",
+    "year": 1995,
+    "authors": "J. Polchinski",
+    "title": "Dirichlet Branes and Ramond-Ramond Charges",
+    "note": "Shows the role of membranes called D-branes."
+   },
+   {
+    "doi": "10.1023/A:1026654312961",
+    "year": 1999,
+    "authors": "J. Maldacena",
+    "title": "The Large-N Limit of Superconformal Field Theories and Supergravity",
+    "note": "Relates a theory with gravity to one without it. First posted in 1997."
+   }
+  ],
+  "videos": [],
+  "feed": "phys",
+  "words": "string theory|quantum gravity|holograph|extra dimension"
+ }
+]

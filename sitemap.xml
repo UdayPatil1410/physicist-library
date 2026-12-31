@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://physindex.pages.dev/</loc></url>
+  <url><loc>https://physindex.pages.dev/topics</loc></url>
+  <url><loc>https://physindex.pages.dev/papers</loc></url>
+  <url><loc>https://physindex.pages.dev/scientists</loc></url>
+  <url><loc>https://physindex.pages.dev/news</loc></url>
+  <url><loc>https://physindex.pages.dev/videos</loc></url>
+  <url><loc>https://physindex.pages.dev/topic/black-holes</loc></url>
+  <url><loc>https://physindex.pages.dev/topic/general-relativity</loc></url>
+  <url><loc>https://physindex.pages.dev/topic/gravitational-waves</loc></url>
+  <url><loc>https://physindex.pages.dev/topic/big-bang</loc></url>
+  <url><loc>https://physindex.pages.dev/topic/dark-matter</loc></url>
+  <url><loc>https://physindex.pages.dev/topic/dark-energy</loc></url>
+  <url><loc>https://physindex.pages.dev/topic/standard-model</loc></url>
+  <url><loc>https://physindex.pages.dev/topic/quantum-mechanics</loc></url>
+  <url><loc>https://physindex.pages.dev/topic/string-theory</loc></url>
   <url><loc>https://physindex.pages.dev/scientist/Albert_Einstein</loc></url>
   <url><loc>https://physindex.pages.dev/scientist/Marie_Curie</loc></url>
   <url><loc>https://physindex.pages.dev/scientist/Isaac_Newton</loc></url>
