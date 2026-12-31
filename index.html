@@ -91,5 +91,16 @@
 <script src="/js/config.js" defer></script>
 <script src="/js/sources.js?v=7" defer></script>
 <script src="/js/app.js?v=7" defer></script>
+<script>
+  // Just after an update a browser may hold one old and one new file. Then both are fetched again, once.
+  addEventListener("load", function () {
+    var v = 7;
+    if (window.APP_V === v && window.Sources && window.Sources.V === v) return;
+    try { if (sessionStorage.getItem("fresh") === String(v)) return; sessionStorage.setItem("fresh", v); } catch (e) { return; }
+    setTimeout(function () {
+      Promise.all(["/js/app.js?v=" + v, "/js/sources.js?v=" + v, "/css/style.css?v=" + v].map(function (u) { return fetch(u, { cache: "reload" }); })).then(function () { location.reload(); });
+    }, 4000);
+  });
+</script>
 </body>
 </html>
