@@ -88,7 +88,7 @@
    "Karl Schwarzschild",
    "Roy Kerr",
    "Jacob Bekenstein",
-   "Andrea Ghez",
+   "Andrea M. Ghez",
    "Reinhard Genzel"
   ],
   "papers": [
@@ -282,7 +282,7 @@
    "07uWOsrdrDY"
   ],
   "feed": "matter_energy/albert_einstein",
-  "words": "relativity|einstein|gravity|gravitational|spacetime|space-time"
+  "words": "relativity|einstein|spacetime|space-time|gravitational (wave|lens|redshift)|black hole"
  },
  {
   "slug": "gravitational-waves",
@@ -1105,6 +1105,6 @@
   ],
   "videos": [],
   "feed": "phys",
-  "words": "string theory|quantum gravity|holograph|extra dimension"
+  "words": "string theor|superstring|quantum gravity|holographic (principle|universe|duality)|extra dimension"
  }
 ]

@@ -34,9 +34,15 @@ Each visitor has a small free daily allowance at OpenAlex, which is enough for n
 use your own free key: get it at https://openalex.org/settings/api, then in the Cloudflare project settings add the variable
 `OPENALEX_KEY` and deploy again. The key stays on Cloudflare and is not visible to visitors.
 
+## Topic pages, news and videos
+
+- `data/topics.json` holds the nine topic pages: text, sources, scientists and landmark papers. After an edit, raise the number in `topics.json?v=1` in `js/sources.js`. A new topic also needs a line in the menu in `index.html` and in `sitemap.xml`.
+- Research news comes by itself from Phys.org, ScienceDaily and NASA (`functions/api/news.js`), and new papers from arXiv (`functions/api/preprints.js`). Headlines and summaries are shown exactly as the feeds give them, with the source named, because their rules ask for this.
+- New YouTube videos appear by themselves. To place a video on a page, put that page's address in the video's description, for example `https://physindex.pages.dev/scientist/Stephen_Hawking` or `https://physindex.pages.dev/topic/black-holes`. YouTube's feed holds only the newest 15 or so, so for a permanent place add the video to `VIDEOS` in `js/config.js` or to `videos` in `data/topics.json`.
+
 ## After changing the code
 
-Browsers keep `app.js`, `sources.js` and `style.css` for a day. In `index.html`, raise the number in `?v=5` so visitors get the new version at once.
+Browsers keep `app.js`, `sources.js` and `style.css` for a day. In `index.html`, raise the number in `?v=6` so visitors get the new version at once.
 `js/config.js` needs no number.
 
 ## Files

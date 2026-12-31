@@ -9,7 +9,7 @@ export async function onRequestGet({ request }) {
     const list = items(await read("https://rss.arxiv.org/rss/" + FIELDS[field], 3600)).map((x) => {
       const about = plain(tag(x, "description")), id = (plain(tag(x, "link")).match(/arxiv\.org\/abs\/([\w.\/-]+?)(?:v\d+)?$/) || [])[1];
       const names = plain(tag(x, "dc:creator")).split(/,\s*/).filter(Boolean);
-      return { id, title: plain(tag(x, "title")), date: day(tag(x, "pubDate")), isNew: /Announce Type:\s*new\b/i.test(about), names,
+      return { id, title: plain(tag(x, "title")).replace(/(\w)--(?=\w)/g, "$1–"), date: day(tag(x, "pubDate")), isNew: /Announce Type:\s*new\b/i.test(about), names,
         abstract: about.replace(/^[\s\S]*?Abstract:\s*/i, "") };
     }).filter((x) => x.id && x.title && x.isNew).slice(0, 30).map(({ isNew, names, ...x }) => ({ ...x, authors: names.length > 3 ? `${names[0]} and ${names.length - 1} others` : names.join(", ") }));
     return json({ items: list }, 1800);
