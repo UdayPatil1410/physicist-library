@@ -975,7 +975,12 @@
     let pg = null, lost = null;
     try { pg = await S.article(title); } catch (e) { lost = e; }
     if (id !== visit) return;
-    if (lost && !guide) return failed(again);
+    if (lost && !guide) {
+      const ready = main.querySelector("[data-ready]"); // the introduction the server wrote stays readable
+      if (!ready) return failed(again);
+      ready.querySelectorAll(".status").forEach((n) => n.remove());
+      return ready.append(problem("The rest of this page could not be loaded.", again));
+    }
     if (!pg && !guide) return notice("There is no topic with this name", el("p", null, el("a", { href: searchRoute(title) }, `Search for “${title}”`), " or ", el("a", { href: "/topics" }, "see all topics"), "."));
     if (pg && pg.person) return navigate(route(pg.title));
     if (pg && !guide && pg.disambiguation) return navigate(searchRoute(S.bareName(pg.title)));
