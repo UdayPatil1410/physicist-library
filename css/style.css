@@ -347,3 +347,5 @@ details p { margin-top: 6px; max-width: 80ch; }
 .katex-display { overflow-x: auto; overflow-y: hidden; }
 .tabs.many { flex-wrap: wrap; }
 @media (max-width: 680px) { .art-fig, .lead-fig { float: none; width: 100%; max-width: 100%; margin: 14px 0 !important; } .two-col { grid-template-columns: minmax(0, 1fr); } .tabs.many { flex-wrap: nowrap; overflow-x: auto; } .tabs.many button { white-space: nowrap; } .indent { margin-left: 12px; } }
+
+.head-row h2 { border: 0 !important; padding: 0 !important; margin: 0 !important; }
