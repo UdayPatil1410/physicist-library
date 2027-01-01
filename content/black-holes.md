@@ -47,6 +47,8 @@ These numbers are for a black hole that does not spin.
 
 The last stable orbit explains why black holes power the brightest steady objects in the sky. Gas that settles into a disc must lose energy before it can fall in, and it loses it as heat and light. Down to $3\,r_s$ this releases 5.7 per cent of its rest energy $mc^2$. For the fastest possible spin the figure is 42 per cent. [3] Turning hydrogen into helium, the process that powers the Sun, releases only 0.7 per cent.
 
+{img:bh-disk}
+
 # Black holes that spin
 Stars rotate, so real black holes should spin. The exact solution took until 1963, when [[s:Roy Kerr|Roy Kerr]] found it. [4] With $a=J/Mc$, where $J$ is the angular momentum, the horizon lies at
 $$r_+=\frac{GM}{c^2}+\sqrt{\left(\frac{GM}{c^2}\right)^{2}-a^2}$$
@@ -55,6 +57,8 @@ A faster spin makes the horizon smaller, down to half the Schwarzschild radius a
 {fig:ergo}
 
 A spinning mass drags space around with it. Outside the horizon there is a region, the ergosphere, where the drag is so strong that nothing can stand still, although things can still leave. [[s:Roger Penrose|Penrose]] showed that energy can be taken out of the rotation from there. In 1977 [[s:Roger Blandford|Blandford]] and Znajek showed how magnetic fields can do this on a large scale, [5] and their mechanism is a leading explanation for the jets that some galaxies shoot out for thousands of light years.
+
+{img:m87-jet}
 
 ## No other features
 In 1967 [[s:Werner Israel|Werner Israel]] proved that a static black hole in empty space must be exactly the one Schwarzschild found. [6] Brandon Carter followed in 1971 with a similar result for spinning ones. [7] A collapsing star has a shape, a composition and a magnetic field. The black hole it leaves keeps only mass, spin and charge. This is known as the [[No-hair theorem|no-hair theorem]].
@@ -98,9 +102,15 @@ A black hole gives off no light of its own, so each piece of evidence comes from
 
 **Stars at the centre of our galaxy.** The star S2 circles a dark object in the middle of the [[Milky Way]] every 16 years. At its closest it comes within 120 times the distance from the Earth to the Sun and moves at 7,650 kilometres per second. [19] The object it circles has about four million solar masses. [[s:Reinhard Genzel|Reinhard Genzel]] and [[s:Andrea M. Ghez|Andrea Ghez]], who led the teams that followed these stars for decades, shared the other half of the 2020 Nobel Prize. [11]
 
+{img:s2}
+
 **Gravitational waves.** On 14 September 2015 the two LIGO detectors measured the merger of black holes of 36 and 29 solar masses. The one left behind had 62. The missing three solar masses had been radiated away as gravitational waves. [20] A much clearer signal in January 2025 allowed a direct test of Hawking's 1971 area theorem, and the theorem passed. [21]
 
+{img:gw150914}
+
 **Pictures.** The Event Horizon Telescope joins radio dishes across the Earth into one instrument. In 2019 it showed a bright ring around a dark centre in M87, 42 millionths of an arcsecond across. [22] In 2022 it showed the same around the black hole of our own galaxy. [23] The dark centre is the shadow described above, at the size that general relativity predicts for the measured masses.
+
+{img:m87-ring,sgra-ring}
 
 # What is still unknown
 - **What happens at the singularity.** Infinite curvature means that general relativity has reached its limit. A quantum theory of gravity is needed, and none has been confirmed.

@@ -372,3 +372,10 @@ details p { margin-top: 6px; max-width: 80ch; }
 .own-fig .dot { stroke-dasharray: 1.5 5; stroke-linecap: round; stroke-width: 2; }
 .own-fig .lead { stroke: var(--dim); stroke-width: 1; }
 @media (max-width: 680px) { .own-fig text { font-size: 21px; } .own-fig { padding: 8px; } }
+.own-photo { padding: 0; }
+.own-photo img { display: block; width: 100%; height: auto; background: #000; }
+.own-photo img.white { background: #fff; padding: 10px; }
+.own-photo figcaption { padding: 10px 12px 12px; }
+.own-photo .credit { display: block; font-size: .8rem; margin-top: 4px; }
+.own-photo.square { max-width: 460px; }
+.own-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px; max-width: 720px; }

@@ -1,5 +1,5 @@
 """Turns content/<slug>.md into data/articles/<slug>.json. Run: python3 tools/build_articles.py
-Markup: "# " section, "## " heading, $$..$$ equation line, $..$ formula in text, [[Topic|label]], [[s:Scientist|label]], [3] source, **bold**, "- " list, {fig:name}."""
+Markup: "# " section, "## " heading, $$..$$ equation line, $..$ formula in text, [[Topic|label]], [[s:Scientist|label]], [3] source, **bold**, "- " list, {fig:name} own drawing, {img:name} or {img:a,b} from content/images.json."""
 import json, math, pathlib, re
 R = pathlib.Path(__file__).resolve().parent.parent
 
@@ -39,6 +39,8 @@ def ergo():
 FIG = {"rays": (rays, "Light coming from the left and passing a black hole that does not spin, calculated from general relativity. Rays aimed closer than 2.6 rₛ to the centre are captured."),
        "ergo": (ergo, "A black hole spinning at 95 per cent of the limit, seen from the side. Inside the ergosphere nothing can stand still.")}
 
+IMG = json.loads((R / "content/images.json").read_text())
+
 def build(f):
     parts = re.split(r"^# (.+)\n", f.read_text(), flags=re.M)[1:]
     sec = dict(zip(parts[::2], parts[1::2])); d = {"summary": sec.pop("Summary").strip()}
@@ -53,6 +55,7 @@ def build(f):
             elif line.startswith("## "): b.append({"h": line[3:]})
             elif line.startswith("- "): b[-1]["ul"].append(line[2:]) if b and "ul" in b[-1] else b.append({"ul": [line[2:]]})
             elif line.startswith("{fig:"): fn, cap = FIG[line[5:-1]]; b.append({"svg": fn(), "cap": cap})
+            elif line.startswith("{img:"): b.append({"img": [IMG[k.strip()] for k in line[5:-1].split(",")]})  # free pictures, with author and licence
             else: b.append({"p": line})
         d["sections"].append({"title": title, "body": b})
     used = {int(n) for n in re.findall(r"(?<!\[)\[(\d+)\]", f.read_text())}

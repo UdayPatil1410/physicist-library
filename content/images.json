@@ -1,0 +1,81 @@
+{
+ "bh-disk": {
+  "src": "/img/topics/bh-disk.webp",
+  "w": 960,
+  "h": 540,
+  "file": "Black hole's accretion disk blank.jpg",
+  "by": "NASA's Goddard Space Flight Center / Jeremy Schnittman, labels removed by cmglee",
+  "lic": [
+   "CC BY-SA 4.0",
+   "https://creativecommons.org/licenses/by-sa/4.0/"
+  ],
+  "cap": "A NASA computer visualisation of hot gas circling a black hole, seen almost from the edge. The arch above the dark centre is the far side of the disc: gravity bends its light up and over the hole.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Black_hole%27s_accretion_disk_blank.jpg/960px-Black_hole%27s_accretion_disk_blank.jpg"
+ },
+ "m87-ring": {
+  "src": "/img/topics/m87-ring.webp",
+  "w": 960,
+  "h": 960,
+  "file": "Black hole - Messier 87 crop max res.jpg",
+  "by": "Event Horizon Telescope, cropped",
+  "lic": [
+   "CC BY 4.0",
+   "https://creativecommons.org/licenses/by/4.0/"
+  ],
+  "cap": "The first picture of a black hole, in the galaxy M87, published in 2019. The light comes from hot gas. The dark centre is the shadow.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Black_hole_-_Messier_87_crop_max_res.jpg/960px-Black_hole_-_Messier_87_crop_max_res.jpg"
+ },
+ "sgra-ring": {
+  "src": "/img/topics/sgra-ring.webp",
+  "w": 960,
+  "h": 960,
+  "file": "EHT Saggitarius A black hole.tif",
+  "by": "EHT Collaboration",
+  "lic": [
+   "CC BY 4.0",
+   "https://creativecommons.org/licenses/by/4.0/"
+  ],
+  "cap": "The black hole at the centre of our own galaxy, published in 2022.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/EHT_Sagittarius_A_black_hole.tif/lossy-page1-960px-EHT_Sagittarius_A_black_hole.tif.jpg"
+ },
+ "m87-jet": {
+  "src": "/img/topics/m87-jet.webp",
+  "w": 960,
+  "h": 1002,
+  "file": "M87 jet.jpg",
+  "by": "NASA and The Hubble Heritage Team (STScI/AURA)",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "A jet of fast particles leaving the centre of M87, seen by the Hubble Space Telescope. It is about five thousand light years long.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/M87_jet.jpg/960px-M87_jet.jpg"
+ },
+ "s2": {
+  "src": "/img/topics/s2.webp",
+  "w": 960,
+  "h": 712,
+  "file": "The motion of a star around the central black hole in the Milky Way.jpg",
+  "by": "ESO",
+  "lic": [
+   "CC BY 4.0",
+   "https://creativecommons.org/licenses/by/4.0/"
+  ],
+  "cap": "Left: the crowded centre of our galaxy in infrared light. Right: the measured path of the star S2 around the dark object there.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/The_motion_of_a_star_around_the_central_black_hole_in_the_Milky_Way.jpg/960px-The_motion_of_a_star_around_the_central_black_hole_in_the_Milky_Way.jpg"
+ },
+ "gw150914": {
+  "src": "/img/topics/gw150914.webp",
+  "w": 960,
+  "h": 812,
+  "white": true,
+  "file": "LIGO measurement of gravitational waves.svg",
+  "by": "B. P. Abbott et al., LIGO Scientific Collaboration and Virgo Collaboration",
+  "lic": [
+   "CC BY 3.0",
+   "https://creativecommons.org/licenses/by/3.0/"
+  ],
+  "cap": "The signal of 14 September 2015 at the two LIGO detectors. The waves come faster and stronger as the black holes approach each other, then stop after they join.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/LIGO_measurement_of_gravitational_waves.svg/960px-LIGO_measurement_of_gravitational_waves.svg.png"
+ }
+}

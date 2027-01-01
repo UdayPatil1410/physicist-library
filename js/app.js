@@ -984,6 +984,8 @@
       if (b.h) return el("h3", null, b.h);
       if (b.eq) return el("div", { class: "own-eq" }, mathInto(el("div"), b.eq, true));
       if (b.ul) return el("ul", null, b.ul.map((x) => el("li", null, t(x))));
+      if (b.img) return el("div", { class: b.img.length > 1 ? "own-pair" : null }, b.img.map((i) => el("figure", { class: "own-fig own-photo" + (i.h / i.w > .9 ? " square" : "") }, el("img", { src: i.src, width: i.w, height: i.h, alt: i.cap, loading: "lazy", decoding: "async", class: i.white ? "white" : null }),
+        el("figcaption", null, i.cap, el("span", { class: "credit" }, "Image: " + i.by + ", ", i.lic[1] ? out(i.lic[1], i.lic[0]) : i.lic[0].toLowerCase(), ", ", out("https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(i.file.replace(/ /g, "_")), "Wikimedia Commons"))))));
       const pic = document.importNode(new DOMParser().parseFromString(b.svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '), "image/svg+xml").documentElement, true);
       pic.setAttribute("aria-label", b.cap);
       return el("figure", { class: "own-fig" }, pic, el("figcaption", null, b.cap));

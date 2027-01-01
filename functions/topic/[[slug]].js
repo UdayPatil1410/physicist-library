@@ -23,7 +23,7 @@ function page(shell, { title, summary, link, body }) {
 function written(t, d) {
   const text = (x) => esc(x).replace(/\[\[(s:)?([^|\]]+)\|?([^\]]*)\]\]/g, (_, who, to, label) => `<a href="${who ? "/scientist/" + encodeURIComponent(to.replace(/ /g, "_")) : route(to)}">${label || to}</a>`)
     .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\s*\[(\d+)\]/g, (_, n) => `<sup><a href="${esc(d.sources[n - 1].url)}">[${n}]</a></sup>`).replace(/\$([^$]+)\$/g, "<i>$1</i>");
-  const block = (b) => b.p ? `<p>${text(b.p)}</p>` : b.h ? `<h3>${esc(b.h)}</h3>` : b.ul ? `<ul>${b.ul.map((x) => `<li>${text(x)}</li>`).join("")}</ul>` : b.eq ? `<p class="tex">${esc(b.eq)}</p>` : `<p>${esc(b.cap)}</p>`;
+  const block = (b) => b.p ? `<p>${text(b.p)}</p>` : b.h ? `<h3>${esc(b.h)}</h3>` : b.ul ? `<ul>${b.ul.map((x) => `<li>${text(x)}</li>`).join("")}</ul>` : b.eq ? `<p class="tex">${esc(b.eq)}</p>` : b.img ? b.img.map((i) => `<p>${esc(i.cap)} Image: ${esc(i.by)}, ${esc(i.lic[0])}.</p>`).join("") : `<p>${esc(b.cap)}</p>`;
   return `<article class="results topic" data-ready><h1>${esc(t.title)}</h1><p class="role">${esc(d.summary)}</p>` + d.sections.map((s) => `<h2>${esc(s.title)}</h2>` + s.body.map(block).join("")).join("") +
     `<h2>Sources</h2><ol>${d.sources.map((s) => `<li><a href="${esc(s.url)}">${esc(s.label)}</a></li>`).join("")}</ol></article>`;
 }
