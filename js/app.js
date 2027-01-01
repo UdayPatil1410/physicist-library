@@ -1,7 +1,7 @@
 /* What the visitor sees: routing, search box, home page and scientist page. */
 (() => {
   "use strict";
-  window.APP_V = 13; // the same number as in index.html and sources.js
+  window.APP_V = 14; // the same number as in index.html and sources.js
   const CFG = window.LIBRARY_CONFIG, S = window.Sources;
   const main = document.getElementById("main");
   let visit = 0; // increases on every navigation, so late answers for an old page are ignored
@@ -968,9 +968,10 @@
 
   // Our own articles (content/*.md, built into data/articles): formulas, links and source numbers inside the text.
   function ownText(text, sources) {
-    return text.split(/(\*\*[^*]+\*\*|\$[^$]+\$|\[\[[^\]]+\]\]|\s*\[\d+\])/).map((t) => {
+    return text.split(/(\*\*[^*]+\*\*|\*[A-Z][^*$[\]]+\*|\$[^$]+\$|\[\[[^\]]+\]\]|\s*\[\d+\])/).map((t) => {
       let m;
       if ((m = t.match(/^\$([^$]+)\$$/))) return mathInto(el("span"), m[1]);
+      if ((m = t.match(/^\*([^*]+)\*$/))) return el("i", null, m[1]);
       if ((m = t.match(/^\*\*(.+)\*\*$/))) return el("b", null, ownText(m[1], sources));
       if ((m = t.match(/^\s*\[(\d+)\]$/))) return el("sup", null, out(sources[m[1] - 1].url, `[${m[1]}]`));
       if ((m = t.match(/^\[\[(s:)?([^|\]]+)\|?([^\]]*)\]\]$/))) return el("a", { href: m[1] ? route(m[2]) : S.topicPath(m[2]) }, m[3] || m[2]);

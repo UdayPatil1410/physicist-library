@@ -151,7 +151,116 @@ def packets():
         o += f'<text text-anchor="middle" x="{180+360*col}" y="306">{t}</text>'
     return o + "</svg>"
 
-FIG = {"focusing": (focusing, "Left: free particles in a uniform collapsing cloud meet after a finite time. Right: a family of diverging paths. Attraction lowers the expansion θ with time, whereas rotation and repulsive energy act in the opposite direction."),
+def svg(w, h, body): return f'<svg viewBox="0 0 {w} {h}" role="img">{body}</svg>'
+def line(cl, *pts): return f'<path class="{cl}" d="M' + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + '"/>'
+def text(x, y, t, an="start"): return f'<text text-anchor="{an}" x="{x:.0f}" y="{y:.0f}">{t}</text>'
+def wave(x0, y0, x1, y1, n=8, amp=6):
+    L = math.hypot(x1-x0, y1-y0); ux, uy = (x1-x0)/L, (y1-y0)/L
+    return line("lead", *[(x0 + ux*L*i/120 - uy*amp*math.sin(2*math.pi*n*i/120), y0 + uy*L*i/120 + ux*amp*math.sin(2*math.pi*n*i/120)) for i in range(121)])
+
+def lighthouse():
+    cx, cy, an = 300, 190, math.radians(35); o = ""
+    for s in (1, -1):
+        e = [(cx + s*190*math.sin(an + d), cy - s*190*math.cos(an + d)) for d in (-.11, .11)]; o += line("in", (cx, cy), e[0]) + line("in", (cx, cy), e[1])
+    o += line("lead", (cx, 375), (cx, 12)) + line("dash", (cx - 120*math.sin(an), cy + 120*math.cos(an)), (cx + 120*math.sin(an), cy - 120*math.cos(an)))
+    o += f'<circle class="dotp" cx="{cx}" cy="{cy}" r="17"/>' + "".join(f'<ellipse class="lead" fill="none" cx="{cx + s*58*math.cos(an):.0f}" cy="{cy + s*58*math.sin(an):.0f}" rx="58" ry="34" transform="rotate(35 {cx + s*58*math.cos(an):.0f} {cy + s*58*math.sin(an):.0f})"/>' for s in (1, -1))
+    return svg(640, 385, o + text(cx - 10, 24, "Axis of rotation", "end") + text(432, 44, "Beam of radiation") + text(430, 262, "Magnetic field") + text(cx - 28, 262, "Neutron star", "end"))
+
+def nickel():
+    f = lambda t: math.log10(.6*(6.45*math.exp(-t/8.8) + 1.45*math.exp(-t/111.3))*1e36)
+    return plot([(f, "in", "", 0), (lambda t: math.log10(.6*6.45e36*math.exp(-t/8.8)), "dash", "", 0), (lambda t: math.log10(.6*1.45e36*math.exp(-t/111.3)), "ray", "", 0)], (0, 200), (35, 36.8), ((0, "0"), (50, "50"), (100, "100"), (150, "150"), (200, "200")), ((35, "10³⁵"), (36, "10³⁶")), "Days after the explosion", "Power released (W)", ((45, 36.02, "Total"), (38, 35.35, "Nickel"), (120, 35.62, "Cobalt")))
+
+def wd_radius():
+    G, h, c, me, mu = 6.6743e-11, 6.62607e-34, 2.99792458e8, 9.10938e-31, 1.66054e-27; n0 = 8*math.pi*(me*c/h)**3/3; B = 2*mu*n0; A = me*c*c*n0; pts = []
+    for i in range(46):  # equation of state of a cold electron gas, central values x = p/(m c)
+        x = 10**(-.62 + i*.05); r, m, dr = 1.0, 0.0, 6e6/(1 + x)*3/3000
+        while x > 1e-3:
+            rho = B*x**3; m += 4*math.pi*r*r*rho*dr; x += -G*m*rho/r**2/(A*x**4/math.sqrt(1 + x*x))*dr; r += dr
+        pts.append((m/1.98841e30, r/1e6))
+    pts = [(a, b) for a, b in pts if b <= 15]
+    return plot([(pts, "in", "", 0), ([(1.456, 0), (1.456, 14)], "dash", "", 0)], (0, 1.6), (0, 15), ((0, "0"), (.5, "0.5"), (1, "1"), (1.5, "1.5")), ((0, "0"), (5, "5"), (10, "10"), (15, "15")), "Mass in solar masses", "Radius (1,000 km)", ((1.0, 13.2, "Limiting mass"), (1.045, 6.3, "Sirius B"))).replace("</svg>", f'<circle class="dotp" cx="{76 + 1.018/1.6*(570-76):.1f}" cy="{300 - 5.7/15*266:.1f}" r="4.5"/></svg>')
+
+def bh_growth():
+    g = lambda m: (lambda t: math.log10(m) + (t - 100)/50*math.log10(math.e) if t >= 100 else None)
+    return plot([(g(100), "in", "Start: 100", 0), (g(1e5), "ray", "Start: 100,000", 0), ([(0, 9.2), (670, 9.2)], "dash", "", 0)], (0, 900), (1.5, 12.2), ((0, "0"), (300, "300"), (600, "600"), (900, "900")), ((2, "10²"), (4, "10⁴"), (6, "10⁶"), (8, "10⁸"), (10, "10¹⁰")), "Millions of years after the Big Bang", "Mass in solar masses", ((20, 9.5, "Black hole of J0313−1806"),)).replace("</svg>", f'<circle class="dotp" cx="{76 + 670/900*494:.1f}" cy="{300 - 7.7/10.7*266:.1f}" r="4.5"/></svg>')
+
+def photoelectric():
+    k = 4.135667e-3; f = lambda W: ([(W/k, 0), (1600, 1600*k - W)])
+    return plot([(f(2.1), "in", "Caesium", 0), (f(2.4), "ray", "Sodium", 8), (f(4.3), "dash", "Zinc", 0)], (0, 1600), (0, 5), ((0, "0"), (400, "400"), (800, "800"), (1200, "1,200"), (1600, "1,600")), ((0, "0"), (2, "2"), (4, "4")), "Frequency of the light (THz)", "Maximum kinetic energy (eV)")
+
+def alpha_s():
+    f = lambda q: 1/(1/.118 + 23/(6*math.pi)*math.log(10**q/91.19))
+    return plot([(f, "in", "", 0)], (.3, 3.3), (0, .3), ((math.log10(3), "3"), (1, "10"), (math.log10(91.19), "91"), (3, "1,000")), ((0, "0"), (.1, "0.1"), (.2, "0.2"), (.3, "0.3")), "Momentum transfer Q (GeV)", "Coupling αₛ").replace("</svg>", f'<circle class="dotp" cx="{76 + (math.log10(91.19)-.3)/3*494:.1f}" cy="{300 - .118/.3*266:.1f}" r="4.5"/></svg>')
+
+def box_states():
+    o = ""
+    for col, sq in ((0, 0), (1, 1)):
+        x0 = 70 + 330*col; o += line("lead", (x0, 30), (x0, 310), (x0 + 220, 310), (x0 + 220, 30))
+        for n in (1, 2, 3):
+            y0 = 310 - 27*n*n; o += line("dash", (x0, y0), (x0 + 220, y0)) + line("in", *[(x0 + 220*i/120, y0 - (38*math.sin(n*math.pi*i/120)**2 if sq else 26*math.sin(n*math.pi*i/120))) for i in range(121)]) + text(x0 + 228, y0 + 5, f"n = {n}")
+        o += text(x0 + 110, 336, "Probability density |φ|²" if sq else "Wave function φ", "middle")
+    return svg(680, 345, o)
+
+def spreading():
+    g = lambda s, c: (lambda x: math.exp(-(x - c)**2/(2*s*s))/s)
+    return plot([(g(1, 0), "in", "", 0), (g(math.sqrt(2), 5), "ray", "", 0), (g(math.sqrt(10), 15), "dash", "", 0)], (-4, 26), (0, 1.15), (), (), "Position", "Probability density", ((-3.2, 1.06, "t = 0"), (4.2, .78, "t = τ"), (13.8, .39, "t = 3τ")))
+
+def feynman():
+    a = lambda x0, y0, x1, y1: line("in", (x0, y0), (x1, y1)) + (lambda mx, my, t: line("in", (mx - 9*math.cos(t - .4), my - 9*math.sin(t - .4)), (mx, my), (mx - 9*math.cos(t + .4), my - 9*math.sin(t + .4))))((x0+x1)/2 + 4*math.cos(math.atan2(y1-y0, x1-x0)), (y0+y1)/2 + 4*math.sin(math.atan2(y1-y0, x1-x0)), math.atan2(y1-y0, x1-x0)); dot = lambda x, y: f'<circle class="dotp" cx="{x}" cy="{y}" r="4"/>'
+    o = a(40, 270, 110, 160) + a(110, 160, 40, 50) + a(290, 270, 220, 160) + a(220, 160, 290, 50) + wave(110, 160, 220, 160, 6) + dot(110, 160) + dot(220, 160)
+    o += a(430, 270, 470, 207) + a(470, 207, 500, 160) + a(500, 160, 470, 113) + a(470, 113, 430, 50) + wave(500, 160, 620, 160, 6) + line("lead", *[(470 - (34 + 5*math.sin(i*.75))*math.sin(math.pi*i/60), 207 - 94*i/60) for i in range(61)]) + dot(500, 160) + dot(470, 207) + dot(470, 113)
+    return svg(660, 320, o + text(165, 190, "Photon", "middle") + text(50, 275, "Electron") + text(280, 275, "Electron", "end") + text(165, 310, "Scattering of two electrons", "middle") + text(525, 310, "Correction with one loop", "middle"))
+
+def spin_network():
+    P = {"a": (150, 90), "b": (290, 50), "c": (430, 100), "d": (200, 220), "e": (350, 190), "f": (490, 240), "g": (330, 300)}; E = [("a","b","1/2"), ("b","c","1"), ("a","d","1"), ("b","e","3/2"), ("c","e","1/2"), ("d","e","1/2"), ("c","f","3/2"), ("e","f","1"), ("d","g","3/2"), ("e","g","1/2"), ("f","g","1/2"), ("a","e","1/2")]; o = ""
+    for p, q, j in E: o += line("in", P[p], P[q]); dx, dy = P[q][0]-P[p][0], P[q][1]-P[p][1]; L = math.hypot(dx, dy); o += text((P[p][0]+P[q][0])/2 - dy/L*15, (P[p][1]+P[q][1])/2 + dx/L*15 + 5, j, "middle")
+    return svg(640, 330, o + "".join(f'<circle class="dotp" cx="{x}" cy="{y}" r="6"/>' for x, y in P.values()))
+
+def bounce():
+    k = 24*math.pi*.41
+    return plot([(lambda t: (1 + k*t*t)**(1/6), "in", "", 0), (lambda t: (k*t*t)**(1/6), "dash", "", 0)], (-2, 2), (0, 2.5), ((-2, "−2"), (-1, "−1"), (0, "0"), (1, "1"), (2, "2")), ((0, "0"), (1, "1"), (2, "2")), "Time in Planck times", "Scale factor relative to the bounce", ((-.47, 1.85, "Loop cosmology"), (.12, .4, "General relativity")))
+
+def couplings():
+    a, sm, su = (59.0, 29.6, 8.47), (4.1, -19/6, -7), (6.6, 1, -3); lg = math.log10(91.19); K = math.log(10)/(2*math.pi)
+    f = lambda i, susy: (lambda q: a[i] - sm[i]*K*(min(q, 3) if susy else q) + sm[i]*K*lg - (su[i]*K*max(0, q - 3) if susy else 0))
+    return plot([(f(i, 1), "in", "", 0) for i in range(3)] + [(f(i, 0), "dash", "", 0) for i in range(3)], (2, 17.5), (0, 62), ((3, "10³"), (7, "10⁷"), (11, "10¹¹"), (15, "10¹⁵")), ((0, "0"), (20, "20"), (40, "40"), (60, "60")), "Energy (GeV)", "Inverse coupling 1/α", ((5, 56, "Electromagnetic (hypercharge)"), (3, 24.2, "Weak"), (6.5, 8.5, "Strong")))
+
+def binary_entropy():
+    return plot([(lambda p: 0 if p in (0, 1) else -(p*math.log2(p) + (1-p)*math.log2(1-p)), "in", "", 0)], (0, 1), (0, 1.1), ((0, "0"), (.5, "0.5"), (1, "1")), ((0, "0"), (.5, "0.5"), (1, "1")), "Probability of the first state", "Entropy (bits)")
+
+def lens():
+    O, Lx, Sx, y = (60, 200), 330, 600, 200; o = line("lead", (40, y), (640, y)); S = (Sx, 170)
+    for s, im in ((1, 78), (-1, 52)):
+        b = (Lx, y - s*im); o += line("in", S, b, O); k = (Sx - O[0])/(Lx - O[0]); I = (Sx, y + (b[1] - y)*k); o += line("dash", b, I) + f'<circle class="ring" cx="{I[0]}" cy="{I[1]:.0f}" r="6"/>' + text(Sx + 14, I[1] + 5, "Image")
+    return svg(700, 390, o + f'<circle class="dotp" cx="{Lx}" cy="{y}" r="13"/><circle class="dotp" cx="{Sx}" cy="170" r="6"/><circle class="dotp" cx="{O[0]}" cy="{O[1]}" r="4"/>' + text(Sx + 14, 168, "Source") + text(Lx, y + 34, "Lens", "middle") + text(O[0] - 20, y + 26, "Observer"))
+
+def microlensing():
+    mu = lambda u0: (lambda t: (lambda u: (u*u + 2)/(u*math.sqrt(u*u + 4)))(math.hypot(u0, t)))
+    return plot([(mu(.1), "in", "", 0), (mu(.3), "ray", "", 0), (mu(.6), "dash", "", 0)], (-2, 2), (0, 10.5), ((-2, "−2"), (-1, "−1"), (0, "0"), (1, "1"), (2, "2")), ((1, "1"), (5, "5"), (10, "10")), "Time in units of the Einstein time", "Magnification", ((.1, 8.2, "u₀ = 0.1"), (-.62, 3.2, "0.3"), (-.98, 1.95, "0.6")))
+
+def h0():
+    D = [("Microwave background, 2018", 67.4, .5, .5), ("Cepheids and supernovae, 2022", 73.04, 1.04, 1.04), ("Red giants and supernovae, 2025", 70.39, 1.94, 1.94), ("Lensed quasars, 2025", 71.6, 3.3, 3.9), ("Combined local methods, 2026", 73.5, .81, .81)]; X = lambda v: 300 + (v - 65)*35; o = line("lead", (300, 250), (685, 250))
+    for v in range(66, 77, 2): o += line("lead", (X(v), 250), (X(v), 256)) + text(X(v), 274, str(v), "middle")
+    for i, (n, v, lo, hi) in enumerate(D): y = 32 + 44*i; o += text(286, y + 5, n, "end") + line("in", (X(v - lo), y), (X(v + hi), y)) + "".join(line("in", (X(e), y - 6), (X(e), y + 6)) for e in (v - lo, v + hi)) + f'<circle class="dotp" cx="{X(v):.1f}" cy="{y}" r="4.5"/>'
+    return svg(700, 305, o + text(492, 298, "Hubble constant (km/s/Mpc)", "middle"))
+
+FIG = {"lighthouse": (lighthouse, "Model of a pulsar. The magnetic axis (dashed) is inclined to the axis of rotation, so the beams sweep through space."),
+       "nickel": (nickel, "Power released by the decay of 0.6 solar masses of nickel-56 and of the cobalt-56 formed from it, on a logarithmic scale."),
+       "wd-radius": (wd_radius, "Radius of white dwarfs as a function of mass, calculated for a cold electron gas with two nucleons per electron. The point shows the measured values for Sirius B."),
+       "bh-growth": (bh_growth, "Growth of black holes at the Eddington limit with an efficiency of 0.1, beginning 100 million years after the Big Bang with 100 and with 100,000 solar masses."),
+       "photoelectric": (photoelectric, "Maximum energy of electrons released from three metals, calculated from Einstein's equation with typical work functions of 2.1, 2.4 and 4.3 eV. All lines have the slope h."),
+       "alpha-s": (alpha_s, "Strong coupling as a function of momentum transfer, calculated in the first approximation with five flavours. The point marks the value at the mass of the Z boson."),
+       "box-states": (box_states, "The three lowest states of a particle in a box. Dashed lines show the energies, which increase as the square of n."),
+       "spreading": (spreading, "Free Gaussian wave packet moving to the right at three times, where τ = 2mσ₀²/ħ. The total probability remains equal to one."),
+       "feynman": (feynman, "Two diagrams of quantum electrodynamics, with time directed upwards. Straight lines are electrons and wavy lines are photons. The loop on the right contributes to the magnetic moment of the electron."),
+       "spin-network": (spin_network, "Example of a spin network. Lines carry half-integers that determine areas, and nodes represent elements of volume."),
+       "bounce": (bounce, "Scale factor of a universe with a massless field, calculated from the modified and from the classical Friedmann equation."),
+       "couplings": (couplings, "Inverse strengths of the three interactions, calculated in the first approximation. Solid: with supersymmetric partners at 1 TeV. Dashed: Standard Model."),
+       "binary-entropy": (binary_entropy, "Entropy of a system with two states. It is greatest when both states are equally probable and zero when one of them is certain."),
+       "lens": (lens, "Formation of two images by a gravitational lens. The observer sees the images in the directions from which the light arrives. Angles are greatly exaggerated."),
+       "microlensing": (microlensing, "Brightness of a star during the passage of a lensing star for three values of the smallest separation u₀, in units of the Einstein radius."),
+       "h0": (h0, "Results for the Hubble constant listed in the table, with uncertainties of one standard deviation."),
+       "focusing": (focusing, "Left: free particles in a uniform collapsing cloud meet after a finite time. Right: a family of diverging paths. Attraction lowers the expansion θ with time, whereas rotation and repulsive energy act in the opposite direction."),
        "evaporation": (evaporation, "Decrease of the mass and rise of the temperature of an isolated black hole, calculated from the evaporation law for a black body."),
        "kruskal": (kruskal, "Complete Schwarzschild spacetime in Kruskal coordinates. Light travels at 45 degrees. Thin curves are spheres of constant r."),
        "oscillation": (oscillation, "Survival probability of electron antineutrinos from a reactor as a function of distance, calculated with the measured oscillation parameters."),

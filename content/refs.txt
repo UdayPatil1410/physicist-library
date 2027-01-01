@@ -110,3 +110,174 @@ magnetars arxiv/1703.00068
 hessels arxiv/astro-ph/0601337
 ozel arxiv/1603.02698
 rhoades doi/10.1103/PhysRevLett.32.324
+pacini doi/10.1038/216567a0
+gj69 doi/10.1086/150119
+backer doi/10.1038/300615a0
+lyne04 arxiv/astro-ph/0401086
+kramer21 arxiv/2112.06795
+wolszczan doi/10.1038/355145a0
+fermipsr arxiv/2307.11132
+atnf arxiv/astro-ph/0412641
+philippov doi/10.1146/annurev-astro-052920-112338
+b2fh doi/10.1103/RevModPhys.29.547
+hf60 doi/10.1086/146963
+colgate doi/10.1086/148549
+phillips doi/10.1086/186970
+filip doi/10.1146/annurev.astro.35.1.309
+janka arxiv/1206.2503
+bethewilson doi/10.1086/163343
+maoz arxiv/1312.0628
+smartt arxiv/0908.0700
+fransson arxiv/2403.04386
+fowler26 doi/10.1093/mnras/87.2.114
+chandra35 doi/10.1093/mnras/95.3.207
+mestel doi/10.1093/mnras/112.6.583
+barstow arxiv/astro-ph/0506600
+fontaine doi/10.1086/319535
+schmidt63 doi/10.1038/1971040a0
+salpeter doi/10.1086/147973
+antonucci doi/10.1146/annurev.aa.31.090193.002353
+urry arxiv/astro-ph/9506063
+gunnpet doi/10.1086/148444
+walsh79 doi/10.1038/279381a0
+fan23 arxiv/2212.06907
+compton doi/10.1103/PhysRev.21.483
+dirac27 doi/10.1098/rspa.1927.0039
+grangier doi/10.1209/0295-5075/1/4/004
+glauber doi/10.1103/PhysRev.130.2529
+kimble doi/10.1103/PhysRevLett.39.691
+lbl arxiv/1702.01625
+hom doi/10.1103/PhysRevLett.59.2044
+thomson doi/10.1080/14786449708621070
+mill13 doi/10.1103/PhysRev.2.109
+ug25 doi/10.1007/BF01558878
+pauli25 doi/10.1007/BF02980631
+anderson33 doi/10.1103/PhysRev.43.491
+fan22 arxiv/2209.13084
+roussy arxiv/2212.11841
+morel doi/10.1038/s41586-020-2964-7
+schwinger48 doi/10.1103/PhysRev.73.416
+bcs doi/10.1103/PhysRev.108.1175
+borexe arxiv/1509.01223
+d0top arxiv/hep-ex/9503003
+gim doi/10.1103/PhysRevD.2.1285
+greenberg doi/10.1103/PhysRevLett.13.598
+cabibbo doi/10.1103/PhysRevLett.10.531
+wilson74 doi/10.1103/PhysRevD.10.2445
+bmw arxiv/0906.3599
+tcc arxiv/2109.01038
+busza arxiv/1802.04801
+yangmass arxiv/1808.08677
+debroglie doi/10.1051/anphys/192510030022
+schr26 doi/10.1103/PhysRev.28.1049
+ehrenfest doi/10.1007/BF01329203
+gamow doi/10.1007/BF01343196
+kohnsham doi/10.1103/PhysRev.140.A1133
+feyn48 doi/10.1103/RevModPhys.20.367
+stm doi/10.1103/PhysRevLett.49.57
+bornopp doi/10.1002/andp.19273892002
+pbr arxiv/1111.3328
+lundeen arxiv/1112.3575
+pauli40 doi/10.1103/PhysRev.58.716
+slater doi/10.1103/PhysRev.34.1293
+laughlin doi/10.1103/PhysRevLett.50.1395
+tonomura doi/10.1119/1.16104
+grw doi/10.1103/PhysRevD.34.470
+ahabohm doi/10.1103/PhysRev.115.485
+sinha arxiv/1007.4193
+heispauli doi/10.1007/BF01340129
+tomonaga doi/10.1143/PTP.1.27
+feyn49 doi/10.1103/PhysRev.76.769
+dyson49 doi/10.1103/PhysRev.75.486
+lamb doi/10.1103/PhysRev.72.241
+wilson71 doi/10.1103/PhysRevB.4.3174
+weinqft arxiv/hep-th/9702027
+noether arxiv/physics/0503066
+lamoreaux doi/10.1103/PhysRevLett.78.5
+donoghue arxiv/gr-qc/9405057
+ash86 doi/10.1103/PhysRevLett.57.2244
+rs88 doi/10.1103/PhysRevLett.61.1155
+rs95 arxiv/gr-qc/9411005
+ashlew arxiv/gr-qc/9602046
+barbero arxiv/gr-qc/9410014
+immirzi arxiv/gr-qc/9612030
+abck arxiv/gr-qc/9710007
+meissner arxiv/gr-qc/0407052
+eprl arxiv/0711.0146
+thiemann arxiv/gr-qc/9606089
+aps06 arxiv/gr-qc/0602086
+ashbia arxiv/2104.04394
+lhaasoliv arxiv/2402.06009
+dewitt doi/10.1103/PhysRev.160.1113
+nicolai arxiv/hep-th/0501114
+lost arxiv/gr-qc/0504147
+wz doi/10.1016/0550-3213(74)90355-1
+va doi/10.1016/0370-2693(73)90490-5
+colman doi/10.1103/PhysRev.159.1251
+martin arxiv/hep-ph/9709356
+dimgeo doi/10.1016/0550-3213(81)90522-8
+amaldi doi/10.1016/0370-2693(91)91641-8
+cmssusy arxiv/1908.04722
+sugra doi/10.1103/PhysRevD.13.3214
+witsusy doi/10.1016/0550-3213(81)90006-7
+seiwit arxiv/hep-th/9407087
+gigr doi/10.1016/0550-3213(82)90512-0
+habhem doi/10.1103/PhysRevLett.66.1815
+clausius doi/10.1002/andp.18652010702
+shannon doi/10.1002/j.1538-7305.1948.tb01338.x
+jaynes doi/10.1103/PhysRev.106.620
+landauer doi/10.1147/rd.53.0183
+berut doi/10.1038/nature10872
+liebyng arxiv/cond-mat/9708200
+jarz arxiv/cond-mat/9610209
+egan arxiv/0909.3983
+pauling doi/10.1021/ja01315a102
+leb doi/10.1063/1.881363
+ein36 doi/10.1126/science.84.2188.506
+zwicky37 doi/10.1103/PhysRev.51.290
+refsdal doi/10.1093/mnras/128.4.307
+pac86 doi/10.1086/164140
+holicow arxiv/1907.04869
+tdcosmo arxiv/2506.03023
+kelly15 arxiv/1411.6009
+bartel arxiv/astro-ph/9912508
+treu arxiv/1003.5567
+kids arxiv/2503.19441
+key01 arxiv/astro-ph/0012376
+freed24 arxiv/2408.06153
+h0dn arxiv/2510.23823
+dival arxiv/2103.01183
+sandage doi/10.1086/146483
+hubhum doi/10.1086/143323
+tremblay doi/10.1038/s41586-018-0791-x
+fusillo doi/10.1093/mnras/stab2672
+bond17 doi/10.3847/1538-4357/aa6af8
+vanderburg doi/10.1038/s41586-020-2713-y
+wang21 doi/10.3847/2041-8213/abd8c6
+wolf24 doi/10.1038/s41550-024-02195-x
+dr16q doi/10.3847/1538-4365/aba623
+grav3c doi/10.1038/s41586-018-0731-9 GRAVITY Collaboration, "Spatially resolved rotation of the broad-line region of a quasar at sub-parsec scale", Nature 563, 657 (2018)
+ding doi/10.1038/s41586-023-06345-5
+hls doi/10.1016/0550-3213(75)90279-5
+caiazzo arxiv/2107.08458 Ilaria Caiazzo and others, "A highly magnetised and rapidly rotating white dwarf as small as the Moon", Nature 595, 39 (2021)
+earendel doi/10.1038/s41586-022-04449-y Brian Welch and others, "A highly magnified star at redshift 6.2", Nature 603, 815 (2022)
+stodolna doi/10.1103/PhysRevLett.110.213001 A. S. Stodolna and others, "Hydrogen atoms under magnification: direct observation of the nodal structure of Stark states", Physical Review Letters 110, 213001 (2013)
+boltz doi/10.3390/e17041971 Ludwig Boltzmann, "On the relationship between the second fundamental theorem of the mechanical theory of heat and probability calculations regarding the conditions for thermal equilibrium" (1877), translated by K. Sharp and F. Matschinsky, Entropy 17, 1971 (2015)
+renn doi/10.1126/science.275.5297.184 Jürgen Renn, Tilman Sauer, John Stachel, "The origin of gravitational lensing: a postscript to Einstein's 1936 Science paper", Science 275, 184 (1997)
+alcock doi/10.1038/365621a0 C. Alcock and others, "Possible gravitational microlensing of a star in the Large Magellanic Cloud", Nature 365, 621 (1993)
+aubert doi/10.1103/PhysRevLett.33.1404 J. J. Aubert and others, "Experimental observation of a heavy particle J", Physical Review Letters 33, 1404 (1974)
+augustin doi/10.1103/PhysRevLett.33.1406 J.-E. Augustin and others, "Discovery of a narrow resonance in e⁺e⁻ annihilation", Physical Review Letters 33, 1406 (1974)
+herb doi/10.1103/PhysRevLett.39.252 S. W. Herb and others, "Observation of a dimuon resonance at 9.5 GeV in 400-GeV proton–nucleus collisions", Physical Review Letters 39, 252 (1977)
+penta arxiv/1507.03414 LHCb Collaboration, "Observation of J/ψp resonances consistent with pentaquark states in Λb → J/ψK⁻p decays", Physical Review Letters 115, 072001 (2015)
+belle arxiv/hep-ex/0309032 Belle Collaboration, "Observation of a narrow charmonium-like state in exclusive B → Kπ⁺π⁻J/ψ decays", Physical Review Letters 91, 262001 (2003)
+atlassusy arxiv/2010.14293 ATLAS Collaboration, "Search for squarks and gluinos in final states with jets and missing transverse momentum using 139 fb⁻¹ of 13 TeV proton–proton collision data", Journal of High Energy Physics 02, 143 (2021)
+skproton arxiv/2010.16098 Super-Kamiokande Collaboration, "Search for proton decay via p → e⁺π⁰ and p → μ⁺π⁰ with an enlarged fiducial volume", Physical Review D 102, 112011 (2020)
+lhaaso doi/10.1038/s41586-021-03498-z LHAASO Collaboration, "Ultrahigh-energy photons up to 1.4 petaelectronvolts from 12 γ-ray Galactic sources", Nature 594, 33 (2021)
+mill16 doi/10.1103/PhysRev.7.355 R. A. Millikan, "A direct photoelectric determination of Planck's h", Physical Review 7, 355 (1916)
+soltan doi/10.1093/mnras/200.1.115 Andrzej Sołtan, "Masses of quasars", Monthly Notices of the Royal Astronomical Society 200, 115 (1982)
+sahu arxiv/2201.13296 Kailash C. Sahu and others, "An isolated stellar-mass black hole detected through astrometric microlensing", Astrophysical Journal 933, 83 (2022)
+beaulieu arxiv/astro-ph/0601563 J.-P. Beaulieu and others, "Discovery of a cool planet of 5.5 Earth masses through gravitational microlensing", Nature 439, 437 (2006)
+lewis26 doi/10.1038/118874a0 Gilbert N. Lewis, "The conservation of photons", Nature 118, 874 (1926)
+maiman doi/10.1038/187493a0 T. H. Maiman, "Stimulated optical radiation in ruby", Nature 187, 493 (1960)
+codata arxiv/2409.03787 Peter J. Mohr, David B. Newell, Barry N. Taylor, Eite Tiesinga, "CODATA recommended values of the fundamental physical constants: 2022", Reviews of Modern Physics 97, 025002 (2025)
+riess24 arxiv/2408.11770 Adam G. Riess and others, "JWST validates HST distance measurements: selection of supernova subsample explains differences in JWST estimates of local H0", Astrophysical Journal 977, 120 (2024)

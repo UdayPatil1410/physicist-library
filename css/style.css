@@ -405,3 +405,4 @@ details p { margin-top: 6px; max-width: 80ch; }
 .own-fig .dotp { fill: var(--text); stroke: none; }
 .own-fig ellipse { fill: none; }
 .own-fig .sing { stroke-width: 3; stroke-dasharray: 7 4; }
+.own-fig .ring { fill: var(--bg); stroke: var(--link); stroke-dasharray: 3 2; }

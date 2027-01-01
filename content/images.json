@@ -314,5 +314,83 @@
   ],
   "cap": "The Crab Nebula, remnant of the supernova observed in 1054. A pulsar with a period of 33 milliseconds lies at its centre.",
   "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Crab_Nebula.jpg/960px-Crab_Nebula.jpg"
+ },
+ "chandra-crab": {
+  "src": "/img/topics/chandra-crab.webp",
+  "w": 960,
+  "h": 960,
+  "file": "Chandra-crab.jpg",
+  "by": "NASA/HST/CXC/ASU/J. Hester and others",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "The centre of the Crab Nebula in visible light (red) and X-rays (blue). Particles from the pulsar produce the rings and jets.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Chandra-crab.jpg/960px-Chandra-crab.jpg"
+ },
+ "kepler-snr": {
+  "src": "/img/topics/kepler-snr.webp",
+  "w": 750,
+  "h": 750,
+  "file": "Keplers supernova.jpg",
+  "by": "NASA/ESA/JHU/R. Sankrit and W. Blair",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "Remnant of the supernova observed by Johannes Kepler in 1604, composed from X-ray, visible and infrared images.",
+  "origin": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Keplers_supernova.jpg"
+ },
+ "ring-nebula": {
+  "src": "/img/topics/ring-nebula.webp",
+  "w": 800,
+  "h": 1000,
+  "file": "Ring Nebula.jpg",
+  "by": "The Hubble Heritage Team (AURA/STScI/NASA)",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "The Ring Nebula, a planetary nebula. The faint point at its centre is developing into a white dwarf.",
+  "origin": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Ring_Nebula.jpg"
+ },
+ "positron": {
+  "src": "/img/topics/positron.webp",
+  "w": 960,
+  "h": 946,
+  "file": "PositronDiscovery.jpg",
+  "by": "Carl D. Anderson",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "Cloud-chamber photograph of the first identified positron, 1932. The particle enters from below and loses energy in a lead plate. Its track is then more strongly curved.",
+  "origin": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/PositronDiscovery.jpg/960px-PositronDiscovery.jpg"
+ },
+ "horseshoe": {
+  "src": "/img/topics/horseshoe.webp",
+  "w": 600,
+  "h": 600,
+  "file": "Lensshoe hubble.jpg",
+  "by": "ESA/Hubble and NASA (detail)",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "A distant blue galaxy appears as an almost complete ring around a red galaxy that acts as a lens.",
+  "origin": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Lensshoe_hubble.jpg/960px-Lensshoe_hubble.jpg"
+ },
+ "webb-deep": {
+  "src": "/img/topics/webb-deep.webp",
+  "w": 960,
+  "h": 980,
+  "file": "Webb's First Deep Field.jpg",
+  "by": "NASA, ESA, CSA and STScI",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "The cluster of galaxies SMACS 0723 distorts more distant galaxies into arcs. Infrared image by the James Webb Space Telescope.",
+  "origin": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Webb%27s_First_Deep_Field.jpg/960px-Webb%27s_First_Deep_Field.jpg"
  }
 }

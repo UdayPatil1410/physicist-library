@@ -446,5 +446,689 @@
  "rhoades": {
   "label": "Clifford E. Rhoades, Remo Ruffini, \"Maximum mass of a neutron star\", Physical Review Letters 32, 324 (1974)",
   "url": "https://doi.org/10.1103/PhysRevLett.32.324"
+ },
+ "pacini": {
+  "label": "F. Pacini, \"Energy Emission from a Neutron Star\", Nature 216, 567 (1967)",
+  "url": "https://doi.org/10.1038/216567a0"
+ },
+ "gj69": {
+  "label": "Peter Goldreich, William H. Julian, \"Pulsar electrodynamics\", Astrophysical Journal 157, 869 (1969)",
+  "url": "https://doi.org/10.1086/150119"
+ },
+ "backer": {
+  "label": "D.C. Backer and others, \"A millisecond pulsar\", Nature 300, 615 (1982)",
+  "url": "https://doi.org/10.1038/300615a0"
+ },
+ "lyne04": {
+  "label": "A.G. Lyne and others, \"A Double - pulsar system - A Rare laboratory for relativistic gravity and plasma physics\", Science 303, 1153 (2004)",
+  "url": "https://arxiv.org/abs/astro-ph/0401086"
+ },
+ "kramer21": {
+  "label": "M. Kramer and others, \"Strong-Field Gravity Tests with the Double Pulsar\", Physical Review X 11, 041050 (2021)",
+  "url": "https://arxiv.org/abs/2112.06795"
+ },
+ "wolszczan": {
+  "label": "A. Wolszczan, D.A. Frail, \"A Planetary system around the millisecond pulsar PSR1257 + 12\", Nature 355, 145 (1992)",
+  "url": "https://doi.org/10.1038/355145a0"
+ },
+ "fermipsr": {
+  "label": "Fermi-LAT Collaboration, \"The Third Fermi Large Area Telescope Catalog of Gamma-Ray Pulsars\", Astrophysical Journal 958, 191 (2023)",
+  "url": "https://arxiv.org/abs/2307.11132"
+ },
+ "atnf": {
+  "label": "R N Manchester, G B Hobbs, A Teoh, M Hobbs, \"The Australia Telescope National Facility pulsar catalogue\", Astron.J. 129, 1993 (2005)",
+  "url": "https://arxiv.org/abs/astro-ph/0412641"
+ },
+ "philippov": {
+  "label": "A. Philippov, M. Kramer, \"Pulsar Magnetospheres and Their Radiation\", Annual Review of Astronomy and Astrophysics 60, 495 (2022)",
+  "url": "https://doi.org/10.1146/annurev-astro-052920-112338"
+ },
+ "b2fh": {
+  "label": "Margaret E. Burbidge, G.R. Burbidge, William A. Fowler, F. Hoyle, \"Synthesis of the elements in stars\", Reviews of Modern Physics 29, 547 (1957)",
+  "url": "https://doi.org/10.1103/RevModPhys.29.547"
+ },
+ "hf60": {
+  "label": "F. Hoyle, William A. Fowler, \"Nucleosynthesis in Supernovae\", Astrophysical Journal 132, 565 (1960)",
+  "url": "https://doi.org/10.1086/146963"
+ },
+ "colgate": {
+  "label": "Stirling A. Colgate, Richard H. White, \"The Hydrodynamic Behavior of Supernovae Explosions\", Astrophysical Journal 143, 626 (1966)",
+  "url": "https://doi.org/10.1086/148549"
+ },
+ "phillips": {
+  "label": "M.M. Phillips, \"The absolute magnitudes of Type IA supernovae\", Astrophysical Journal Letters 413, L105 (1993)",
+  "url": "https://doi.org/10.1086/186970"
+ },
+ "filip": {
+  "label": "Alexei V. Filippenko, \"Optical spectra of supernovae\", Annual Review of Astronomy and Astrophysics 35, 309 (1997)",
+  "url": "https://doi.org/10.1146/annurev.astro.35.1.309"
+ },
+ "janka": {
+  "label": "Hans-Thomas Janka, \"Explosion Mechanisms of Core-Collapse Supernovae\", Ann.Rev.Nucl.Part.Sci. 62, 407 (2012)",
+  "url": "https://arxiv.org/abs/1206.2503"
+ },
+ "bethewilson": {
+  "label": "Hans A. Bethe, James R. Wilson, \"Revival of a stalled supernova shock by neutrino heating\", Astrophysical Journal 295, 14 (1985)",
+  "url": "https://doi.org/10.1086/163343"
+ },
+ "maoz": {
+  "label": "Dan Maoz, Filippo Mannucci, Gijs Nelemans, \"Observational clues to the progenitors of Type-Ia supernovae\", Annual Review of Astronomy and Astrophysics 52, 107 (2014)",
+  "url": "https://arxiv.org/abs/1312.0628"
+ },
+ "smartt": {
+  "label": "Stephen J. Smartt, \"Progenitors of core-collapse supernovae\", Annual Review of Astronomy and Astrophysics 47, 63 (2009)",
+  "url": "https://arxiv.org/abs/0908.0700"
+ },
+ "fransson": {
+  "label": "C. Fransson and others, \"Emission lines due to ionizing radiation from a compact object in the remnant of Supernova 1987A\", Science 383, 898 (2024)",
+  "url": "https://arxiv.org/abs/2403.04386"
+ },
+ "fowler26": {
+  "label": "R. H. Fowler, \"On Dense Matter\", Monthly Notices of the Royal Astronomical Society 87, 114 (1926)",
+  "url": "https://doi.org/10.1093/mnras/87.2.114"
+ },
+ "chandra35": {
+  "label": "S. Chandrasekhar, \"The highly collapsed configurations of a stellar mass (Second paper)\", Monthly Notices of the Royal Astronomical Society 95, 207 (1935)",
+  "url": "https://doi.org/10.1093/mnras/95.3.207"
+ },
+ "mestel": {
+  "label": "L. Mestel, \"On the Theory of White Dwarf Stars: I. The Energy Sources of White Dwarfs\", Monthly Notices of the Royal Astronomical Society 112, 583 (1952)",
+  "url": "https://doi.org/10.1093/mnras/112.6.583"
+ },
+ "barstow": {
+  "label": "Martin Adrian Barstow and others, \"Hubble Space Telescope spectroscopy of the Balmer lines in Sirius B\", Monthly Notices of the Royal Astronomical Society 362, 1134 (2005)",
+  "url": "https://arxiv.org/abs/astro-ph/0506600"
+ },
+ "fontaine": {
+  "label": "G. Fontaine, P. Brassard, P. Bergeron, \"The Potential of White Dwarf Cosmochronology\", Publications of the Astronomical Society of the Pacific 113, 409 (2001)",
+  "url": "https://doi.org/10.1086/319535"
+ },
+ "schmidt63": {
+  "label": "M. Schmidt, \"3C 273 : A Star-Like Object with Large Red-Shift\", Nature 197, 1040 (1963)",
+  "url": "https://doi.org/10.1038/1971040a0"
+ },
+ "salpeter": {
+  "label": "E.E. Salpeter, \"Accretion of Interstellar Matter by Massive Objects\", Astrophysical Journal 140, 796 (1964)",
+  "url": "https://doi.org/10.1086/147973"
+ },
+ "antonucci": {
+  "label": "Robert Antonucci, \"Unified models for active galactic nuclei and quasars\", Annual Review of Astronomy and Astrophysics 31, 473 (1993)",
+  "url": "https://doi.org/10.1146/annurev.aa.31.090193.002353"
+ },
+ "urry": {
+  "label": "C.Megan Urry, Paolo Padovani, \"Unified schemes for radio-loud active galactic nuclei\", Publ.Astron.Soc.Pac. 107, 803 (1995)",
+  "url": "https://arxiv.org/abs/astro-ph/9506063"
+ },
+ "gunnpet": {
+  "label": "James E. Gunn, Bruce A. Peterson, \"On the Density of Neutral Hydrogen in Intergalactic Space\", Astrophysical Journal 142, 1633 (1965)",
+  "url": "https://doi.org/10.1086/148444"
+ },
+ "walsh79": {
+  "label": "D. Walsh, R.F. Carswell, R.J. Weymann, \"0957 + 561 A, B - Twin quasistellar objects or gravitational lens\", Nature 279, 381 (1979)",
+  "url": "https://doi.org/10.1038/279381a0"
+ },
+ "fan23": {
+  "label": "Xiaohui Fan, Eduardo Banados, Robert A. Simcoe, \"Quasars and the Intergalactic Medium at Cosmic Dawn\", Annual Review of Astronomy and Astrophysics 61, 373 (2023)",
+  "url": "https://arxiv.org/abs/2212.06907"
+ },
+ "compton": {
+  "label": "Arthur H. Compton, \"A Quantum Theory of the Scattering of X-rays by Light Elements\", Physical Review 21, 483 (1923)",
+  "url": "https://doi.org/10.1103/PhysRev.21.483"
+ },
+ "dirac27": {
+  "label": "Paul A.M. Dirac, \"Quantum theory of emission and absorption of radiation\", Proceedings of the Royal Society A 114, 243 (1927)",
+  "url": "https://doi.org/10.1098/rspa.1927.0039"
+ },
+ "grangier": {
+  "label": "P Grangier, G Roger, A Aspect, \"Experimental Evidence for a Photon Anticorrelation Effect on a Beam Splitter: A New Light on Single-Photon Interferences\", Europhysics Letters 1, 173 (1986)",
+  "url": "https://doi.org/10.1209/0295-5075/1/4/004"
+ },
+ "glauber": {
+  "label": "Roy J. Glauber, \"The Quantum theory of optical coherence\", Physical Review 130, 2529 (1963)",
+  "url": "https://doi.org/10.1103/PhysRev.130.2529"
+ },
+ "kimble": {
+  "label": "H.J. Kimble, M. Dagenais, L. Mandel, \"Photon Antibunching in Resonance Fluorescence\", Physical Review Letters 39, 691 (1977)",
+  "url": "https://doi.org/10.1103/PhysRevLett.39.691"
+ },
+ "lbl": {
+  "label": "ATLAS Collaboration, \"Evidence for light-by-light scattering in heavy-ion collisions with the ATLAS detector at the LHC\", Nature Physics 13, 852 (2017)",
+  "url": "https://arxiv.org/abs/1702.01625"
+ },
+ "hom": {
+  "label": "C.K. Hong, Z.Y. Ou, L. Mandel, \"Measurement of subpicosecond time intervals between two photons by interference\", Physical Review Letters 59, 2044 (1987)",
+  "url": "https://doi.org/10.1103/PhysRevLett.59.2044"
+ },
+ "thomson": {
+  "label": "J.J. Thomson, \"Cathode rays\", Phil.Mag.Ser.5 44, 293 (1897)",
+  "url": "https://doi.org/10.1080/14786449708621070"
+ },
+ "mill13": {
+  "label": "R.A. Millikan, \"On the Elementary Electrical Charge and the Avogadro Constant\", Physical Review 2, 109 (1913)",
+  "url": "https://doi.org/10.1103/PhysRev.2.109"
+ },
+ "ug25": {
+  "label": "G. Uhlenbeck, S. Goudsmit, \"Ersetzung der Hypothese vom unmechanischen Zwang durch eine Forderung bezüglich des inneren Verhaltens jedes einzelnen Elektrons\", Naturwiss. 13, 953 (1925)",
+  "url": "https://doi.org/10.1007/BF01558878"
+ },
+ "pauli25": {
+  "label": "W. Pauli, \"Über den Zusammenhang des Abschlusses der Elektronengruppen im Atom mit der Komplexstruktur der Spektren\", Zeitschrift für Physik 31, 765 (1925)",
+  "url": "https://doi.org/10.1007/BF02980631"
+ },
+ "anderson33": {
+  "label": "C.D. Anderson, \"The Positive Electron\", Physical Review 43, 491 (1933)",
+  "url": "https://doi.org/10.1103/PhysRev.43.491"
+ },
+ "fan22": {
+  "label": "X. Fan, T.G. Myers, B.A.D. Sukra, G. Gabrielse, \"Measurement of the Electron Magnetic Moment\", Physical Review Letters 130, 071801 (2023)",
+  "url": "https://arxiv.org/abs/2209.13084"
+ },
+ "roussy": {
+  "label": "Tanya S. Roussy and others, \"An improved bound on the electron’s electric dipole moment\", Science 381, adg4084 (2023)",
+  "url": "https://arxiv.org/abs/2212.11841"
+ },
+ "morel": {
+  "label": "Léo Morel, Zhibin Yao, Pierre Cladé, Saïda Guellati-Khélifa, \"Determination of the fine-structure constant with an accuracy of 81 parts per trillion\", Nature 588, 61 (2020)",
+  "url": "https://doi.org/10.1038/s41586-020-2964-7"
+ },
+ "schwinger48": {
+  "label": "Julian S. Schwinger, \"On Quantum electrodynamics and the magnetic moment of the electron\", Physical Review 73, 416 (1948)",
+  "url": "https://doi.org/10.1103/PhysRev.73.416"
+ },
+ "bcs": {
+  "label": "John Bardeen, L.N. Cooper, J.R. Schrieffer, \"Theory of superconductivity\", Physical Review 108, 1175 (1957)",
+  "url": "https://doi.org/10.1103/PhysRev.108.1175"
+ },
+ "borexe": {
+  "label": "Borexino Collaboration, \"A test of electric charge conservation with Borexino\", Physical Review Letters 115, 231802 (2015)",
+  "url": "https://arxiv.org/abs/1509.01223"
+ },
+ "d0top": {
+  "label": "D0 Collaboration, \"Observation of the top quark\", Physical Review Letters 74, 2632 (1995)",
+  "url": "https://arxiv.org/abs/hep-ex/9503003"
+ },
+ "gim": {
+  "label": "S.L. Glashow, J. Iliopoulos, L. Maiani, \"Weak Interactions with Lepton-Hadron Symmetry\", Physical Review D 2, 1285 (1970)",
+  "url": "https://doi.org/10.1103/PhysRevD.2.1285"
+ },
+ "greenberg": {
+  "label": "O.W. Greenberg, \"Spin and Unitary Spin Independence in a Paraquark Model of Baryons and Mesons\", Physical Review Letters 13, 598 (1964)",
+  "url": "https://doi.org/10.1103/PhysRevLett.13.598"
+ },
+ "cabibbo": {
+  "label": "Nicola Cabibbo, \"Unitary Symmetry and Leptonic Decays\", Physical Review Letters 10, 531 (1963)",
+  "url": "https://doi.org/10.1103/PhysRevLett.10.531"
+ },
+ "wilson74": {
+  "label": "Kenneth G. Wilson, \"Confinement of Quarks\", Physical Review D 10, 2445 (1974)",
+  "url": "https://doi.org/10.1103/PhysRevD.10.2445"
+ },
+ "bmw": {
+  "label": "BMW Collaboration, \"Ab-Initio Determination of Light Hadron Masses\", Science 322, 1224 (2008)",
+  "url": "https://arxiv.org/abs/0906.3599"
+ },
+ "tcc": {
+  "label": "LHCb Collaboration, \"Observation of an exotic narrow doubly charmed tetraquark\", Nature Physics 18, 751 (2022)",
+  "url": "https://arxiv.org/abs/2109.01038"
+ },
+ "busza": {
+  "label": "Wit Busza, Krishna Rajagopal, Wilke van der Schee, \"Heavy Ion Collisions: The Big Picture, and the Big Questions\", Ann.Rev.Nucl.Part.Sci. 68, 339 (2018)",
+  "url": "https://arxiv.org/abs/1802.04801"
+ },
+ "yangmass": {
+  "label": "Yi-Bo Yang and others, \"Proton Mass Decomposition from the QCD Energy Momentum Tensor\", Physical Review Letters 121, 212001 (2018)",
+  "url": "https://arxiv.org/abs/1808.08677"
+ },
+ "debroglie": {
+  "label": "Louis De Broglie, \"Recherches sur la théorie des Quanta\", Annales de Physique 10, 22 (1925)",
+  "url": "https://doi.org/10.1051/anphys/192510030022"
+ },
+ "schr26": {
+  "label": "E. Schrödinger, \"An Undulatory Theory of the Mechanics of Atoms and Molecules\", Physical Review 28, 1049 (1926)",
+  "url": "https://doi.org/10.1103/PhysRev.28.1049"
+ },
+ "ehrenfest": {
+  "label": "Paul Ehrenfest, \"Bemerkung über die angenäherte Gültigkeit der klassischen Mechanik innerhalb der Quantenmechanik\", Zeitschrift für Physik 45, 455 (1927)",
+  "url": "https://doi.org/10.1007/BF01329203"
+ },
+ "gamow": {
+  "label": "G. Gamow, \"Zur Quantentheorie des Atomkernes\", Zeitschrift für Physik 51, 204 (1928)",
+  "url": "https://doi.org/10.1007/BF01343196"
+ },
+ "kohnsham": {
+  "label": "W. Kohn, L.J. Sham, \"Self-Consistent Equations Including Exchange and Correlation Effects\", Physical Review 140, A1133 (1965)",
+  "url": "https://doi.org/10.1103/PhysRev.140.A1133"
+ },
+ "feyn48": {
+  "label": "R.P. Feynman, \"Space-time approach to nonrelativistic quantum mechanics\", Reviews of Modern Physics 20, 367 (1948)",
+  "url": "https://doi.org/10.1103/RevModPhys.20.367"
+ },
+ "stm": {
+  "label": "G. Binnig, H. Rohrer, Ch. Gerber, E. Weibel, \"Surface Studies by Scanning Tunneling Microscopy\", Physical Review Letters 49, 57 (1982)",
+  "url": "https://doi.org/10.1103/PhysRevLett.49.57"
+ },
+ "bornopp": {
+  "label": "M. Born, R. Oppenheimer, \"Zur Quantentheorie der Molekeln\", Annalen der Physik 389, 457 (1927)",
+  "url": "https://doi.org/10.1002/andp.19273892002"
+ },
+ "pbr": {
+  "label": "Matthew F. Pusey, Jonathan Barrett, Terry Rudolph, \"On the reality of the quantum state\", Nature Physics 8, 476 (2012)",
+  "url": "https://arxiv.org/abs/1111.3328"
+ },
+ "lundeen": {
+  "label": "Jeff S. Lundeen and others, \"Direct measurement of the quantum wavefunction\", Nature 474, 188 (2011)",
+  "url": "https://arxiv.org/abs/1112.3575"
+ },
+ "pauli40": {
+  "label": "W. Pauli, \"The Connection Between Spin and Statistics\", Physical Review 58, 716 (1940)",
+  "url": "https://doi.org/10.1103/PhysRev.58.716"
+ },
+ "slater": {
+  "label": "J.C. Slater, \"The Theory of Complex Spectra\", Physical Review 34, 1293 (1929)",
+  "url": "https://doi.org/10.1103/PhysRev.34.1293"
+ },
+ "laughlin": {
+  "label": "R.B. Laughlin, \"Anomalous quantum Hall effect: An Incompressible quantum fluid with fractionallycharged excitations\", Physical Review Letters 50, 1395 (1983)",
+  "url": "https://doi.org/10.1103/PhysRevLett.50.1395"
+ },
+ "tonomura": {
+  "label": "A. Tonomura, J. Endo, T. Matsuda, T. Kawasaki, H. Ezawa, \"Demonstration of single-electron buildup of an interference pattern\", American Journal of Physics 57, 117 (1989)",
+  "url": "https://doi.org/10.1119/1.16104"
+ },
+ "grw": {
+  "label": "G.C. Ghirardi, A. Rimini, T. Weber, \"A Unified Dynamics for Micro and MACRO Systems\", Physical Review D 34, 470 (1986)",
+  "url": "https://doi.org/10.1103/PhysRevD.34.470"
+ },
+ "ahabohm": {
+  "label": "Y. Aharonov, D. Bohm, \"Significance of electromagnetic potentials in the quantum theory\", Physical Review 115, 485 (1959)",
+  "url": "https://doi.org/10.1103/PhysRev.115.485"
+ },
+ "sinha": {
+  "label": "Urbasi Sinha and others, \"Ruling Out Multi-Order Interference in Quantum Mechanics\", Science 329, 1190545 (2010)",
+  "url": "https://arxiv.org/abs/1007.4193"
+ },
+ "heispauli": {
+  "label": "W. Heisenberg, W. Pauli, \"On Quantum Field Theory. (In German)\", Zeitschrift für Physik 56, 1 (1929)",
+  "url": "https://doi.org/10.1007/BF01340129"
+ },
+ "tomonaga": {
+  "label": "S. Tomonaga, \"On a relativistically invariant formulation of the quantum theory of wave fields\", Progress of Theoretical Physics 1, 27 (1946)",
+  "url": "https://doi.org/10.1143/PTP.1.27"
+ },
+ "feyn49": {
+  "label": "R.P. Feynman, \"Space - time approach to quantum electrodynamics\", Physical Review 76, 769 (1949)",
+  "url": "https://doi.org/10.1103/PhysRev.76.769"
+ },
+ "dyson49": {
+  "label": "F.J. Dyson, \"The Radiation theories of Tomonaga, Schwinger, and Feynman\", Physical Review 75, 486 (1949)",
+  "url": "https://doi.org/10.1103/PhysRev.75.486"
+ },
+ "lamb": {
+  "label": "Willis E. Lamb, Robert C. Retherford, \"Fine Structure of the Hydrogen Atom by a Microwave Method\", Physical Review 72, 241 (1947)",
+  "url": "https://doi.org/10.1103/PhysRev.72.241"
+ },
+ "wilson71": {
+  "label": "Kenneth G. Wilson, \"Renormalization group and critical phenomena. 1. Renormalization group and the Kadanoff scaling picture\", Phys.Rev.B 4, 3174 (1971)",
+  "url": "https://doi.org/10.1103/PhysRevB.4.3174"
+ },
+ "weinqft": {
+  "label": "Steven Weinberg, \"What is quantum field theory, and what did we think it is?\" (1996)",
+  "url": "https://arxiv.org/abs/hep-th/9702027"
+ },
+ "noether": {
+  "label": "Emmy Noether, \"Invariant Variation Problems\", Gott.Nachr. 1918, 235 (1918)",
+  "url": "https://arxiv.org/abs/physics/0503066"
+ },
+ "lamoreaux": {
+  "label": "S.K. Lamoreaux, \"Demonstration of the Casimir force in the 0.6 to 6 micrometers range\", Physical Review Letters 78, 5 (1997)",
+  "url": "https://doi.org/10.1103/PhysRevLett.78.5"
+ },
+ "donoghue": {
+  "label": "John F. Donoghue, \"General relativity as an effective field theory: The leading quantum corrections\", Physical Review D 50, 3874 (1994)",
+  "url": "https://arxiv.org/abs/gr-qc/9405057"
+ },
+ "ash86": {
+  "label": "A. Ashtekar, \"New Variables for Classical and Quantum Gravity\", Physical Review Letters 57, 2244 (1986)",
+  "url": "https://doi.org/10.1103/PhysRevLett.57.2244"
+ },
+ "rs88": {
+  "label": "Carlo Rovelli, Lee Smolin, \"Knot Theory and Quantum Gravity\", Physical Review Letters 61, 1155 (1988)",
+  "url": "https://doi.org/10.1103/PhysRevLett.61.1155"
+ },
+ "rs95": {
+  "label": "Carlo Rovelli, Lee Smolin, \"Discreteness of area and volume in quantum gravity\", Nuclear Physics B 442, 593 (1995)",
+  "url": "https://arxiv.org/abs/gr-qc/9411005"
+ },
+ "ashlew": {
+  "label": "Abhay Ashtekar, Jerzy Lewandowski, \"Quantum theory of geometry. 1: Area operators\", Classical and Quantum Gravity 14, A55 (1997)",
+  "url": "https://arxiv.org/abs/gr-qc/9602046"
+ },
+ "barbero": {
+  "label": "J.Fernando Barbero G., \"Real Ashtekar variables for Lorentzian signature space times\", Physical Review D 51, 5507 (1995)",
+  "url": "https://arxiv.org/abs/gr-qc/9410014"
+ },
+ "immirzi": {
+  "label": "Giorgio Immirzi, \"Real and complex connections for canonical gravity\", Classical and Quantum Gravity 14, L177 (1997)",
+  "url": "https://arxiv.org/abs/gr-qc/9612030"
+ },
+ "abck": {
+  "label": "A. Ashtekar, J. Baez, A. Corichi, Kirill Krasnov, \"Quantum geometry and black hole entropy\", Physical Review Letters 80, 904 (1998)",
+  "url": "https://arxiv.org/abs/gr-qc/9710007"
+ },
+ "meissner": {
+  "label": "Krzysztof A. Meissner, \"Black hole entropy in loop quantum gravity\", Classical and Quantum Gravity 21, 5245 (2004)",
+  "url": "https://arxiv.org/abs/gr-qc/0407052"
+ },
+ "eprl": {
+  "label": "Jonathan Engle, Etera Livine, Roberto Pereira, Carlo Rovelli, \"LQG vertex with finite Immirzi parameter\", Nuclear Physics B 799, 136 (2008)",
+  "url": "https://arxiv.org/abs/0711.0146"
+ },
+ "thiemann": {
+  "label": "T. Thiemann, \"Quantum spin dynamics (QSD)\", Classical and Quantum Gravity 15, 839 (1998)",
+  "url": "https://arxiv.org/abs/gr-qc/9606089"
+ },
+ "aps06": {
+  "label": "Abhay Ashtekar, Tomasz Pawlowski, Parampreet Singh, \"Quantum nature of the big bang\", Physical Review Letters 96, 141301 (2006)",
+  "url": "https://arxiv.org/abs/gr-qc/0602086"
+ },
+ "ashbia": {
+  "label": "Abhay Ashtekar, Eugenio Bianchi, \"A short review of loop quantum gravity\", Rept.Prog.Phys. 84, 042001 (2021)",
+  "url": "https://arxiv.org/abs/2104.04394"
+ },
+ "lhaasoliv": {
+  "label": "LHAASO Collaboration, \"Stringent Tests of Lorentz Invariance Violation from LHAASO Observations of GRB 221009A\", Physical Review Letters 133, 071501 (2024)",
+  "url": "https://arxiv.org/abs/2402.06009"
+ },
+ "dewitt": {
+  "label": "Bryce S. DeWitt, \"Quantum Theory of Gravity. 1. The Canonical Theory\", Physical Review 160, 1113 (1967)",
+  "url": "https://doi.org/10.1103/PhysRev.160.1113"
+ },
+ "nicolai": {
+  "label": "Hermann Nicolai, Kasper Peeters, Marija Zamaklar, \"Loop quantum gravity: An Outside view\", Classical and Quantum Gravity 22, R193 (2005)",
+  "url": "https://arxiv.org/abs/hep-th/0501114"
+ },
+ "lost": {
+  "label": "Jerzy Lewandowski, Andrzej Okolow, Hanno Sahlmann, Thomas Thiemann, \"Uniqueness of diffeomorphism invariant states on holonomy-flux algebras\", Communications in Mathematical Physics 267, 703 (2006)",
+  "url": "https://arxiv.org/abs/gr-qc/0504147"
+ },
+ "wz": {
+  "label": "J. Wess, B. Zumino, \"Supergauge Transformations in Four-Dimensions\", Nuclear Physics B 70, 39 (1974)",
+  "url": "https://doi.org/10.1016/0550-3213(74)90355-1"
+ },
+ "va": {
+  "label": "D.V. Volkov, V.P. Akulov, \"Is the Neutrino a Goldstone Particle?\", Physics Letters B 46, 109 (1973)",
+  "url": "https://doi.org/10.1016/0370-2693(73)90490-5"
+ },
+ "colman": {
+  "label": "Sidney R. Coleman, J. Mandula, \"All Possible Symmetries of the S Matrix\", Physical Review 159, 1251 (1967)",
+  "url": "https://doi.org/10.1103/PhysRev.159.1251"
+ },
+ "martin": {
+  "label": "Stephen P. Martin, \"A Supersymmetry primer\" (1997)",
+  "url": "https://arxiv.org/abs/hep-ph/9709356"
+ },
+ "dimgeo": {
+  "label": "Savas Dimopoulos, Howard Georgi, \"Softly Broken Supersymmetry and SU(5)\", Nuclear Physics B 193, 150 (1981)",
+  "url": "https://doi.org/10.1016/0550-3213(81)90522-8"
+ },
+ "amaldi": {
+  "label": "Ugo Amaldi, Wim de Boer, Hermann Furstenau, \"Comparison of grand unified theories with electroweak and strong coupling constants measured at LEP\", Physics Letters B 260, 447 (1991)",
+  "url": "https://doi.org/10.1016/0370-2693(91)91641-8"
+ },
+ "cmssusy": {
+  "label": "CMS Collaboration, \"Search for supersymmetry in proton-proton collisions at 13 TeV in final states with jets and missing transverse momentum\", Journal of High Energy Physics 10, 244 (2019)",
+  "url": "https://arxiv.org/abs/1908.04722"
+ },
+ "sugra": {
+  "label": "Daniel Z. Freedman, P. van Nieuwenhuizen, S. Ferrara, \"Progress Toward a Theory of Supergravity\", Physical Review D 13, 3214 (1976)",
+  "url": "https://doi.org/10.1103/PhysRevD.13.3214"
+ },
+ "witsusy": {
+  "label": "Edward Witten, \"Dynamical Breaking of Supersymmetry\", Nuclear Physics B 188, 513 (1981)",
+  "url": "https://doi.org/10.1016/0550-3213(81)90006-7"
+ },
+ "seiwit": {
+  "label": "N. Seiberg, Edward Witten, \"Electric - magnetic duality, monopole condensation, and confinement in N=2 supersymmetric Yang-Mills theory\", Nuclear Physics B 426, 19 (1994)",
+  "url": "https://arxiv.org/abs/hep-th/9407087"
+ },
+ "gigr": {
+  "label": "L. Girardello, Marcus T. Grisaru, \"Soft Breaking of Supersymmetry\", Nuclear Physics B 194, 65 (1982)",
+  "url": "https://doi.org/10.1016/0550-3213(82)90512-0"
+ },
+ "habhem": {
+  "label": "Howard E. Haber, Ralf Hempfling, \"Can the mass of the lightest Higgs boson of the minimal supersymmetric model be larger than m(Z)?\", Physical Review Letters 66, 1815 (1991)",
+  "url": "https://doi.org/10.1103/PhysRevLett.66.1815"
+ },
+ "clausius": {
+  "label": "R. Clausius, \"Ueber verschiedene für die Anwendung bequeme Formen der Hauptgleichungen der mechanischen Wärmetheorie\", Annalen der Physik 201, 353 (1865)",
+  "url": "https://doi.org/10.1002/andp.18652010702"
+ },
+ "shannon": {
+  "label": "C.E. Shannon, \"A mathematical theory of communication\", Bell Syst.Tech.J. 27, 379 (1948)",
+  "url": "https://doi.org/10.1002/j.1538-7305.1948.tb01338.x"
+ },
+ "jaynes": {
+  "label": "E.T. Jaynes, \"Information Theory and Statistical Mechanics\", Physical Review 106, 620 (1957)",
+  "url": "https://doi.org/10.1103/PhysRev.106.620"
+ },
+ "landauer": {
+  "label": "R. Landauer, \"Irreversibility and Heat Generation in the Computing Process\", IBM Journal of Research and Development 5, 183 (1961)",
+  "url": "https://doi.org/10.1147/rd.53.0183"
+ },
+ "berut": {
+  "label": "Antoine Bérut and others, \"Experimental verification of Landauer’s principle linking information and thermodynamics\", Nature 483, 187 (2012)",
+  "url": "https://doi.org/10.1038/nature10872"
+ },
+ "liebyng": {
+  "label": "Elliott H. Lieb, Jakob Yngvason, \"The Physics and mathematics of the second law of thermodynamics\", Phys.Rept. 310, 1 (1999)",
+  "url": "https://arxiv.org/abs/cond-mat/9708200"
+ },
+ "jarz": {
+  "label": "C. Jarzynski, \"Nonequilibrium Equality for Free Energy Differences\", Physical Review Letters 78, 2690 (1997)",
+  "url": "https://arxiv.org/abs/cond-mat/9610209"
+ },
+ "egan": {
+  "label": "Chas A. Egan, Charles H. Lineweaver, \"A Larger Estimate of the Entropy of the Universe\", Astrophysical Journal 710, 1825 (2010)",
+  "url": "https://arxiv.org/abs/0909.3983"
+ },
+ "pauling": {
+  "label": "Linus Pauling, \"The Structure and Entropy of Ice and of Other Crystals with Some Randomness of Atomic Arrangement\", Journal of the American Chemical Society 57, 2680 (1935)",
+  "url": "https://doi.org/10.1021/ja01315a102"
+ },
+ "leb": {
+  "label": "Joel L. Lebowitz, \"Boltzmann's Entropy and Time's Arrow\", Physics Today 46, 32 (1993)",
+  "url": "https://doi.org/10.1063/1.881363"
+ },
+ "ein36": {
+  "label": "Albert Einstein, \"Lens-Like Action of a Star by the Deviation of Light in the Gravitational Field\", Science 84, 506 (1936)",
+  "url": "https://doi.org/10.1126/science.84.2188.506"
+ },
+ "zwicky37": {
+  "label": "F. Zwicky, \"Nebulae as gravitational lenses\", Physical Review 51, 290 (1937)",
+  "url": "https://doi.org/10.1103/PhysRev.51.290"
+ },
+ "refsdal": {
+  "label": "Sjur Refsdal, \"On the Possibility of Determining Hubble's Parameter and the Masses of Galaxies from the Gravitational Lens Effect\", Monthly Notices of the Royal Astronomical Society 128, 307 (1964)",
+  "url": "https://doi.org/10.1093/mnras/128.4.307"
+ },
+ "pac86": {
+  "label": "Bohdan Paczynski, \"Gravitational microlensing by the galactic halo\", Astrophysical Journal 304, 1 (1986)",
+  "url": "https://doi.org/10.1086/164140"
+ },
+ "holicow": {
+  "label": "H0LiCOW Collaboration, \"H0LiCOW – XIII. A 2.4 per cent measurement of H0 from lensed quasars: 5.3σ tension between early- and late-Universe probes\", Monthly Notices of the Royal Astronomical Society 498, 1420 (2020)",
+  "url": "https://arxiv.org/abs/1907.04869"
+ },
+ "tdcosmo": {
+  "label": "TDCOSMO Collaboration, \"TDCOSMO 2025: Cosmological constraints from strong lensing time delays\", Astron.Astrophys. 704, A63 (2025)",
+  "url": "https://arxiv.org/abs/2506.03023"
+ },
+ "kelly15": {
+  "label": "Patrick L. Kelly and others, \"Multiple Images of a Highly Magnified Supernova Formed by an Early-Type Cluster Galaxy Lens\", Science 347, 1123 (2015)",
+  "url": "https://arxiv.org/abs/1411.6009"
+ },
+ "bartel": {
+  "label": "Matthias Bartelmann, Peter Schneider, \"Weak gravitational lensing\", Phys.Rept. 340, 291 (2001)",
+  "url": "https://arxiv.org/abs/astro-ph/9912508"
+ },
+ "treu": {
+  "label": "T. Treu, \"Strong Lensing by Galaxies\", Annual Review of Astronomy and Astrophysics 48, 87 (2010)",
+  "url": "https://arxiv.org/abs/1003.5567"
+ },
+ "kids": {
+  "label": "Angus H. Wright and others, \"KiDS-Legacy: Cosmological constraints from cosmic shear with the complete Kilo-Degree Survey\", Astron.Astrophys. 703, A158 (2025)",
+  "url": "https://arxiv.org/abs/2503.19441"
+ },
+ "key01": {
+  "label": "HST Collaboration, \"Final results from the Hubble Space Telescope key project to measure the Hubble constant\", Astrophysical Journal 553, 47 (2001)",
+  "url": "https://arxiv.org/abs/astro-ph/0012376"
+ },
+ "freed24": {
+  "label": "Wendy L. Freedman and others, \"Status Report on the Chicago-Carnegie Hubble Program (CCHP): Measurement of the Hubble Constant Using the Hubble and James Webb Space Telescopes\", Astrophysical Journal 985, 203 (2025)",
+  "url": "https://arxiv.org/abs/2408.06153"
+ },
+ "h0dn": {
+  "label": "H0DN Collaboration, \"The Local Distance Network: A community consensus report on the measurement of the Hubble constant at ∼1% precision\", Astron.Astrophys. 708, A166 (2026)",
+  "url": "https://arxiv.org/abs/2510.23823"
+ },
+ "dival": {
+  "label": "Eleonora Di Valentino and others, \"In the realm of the Hubble tension—a review of solutions\", Classical and Quantum Gravity 38, 153001 (2021)",
+  "url": "https://arxiv.org/abs/2103.01183"
+ },
+ "sandage": {
+  "label": "Allan Sandage, \"Current Problems in the Extragalactic Distance Scale\", Astrophysical Journal 127, 513 (1958)",
+  "url": "https://doi.org/10.1086/146483"
+ },
+ "hubhum": {
+  "label": "Edwin Hubble, Milton L. Humason, \"The Velocity-Distance Relation among Extra-Galactic Nebulae\", Astrophysical Journal 74, 43 (1931)",
+  "url": "https://doi.org/10.1086/143323"
+ },
+ "wolf24": {
+  "label": "Christian Wolf and others, \"The accretion of a solar mass per day by a 17-billion solar mass black hole\", Nature Astron. 8, 520 (2024)",
+  "url": "https://doi.org/10.1038/s41550-024-02195-x"
+ },
+ "dr16q": {
+  "label": "eBOSS Collaboration, \"The Sloan Digital Sky Survey Quasar Catalog: Sixteenth Data Release\", Astrophysical Journal Supplement 250, 8 (2020)",
+  "url": "https://doi.org/10.3847/1538-4365/aba623"
+ },
+ "hls": {
+  "label": "Rudolf Haag, Jan T. Lopuszanski, Martin Sohnius, \"All Possible Generators of Supersymmetries of the s Matrix\", Nuclear Physics B 88, 257 (1975)",
+  "url": "https://doi.org/10.1016/0550-3213(75)90279-5"
+ },
+ "caiazzo": {
+  "label": "Ilaria Caiazzo and others, \"A highly magnetised and rapidly rotating white dwarf as small as the Moon\", Nature 595, 39 (2021)",
+  "url": "https://arxiv.org/abs/2107.08458"
+ },
+ "earendel": {
+  "label": "Brian Welch and others, \"A highly magnified star at redshift 6.2\", Nature 603, 815 (2022)",
+  "url": "https://doi.org/10.1038/s41586-022-04449-y"
+ },
+ "stodolna": {
+  "label": "A. S. Stodolna and others, \"Hydrogen atoms under magnification: direct observation of the nodal structure of Stark states\", Physical Review Letters 110, 213001 (2013)",
+  "url": "https://doi.org/10.1103/PhysRevLett.110.213001"
+ },
+ "boltz": {
+  "label": "Ludwig Boltzmann, \"On the relationship between the second fundamental theorem of the mechanical theory of heat and probability calculations regarding the conditions for thermal equilibrium\" (1877), translated by K. Sharp and F. Matschinsky, Entropy 17, 1971 (2015)",
+  "url": "https://doi.org/10.3390/e17041971"
+ },
+ "renn": {
+  "label": "Jürgen Renn, Tilman Sauer, John Stachel, \"The origin of gravitational lensing: a postscript to Einstein's 1936 Science paper\", Science 275, 184 (1997)",
+  "url": "https://doi.org/10.1126/science.275.5297.184"
+ },
+ "alcock": {
+  "label": "C. Alcock and others, \"Possible gravitational microlensing of a star in the Large Magellanic Cloud\", Nature 365, 621 (1993)",
+  "url": "https://doi.org/10.1038/365621a0"
+ },
+ "aubert": {
+  "label": "J. J. Aubert and others, \"Experimental observation of a heavy particle J\", Physical Review Letters 33, 1404 (1974)",
+  "url": "https://doi.org/10.1103/PhysRevLett.33.1404"
+ },
+ "augustin": {
+  "label": "J.-E. Augustin and others, \"Discovery of a narrow resonance in e⁺e⁻ annihilation\", Physical Review Letters 33, 1406 (1974)",
+  "url": "https://doi.org/10.1103/PhysRevLett.33.1406"
+ },
+ "herb": {
+  "label": "S. W. Herb and others, \"Observation of a dimuon resonance at 9.5 GeV in 400-GeV proton–nucleus collisions\", Physical Review Letters 39, 252 (1977)",
+  "url": "https://doi.org/10.1103/PhysRevLett.39.252"
+ },
+ "penta": {
+  "label": "LHCb Collaboration, \"Observation of J/ψp resonances consistent with pentaquark states in Λb → J/ψK⁻p decays\", Physical Review Letters 115, 072001 (2015)",
+  "url": "https://arxiv.org/abs/1507.03414"
+ },
+ "belle": {
+  "label": "Belle Collaboration, \"Observation of a narrow charmonium-like state in exclusive B → Kπ⁺π⁻J/ψ decays\", Physical Review Letters 91, 262001 (2003)",
+  "url": "https://arxiv.org/abs/hep-ex/0309032"
+ },
+ "atlassusy": {
+  "label": "ATLAS Collaboration, \"Search for squarks and gluinos in final states with jets and missing transverse momentum using 139 fb⁻¹ of 13 TeV proton–proton collision data\", Journal of High Energy Physics 02, 143 (2021)",
+  "url": "https://arxiv.org/abs/2010.14293"
+ },
+ "skproton": {
+  "label": "Super-Kamiokande Collaboration, \"Search for proton decay via p → e⁺π⁰ and p → μ⁺π⁰ with an enlarged fiducial volume\", Physical Review D 102, 112011 (2020)",
+  "url": "https://arxiv.org/abs/2010.16098"
+ },
+ "lhaaso": {
+  "label": "LHAASO Collaboration, \"Ultrahigh-energy photons up to 1.4 petaelectronvolts from 12 γ-ray Galactic sources\", Nature 594, 33 (2021)",
+  "url": "https://doi.org/10.1038/s41586-021-03498-z"
+ },
+ "mill16": {
+  "label": "R. A. Millikan, \"A direct photoelectric determination of Planck's h\", Physical Review 7, 355 (1916)",
+  "url": "https://doi.org/10.1103/PhysRev.7.355"
+ },
+ "soltan": {
+  "label": "Andrzej Sołtan, \"Masses of quasars\", Monthly Notices of the Royal Astronomical Society 200, 115 (1982)",
+  "url": "https://doi.org/10.1093/mnras/200.1.115"
+ },
+ "sahu": {
+  "label": "Kailash C. Sahu and others, \"An isolated stellar-mass black hole detected through astrometric microlensing\", Astrophysical Journal 933, 83 (2022)",
+  "url": "https://arxiv.org/abs/2201.13296"
+ },
+ "beaulieu": {
+  "label": "J.-P. Beaulieu and others, \"Discovery of a cool planet of 5.5 Earth masses through gravitational microlensing\", Nature 439, 437 (2006)",
+  "url": "https://arxiv.org/abs/astro-ph/0601563"
+ },
+ "lewis26": {
+  "label": "Gilbert N. Lewis, \"The conservation of photons\", Nature 118, 874 (1926)",
+  "url": "https://doi.org/10.1038/118874a0"
+ },
+ "maiman": {
+  "label": "T. H. Maiman, \"Stimulated optical radiation in ruby\", Nature 187, 493 (1960)",
+  "url": "https://doi.org/10.1038/187493a0"
+ },
+ "codata": {
+  "label": "Peter J. Mohr, David B. Newell, Barry N. Taylor, Eite Tiesinga, \"CODATA recommended values of the fundamental physical constants: 2022\", Reviews of Modern Physics 97, 025002 (2025)",
+  "url": "https://arxiv.org/abs/2409.03787"
+ },
+ "riess24": {
+  "label": "Adam G. Riess and others, \"JWST validates HST distance measurements: selection of supernova subsample explains differences in JWST estimates of local H0\", Astrophysical Journal 977, 120 (2024)",
+  "url": "https://arxiv.org/abs/2408.11770"
+ },
+ "tremblay": {
+  "label": "Pier-Emmanuel Tremblay and others, \"Core crystallization and pile-up in the cooling sequence of evolving white dwarfs\", Nature 565, 202 (2019)",
+  "url": "https://doi.org/10.1038/s41586-018-0791-x"
+ },
+ "fusillo": {
+  "label": "N P Gentile Fusillo and others, \"A catalogue of white dwarfs in Gaia EDR3\", Monthly Notices of the Royal Astronomical Society 508, 3877 (2021)",
+  "url": "https://doi.org/10.1093/mnras/stab2672"
+ },
+ "bond17": {
+  "label": "Howard E. Bond and others, \"The Sirius System and Its Astrophysical Puzzles: Hubble Space Telescope and Ground-based Astrometry\", Astrophysical Journal 840, 70 (2017)",
+  "url": "https://doi.org/10.3847/1538-4357/aa6af8"
+ },
+ "vanderburg": {
+  "label": "Andrew Vanderburg and others, \"A giant planet candidate transiting a white dwarf\", Nature 585, 363 (2020)",
+  "url": "https://doi.org/10.1038/s41586-020-2713-y"
+ },
+ "wang21": {
+  "label": "Feige Wang and others, \"A Luminous Quasar at Redshift 7.642\", Astrophysical Journal Letters 907, L1 (2021)",
+  "url": "https://doi.org/10.3847/2041-8213/abd8c6"
+ },
+ "grav3c": {
+  "label": "GRAVITY Collaboration, \"Spatially resolved rotation of the broad-line region of a quasar at sub-parsec scale\", Nature 563, 657 (2018)",
+  "url": "https://doi.org/10.1038/s41586-018-0731-9"
+ },
+ "ding": {
+  "label": "Xuheng Ding and others, \"Detection of stellar light from quasar host galaxies at redshifts above 6\", Nature 621, 51 (2023)",
+  "url": "https://doi.org/10.1038/s41586-023-06345-5"
  }
 }

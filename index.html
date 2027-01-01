@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://www.wikidata.org" crossorigin>
 <link rel="preconnect" href="https://api.openalex.org" crossorigin>
 <link rel="preconnect" href="https://thumb.wikimedia.org">
-<link rel="stylesheet" href="/css/style.css?v=13">
+<link rel="stylesheet" href="/css/style.css?v=14">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -89,12 +89,12 @@
 </footer>
 
 <script src="/js/config.js" defer></script>
-<script src="/js/sources.js?v=13" defer></script>
-<script src="/js/app.js?v=13" defer></script>
+<script src="/js/sources.js?v=14" defer></script>
+<script src="/js/app.js?v=14" defer></script>
 <script>
   // Just after an update a browser may hold one old and one new file. Then both are fetched again, once.
   addEventListener("load", function () {
-    var v = 13;
+    var v = 14;
     if (window.APP_V === v && window.Sources && window.Sources.V === v) return;
     try { if (sessionStorage.getItem("fresh") === String(v)) return; sessionStorage.setItem("fresh", v); } catch (e) { return; }
     setTimeout(function () {

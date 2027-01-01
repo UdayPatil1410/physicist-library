@@ -888,7 +888,7 @@ window.Sources = (() => {
   /* ---------- pages made for this site ---------- */
   const own = async (url) => { const d = await get(url); if (d.error) { cache.delete(url); throw new Error(d.error); } return d; };
   const topics = () => get("/data/topics.json?v=4");
-  const ownArticle = (slug) => get(`/data/articles/${slug}.json?v=4`);
+  const ownArticle = (slug) => get(`/data/articles/${slug}.json?v=5`);
   const news = (topic, about) => own("/api/news?topic=" + encodeURIComponent(topic) + (about ? "&about=" + encodeURIComponent(about) : ""));
 
   /* ---------- topics from every science ---------- */
@@ -899,7 +899,7 @@ window.Sources = (() => {
   const catalog = () => preparing || (preparing = prepareCatalog().catch((e) => { preparing = null; throw e; }));
   async function prepareCatalog() {
     if (book) return book;
-    const [d, guides] = await Promise.all([get("/data/catalog.json?v=2"), topics()]);
+    const [d, guides] = await Promise.all([get("/data/catalog.json?v=3"), topics()]);
     const all = [], byTitle = new Map(), guide = new Map(guides.map((g) => [g.wiki, g]));
     for (const f of d.fields) for (const g of f.groups) g.topics = g.topics.map(([title, description, alias]) => {
       const t = { title, description, name: alias || bareName(title), alias, field: f, group: g.title, slug: (guide.get(title) || {}).slug };
@@ -1009,6 +1009,6 @@ window.Sources = (() => {
     return { text, bibtex };
   }
 
-  return { V: 13, ownArticle, PAGE, isScience, papers, suggestPapers, wordCount: (q) => tokens(q).length, bareName, norm, wikiTitle, suggest, search, homePeople, page, facts, photo,
+  return { V: 14, ownArticle, PAGE, isScience, papers, suggestPapers, wordCount: (q) => tokens(q).length, bareName, norm, wikiTitle, suggest, search, homePeople, page, facts, photo,
     identify, inspireWorks, openalexWorks, arxivWorks, timeline, coauthors, linkPeople, facets, paper, citing, references, related, findPapers, topics, news, preprints, channel, citation, catalog, topicPath, suggestTopics, exactTopic, similarTopics, opening, article, linksOf, topicPapers };
 })();
