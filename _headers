@@ -11,3 +11,7 @@
   Cache-Control: public, max-age=600, stale-while-revalidate=604800
 /data/*
   Cache-Control: public, max-age=600, stale-while-revalidate=604800
+
+# Tells Google that this is the main address of the home page (the old one was on Netlify).
+/
+  Link: <https://physindex.pages.dev/>; rel="canonical"
