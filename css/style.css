@@ -389,3 +389,14 @@ details p { margin-top: 6px; max-width: 80ch; }
   .own div:not(.own-pair) > .own-photo { float: right; clear: right; width: 320px; margin: 6px 0 18px 28px !important; }
   .own div:not(.own-pair) > .own-photo.square { width: 280px; }
 }
+/* sections that open and close with an arrow */
+.own-part { margin-top: 0 !important; }
+.own-part > summary { padding: 14px 4px; cursor: pointer; }
+.own-part > summary:hover { background: var(--soft); }
+.own-part > summary h2 { border: 0; padding: 0; margin: 0; }
+.own-part > .part-in { padding: 8px 0 26px; }
+.all-parts + .own-part { border-top: 1px solid var(--rule); margin-top: 20px !important; }
+.topic .part-in.own > * + * { margin-top: 1em; }
+.topic .part-in.own > h3 { margin-top: 1.7em; }
+.topic .part-in.own > h3:first-child { margin-top: 0; }
+.topic .part-in.own > .own-fig { margin-top: 1.6em !important; }

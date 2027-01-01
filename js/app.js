@@ -1,7 +1,7 @@
 /* What the visitor sees: routing, search box, home page and scientist page. */
 (() => {
   "use strict";
-  window.APP_V = 10; // the same number as in index.html and sources.js
+  window.APP_V = 11; // the same number as in index.html and sources.js
   const CFG = window.LIBRARY_CONFIG, S = window.Sources;
   const main = document.getElementById("main");
   let visit = 0; // increases on every navigation, so late answers for an old page are ignored
@@ -1019,17 +1019,19 @@
     describe(`${name} · ${CFG.SITE_NAME}`, { path, text: `${name}${about ? ": " + about : ""}. A full explanation with key scientists and papers.`.replace(/\.\./g, ".") });
     const mark = (n) => el("sup", null, out(guide.sources[n - 1].url, `[${n}]`));
     const block2 = (head, ...kids) => el("section", { class: "block", "data-title": head }, el("h2", null, head), kids);
-    const wide = matchMedia("(min-width: 1021px)").matches;
+    const wide = false; // every section starts closed, the introduction is always visible
     const long = (p) => el("details", { class: "block part", "data-title": p.title, open: wide }, el("summary", null, el("h2", null, p.title)), el("div", { class: "part-in" }, p.blocks));
     const source = pg && el("p", { class: "source" }, "Text from ", out(wikiUrl(pg.title), "the Wikipedia article"), ", CC BY-SA 4.0.");
     const videoBox = el("div"), peopleBox = el("div"), paperBox = el("div"), newsBox = el("div"), alsoBox = el("div"), toc = el("nav", { class: "toc", "aria-label": "Contents" });
     const picture = pg && pg.thumb && /\/wikipedia\/commons\//.test(pg.thumb) ? el("figure", { class: "art-fig lead-fig" }, el("img", { src: pg.thumb, width: pg.size[0], height: pg.size[1], alt: "" }), el("figcaption", null, out("https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(pg.image), "Picture credit"))) : null;
-    const buttons = parts.parts.length > 2 && el("p", { class: "all-parts" }, el("button", { type: "button", class: "text-button", onclick: (e) => { const all = [...main.querySelectorAll("details.part")], open = all.some((d) => !d.open); all.forEach((d) => { d.open = open; }); e.target.textContent = open ? "Close all sections" : "Open all sections"; } }, wide ? "Close all sections" : "Open all sections"));
+    const allParts = (open) => el("button", { type: "button", class: "text-button", onclick: (e) => { const all = [...main.querySelectorAll("details.part")], now = all.some((d) => !d.open); all.forEach((d) => { d.open = now; }); e.target.textContent = now ? "Close all sections" : "Open all sections"; } }, open ? "Close all sections" : "Open all sections");
+    const buttons = parts.parts.length > 2 && el("p", { class: "all-parts" }, allParts(wide));
     main.replaceChildren(el("div", { class: "page" }, toc, el("article", { class: "person topic" },
       field && el("p", { class: "crumb" }, el("a", { href: "/topics" }, "Topics"), " / ", el("a", { href: "/topics/" + field.slug }, field.title)),
       el("h1", null, name), about && el("p", { class: "role" }, about),
       own && own.lead && el("div", { class: "own own-lead" }, ownBlocks(own.lead, own.sources)),
-      own && own.sections.map((s) => el("section", { class: "block own", "data-title": s.title }, el("h2", null, s.title), ownBlocks(s.body, own.sources))),
+      own && el("p", { class: "all-parts" }, allParts(false)),
+      own && own.sections.map((s) => el("details", { class: "block part own-part", "data-title": s.title }, el("summary", null, el("h2", null, s.title)), el("div", { class: "part-in own" }, ownBlocks(s.body, own.sources)))),
       guide && !own && guide.sections.map((s) => block2(s.title, s.text.map((p) => el("p", null, p.text, p.refs.map(mark))))),
       parts.lead.length > 0 && (guide ? block2("Overview", picture, parts.lead) : el("div", { class: "art-lead" }, picture, parts.lead)),
       buttons, parts.parts.map(long), source, videoBox, peopleBox, paperBox, newsBox, alsoBox,
