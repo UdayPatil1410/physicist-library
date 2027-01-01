@@ -400,3 +400,7 @@ details p { margin-top: 6px; max-width: 80ch; }
 .topic .part-in.own > h3 { margin-top: 1.7em; }
 .topic .part-in.own > h3:first-child { margin-top: 0; }
 .topic .part-in.own > .own-fig { margin-top: 1.6em !important; }
+.own-ol li { list-style: decimal; margin-left: 24px; line-height: 1.65; }
+.own-ol li + li { margin-top: 6px; }
+.own-fig .dotp { fill: var(--text); stroke: none; }
+.own-fig ellipse { fill: none; }

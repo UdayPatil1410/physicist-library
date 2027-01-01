@@ -286,7 +286,7 @@
   "feed": "matter_energy/albert_einstein",
   "words": "relativity|einstein|spacetime|space-time|gravitational (wave|lens|redshift)|black hole",
   "wiki": "General relativity",
-  "article": false
+  "article": true
  },
  {
   "slug": "gravitational-waves",
@@ -402,7 +402,7 @@
   "feed": "space_time/astrophysics",
   "words": "gravitational wave|ligo|virgo|spacetime ripple",
   "wiki": "Gravitational wave",
-  "article": false
+  "article": true
  },
  {
   "slug": "big-bang",
@@ -513,7 +513,7 @@
   "feed": "space_time/big_bang",
   "words": "big bang|early universe|inflation|cosmic microwave|first stars|first galax|cosmolog",
   "wiki": "Big Bang",
-  "article": false
+  "article": true
  },
  {
   "slug": "dark-matter",
@@ -604,7 +604,7 @@
   "feed": "space_time/dark_matter",
   "words": "dark matter",
   "wiki": "Dark matter",
-  "article": false
+  "article": true
  },
  {
   "slug": "dark-energy",
@@ -708,7 +708,7 @@
   "feed": "space_time/cosmology",
   "words": "dark energy|accelerating expansion|expansion of the universe|cosmological constant|hubble tension",
   "wiki": "Dark energy",
-  "article": false
+  "article": true
  },
  {
   "slug": "standard-model",
@@ -850,7 +850,7 @@
   "feed": "phys",
   "words": "quark|higgs|neutrino|muon|boson|hadron|collider|standard model|cern|antimatter|particle physics",
   "wiki": "Standard Model",
-  "article": false
+  "article": true
  },
  {
   "slug": "quantum-mechanics",
@@ -986,7 +986,7 @@
   "feed": "matter_energy/quantum_physics",
   "words": "quantum",
   "wiki": "Quantum mechanics",
-  "article": false
+  "article": true
  },
  {
   "slug": "string-theory",
@@ -1123,6 +1123,6 @@
   "feed": "phys",
   "words": "string theor|superstring|quantum gravity|holographic (principle|universe|duality)|extra dimension",
   "wiki": "String theory",
-  "article": false
+  "article": true
  }
 ]

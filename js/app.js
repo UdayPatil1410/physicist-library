@@ -1,7 +1,7 @@
 /* What the visitor sees: routing, search box, home page and scientist page. */
 (() => {
   "use strict";
-  window.APP_V = 11; // the same number as in index.html and sources.js
+  window.APP_V = 12; // the same number as in index.html and sources.js
   const CFG = window.LIBRARY_CONFIG, S = window.Sources;
   const main = document.getElementById("main");
   let visit = 0; // increases on every navigation, so late answers for an old page are ignored
@@ -983,6 +983,7 @@
       if (b.p) return el("p", null, t(b.p));
       if (b.h) return el("h3", null, b.h);
       if (b.eq) return el("div", { class: "own-eq" }, mathInto(el("div"), b.eq, true));
+      if (b.ol) return el("ol", { class: "own-ol", start: b.start }, b.ol.map((x) => el("li", null, t(x))));
       if (b.ul) return el("ul", null, b.ul.map((x) => el("li", null, t(x))));
       if (b.table) return el("div", { class: "table-wrap" }, el("table", { class: "wikitable" }, el("thead", null, el("tr", null, b.table[0].map((x) => el("th", { scope: "col" }, t(x))))), el("tbody", null, b.table.slice(1).map((r) => el("tr", null, r.map((x) => el("td", null, t(x))))))));
       if (b.img) return el("div", { class: b.img.length > 1 ? "own-pair" : null }, b.img.map((i) => el("figure", { class: "own-fig own-photo" + (i.h / i.w > .9 ? " square" : "") }, el("img", { src: i.src, width: i.w, height: i.h, alt: i.cap, loading: "lazy", decoding: "async", class: i.white ? "white" : null }),

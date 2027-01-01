@@ -77,5 +77,229 @@
   ],
   "cap": "The signal GW150914 at the Hanford and Livingston detectors: measured strain, comparison with numerical relativity, residuals, and frequency against time.",
   "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/LIGO_measurement_of_gravitational_waves.svg/960px-LIGO_measurement_of_gravitational_waves.svg.png"
+ },
+ "eclipse": {
+  "src": "/img/topics/eclipse.webp",
+  "w": 490,
+  "h": 533,
+  "file": "1919 eclipse positive.jpg",
+  "by": "F. W. Dyson, A. S. Eddington and C. Davidson",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "Photograph of the total solar eclipse of 29 May 1919, from the report of the expedition. The positions of stars near the Sun were measured on such plates.",
+  "origin": "https://upload.wikimedia.org/wikipedia/commons/3/37/1919_eclipse_positive.jpg"
+ },
+ "einstein-cross": {
+  "src": "/img/topics/einstein-cross.webp",
+  "w": 960,
+  "h": 927,
+  "file": "Einstein cross.jpg",
+  "by": "NASA, ESA and STScI",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "The Einstein Cross: four images of one distant quasar produced by the gravity of a galaxy in front of it.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Einstein_cross.jpg/960px-Einstein_cross.jpg"
+ },
+ "gpb": {
+  "src": "/img/topics/gpb.webp",
+  "w": 960,
+  "h": 720,
+  "file": "GPB circling earth.jpg",
+  "by": "NASA",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "Artist's impression of Gravity Probe B in the curved spacetime around the Earth.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/GPB_circling_earth.jpg/960px-GPB_circling_earth.jpg"
+ },
+ "hulse-taylor": {
+  "src": "/img/topics/hulse-taylor.webp",
+  "w": 960,
+  "h": 1067,
+  "file": "PSR B1913+16 period shift graph.svg",
+  "by": "Inductiveload",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "Accumulated shift in the orbital timing of PSR B1913+16. Points are measurements and the curve is the prediction of general relativity.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/PSR_B1913%2B16_period_shift_graph.svg/960px-PSR_B1913%2B16_period_shift_graph.svg.png",
+  "white": true
+ },
+ "ligo-site": {
+  "src": "/img/topics/ligo-site.webp",
+  "w": 960,
+  "h": 640,
+  "file": "LIGO Hanford aerial 05.jpg",
+  "by": "LIGO Laboratory",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "The LIGO detector at Hanford, Washington. Each arm is 4 km long.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/LIGO_Hanford_aerial_05.jpg/960px-LIGO_Hanford_aerial_05.jpg"
+ },
+ "timeline": {
+  "src": "/img/topics/timeline.webp",
+  "w": 960,
+  "h": 634,
+  "file": "CMB Timeline300 no WMAP.jpg",
+  "by": "NASA/WMAP Science Team",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "Schematic history of the universe, from the earliest times (left) to the present (right). The width indicates its size.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/CMB_Timeline300_no_WMAP.jpg/960px-CMB_Timeline300_no_WMAP.jpg"
+ },
+ "hudf": {
+  "src": "/img/topics/hudf.webp",
+  "w": 960,
+  "h": 960,
+  "file": "Hubble ultra deep field high rez edit1.jpg",
+  "by": "NASA and ESA, edited by Noodle snacks",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "The Hubble Ultra Deep Field. The faintest galaxies are seen as they were less than a billion years after the Big Bang.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Hubble_ultra_deep_field_high_rez_edit1.jpg/960px-Hubble_ultra_deep_field_high_rez_edit1.jpg"
+ },
+ "bullet": {
+  "src": "/img/topics/bullet.webp",
+  "w": 960,
+  "h": 694,
+  "file": "1e0657 scale.jpg",
+  "by": "NASA/CXC/M. Weiss",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "The Bullet Cluster. Pink: hot gas observed in X-rays. Blue: distribution of mass derived from gravitational lensing.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/1e0657_scale.jpg/960px-1e0657_scale.jpg"
+ },
+ "sn1994d": {
+  "src": "/img/topics/sn1994d.webp",
+  "w": 652,
+  "h": 652,
+  "file": "SN1994D.jpg",
+  "by": "NASA/ESA, The Hubble Key Project Team and The High-Z Supernova Search Team",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "The Type Ia supernova SN 1994D (lower left) in the galaxy NGC 4526.",
+  "origin": "https://upload.wikimedia.org/wikipedia/commons/a/a2/SN1994D.jpg"
+ },
+ "sm-table": {
+  "src": "/img/topics/sm-table.webp",
+  "w": 960,
+  "h": 919,
+  "file": "Standard Model of Elementary Particles.svg",
+  "by": "Cush",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "The elementary particles of the Standard Model.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Standard_Model_of_Elementary_Particles.svg/960px-Standard_Model_of_Elementary_Particles.svg.png",
+  "white": true
+ },
+ "higgs-event": {
+  "src": "/img/topics/higgs-event.webp",
+  "w": 960,
+  "h": 885,
+  "file": "CMS Higgs-event.jpg",
+  "by": "Lucas Taylor / CERN",
+  "lic": [
+   "CC BY-SA 3.0",
+   "https://creativecommons.org/licenses/by-sa/3.0/"
+  ],
+  "cap": "Simulated decay of a Higgs boson in the CMS detector at CERN.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/CMS_Higgs-event.jpg/960px-CMS_Higgs-event.jpg"
+ },
+ "solvay": {
+  "src": "/img/topics/solvay.webp",
+  "w": 960,
+  "h": 695,
+  "file": "Solvay conference 1927.jpg",
+  "by": "Benjamin Couprie",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "Participants of the 1927 Solvay Conference, including Planck, Einstein, Bohr, Born, Heisenberg, Schrödinger, Dirac, Pauli and de Broglie.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Solvay_conference_1927.jpg/960px-Solvay_conference_1927.jpg"
+ },
+ "orbitals": {
+  "src": "/img/topics/orbitals.webp",
+  "w": 960,
+  "h": 873,
+  "file": "Hydrogen Density Plots.png",
+  "by": "PoorLeno",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "Probability densities of the electron in the hydrogen atom for different states.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Hydrogen_Density_Plots.png/960px-Hydrogen_Density_Plots.png"
+ },
+ "double-slit": {
+  "src": "/img/topics/double-slit.webp",
+  "w": 960,
+  "h": 1671,
+  "file": "Double-slit experiment results Tanamura 2.jpg",
+  "by": "Akira Tonomura, provided by Belsazar, cropped",
+  "lic": [
+   "CC BY-SA 3.0",
+   "https://creativecommons.org/licenses/by-sa/3.0/"
+  ],
+  "cap": "Build-up of an interference pattern by single electrons.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Double-slit_experiment_results_Tonomura_2.jpg/960px-Double-slit_experiment_results_Tonomura_2.jpg"
+ },
+ "worldsheet": {
+  "src": "/img/topics/worldsheet.webp",
+  "w": 960,
+  "h": 600,
+  "file": "World lines and world sheet.svg",
+  "by": "Kurochka, SVG version by Actam",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "Two particles joining into one: for points (left) the lines meet at a single event, while for closed strings (right) the worldsheet is smooth everywhere.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/World_lines_and_world_sheet.svg/960px-World_lines_and_world_sheet.svg.png",
+  "white": true
+ },
+ "calabi-yau": {
+  "src": "/img/topics/calabi-yau.webp",
+  "w": 960,
+  "h": 1001,
+  "file": "Calabi yau.jpg",
+  "by": "Jbourjai",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "Two-dimensional section of a Calabi–Yau manifold (the quintic threefold).",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Calabi_yau.jpg/960px-Calabi_yau.jpg"
+ },
+ "planck-cmb": {
+  "src": "/img/topics/planck-cmb.webp",
+  "w": 960,
+  "h": 480,
+  "file": "WMAP 2012.png",
+  "by": "NASA / WMAP Science Team",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "Temperature variations of the cosmic microwave background over the whole sky, measured by the WMAP satellite during nine years.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/WMAP_2012.png/960px-WMAP_2012.png"
  }
 }

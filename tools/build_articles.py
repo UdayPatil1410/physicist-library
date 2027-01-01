@@ -36,7 +36,39 @@ def ergo():
             f'<path class="lead" d="M{cx} 12L{cx} 328"/><text x="{cx+8}" y="22">Axis of rotation</text>'
             f'<path class="lead" d="M{cx+k*2.05:.0f} 150L460 110"/><text x="466" y="114">Ergosphere</text><path class="lead" d="M{cx+k*1.3:.0f} 200L460 236"/><text x="466" y="240">Event horizon</text></svg>')
 
-FIG = {"rays": (rays, "Light rays incident from the left on a non-rotating black hole, obtained by integrating the orbit equation. Rays with impact parameter below 2.6 rₛ (blue) are captured."),
+def rings():
+    """Ring of free particles at five moments of a passing wave, for both polarisations (amplitude enlarged)."""
+    o = ['<svg viewBox="0 0 720 300" role="img">']
+    for row, (name, rot) in enumerate((("h₊", 0), ("h×", 45))):
+        y = 80 + row * 135; o.append(f'<text x="14" y="{y + 5}">{name}</text>')
+        for i, ph in enumerate((0, .5, 1, 1.5, 2)):
+            e = .36 * math.sin(math.pi * ph); x = 110 + i * 135; rx, ry = 44 * (1 + e), 44 * (1 - e)
+            o.append(f'<circle class="dash" cx="{x}" cy="{y}" r="44"/><g transform="rotate({-rot} {x} {y})"><ellipse class="in" cx="{x}" cy="{y}" rx="{rx:.1f}" ry="{ry:.1f}"/>'
+                     + "".join(f'<circle class="dotp" cx="{x + rx*math.cos(k*math.pi/6):.1f}" cy="{y + ry*math.sin(k*math.pi/6):.1f}" r="3"/>' for k in range(12)) + "</g>")
+    for i, t in enumerate(("0", "T/4", "T/2", "3T/4", "T")): o.append(f'<text text-anchor="middle" x="{110 + i*135}" y="292">{t}</text>')
+    return "".join(o) + "</svg>"
+
+def rotation():
+    """Model rotation curve: exponential disc (exact formula) and a halo whose density falls as 1/r^2 outside its core."""
+    def bes(f, n, x, m=400):  # I and K Bessel functions from their integrals
+        if f == "I": return sum(math.exp(x*math.cos(t)) * math.cos(n*t) for t in ((k + .5)*math.pi/m for k in range(m))) / m
+        return sum(math.exp(-x*math.cosh(t)) * math.cosh(n*t) * 10/m for t in ((k + .5)*10/m for k in range(m)) if x*math.cosh(t) < 700)
+    def disc(r, rd=3.0, a=1.43e5):  # km/s, peak near 200 * .8
+        y = r / (2*rd); return math.sqrt(max(0, a * y*y * (bes("I",0,y)*bes("K",0,y) - bes("I",1,y)*bes("K",1,y))))
+    halo = lambda r, v=185, c=4.5: v * math.sqrt(1 - c/r*math.atan(r/c))
+    R = [.3 + .5*i for i in range(60)]; X = lambda r: 70 + r*16.5; Y = lambda v: 300 - v*1.05
+    line = lambda f, cl: f'<path class="{cl}" d="M' + "L".join(f"{X(r):.1f} {Y(f(r)):.1f}" for r in R) + '"/>'
+    tot = lambda r: math.hypot(disc(r), halo(r)); e = R[-1]
+    o = f'<svg viewBox="0 0 720 360" role="img"><path d="M70 30V300H575"/>' + line(tot, "in") + line(disc, "dash") + line(halo, "ray")
+    for v in (0, 100, 200): o += f'<path class="lead" d="M64 {Y(v)}H70"/><text text-anchor="end" x="58" y="{Y(v)+5}">{v}</text>'
+    for r in (0, 10, 20, 30): o += f'<path class="lead" d="M{X(r)} 300V306"/><text text-anchor="middle" x="{X(r)}" y="324">{r}</text>'
+    o += f'<text text-anchor="middle" x="320" y="350">Distance from the centre (kpc)</text><text x="76" y="24">Velocity (km/s)</text>'
+    for f, t, d in ((tot, "Total", -4), (halo, "Dark halo", 8), (disc, "Visible disc", 5)): o += f'<text x="{X(e)+8:.0f}" y="{Y(f(e))+d:.0f}">{t}</text>'
+    return o + "</svg>"
+
+FIG = {"rings": (rings, "Effect of a gravitational wave travelling perpendicular to the page on a ring of free particles during one period T, for the two polarisations. The amplitude is greatly exaggerated."),
+       "rotation": (rotation, "Model rotation curve of a spiral galaxy. The visible disc alone would give a falling curve. Together with a dark halo the velocity remains nearly constant, as observed."),
+       "rays": (rays, "Light rays incident from the left on a non-rotating black hole, obtained by integrating the orbit equation. Rays with impact parameter below 2.6 rₛ (blue) are captured."),
        "ergo": (ergo, "Meridional section of a Kerr black hole with 95 per cent of the maximum angular momentum, in Kerr–Schild coordinates.")}
 
 IMG = json.loads((R / "content/images.json").read_text())
@@ -44,7 +76,7 @@ IMG = json.loads((R / "content/images.json").read_text())
 def build(f):
     parts = re.split(r"^# (.+)\n", f.read_text(), flags=re.M)[1:]
     sec = dict(zip(parts[::2], parts[1::2])); d = {"summary": sec.pop("Summary").strip()}
-    rows = [[x.strip() for x in l.split(" | ")] for l in sec.pop("Sources").strip().splitlines()]
+    rows = [[x.strip() for x in l.split(" | ")] for l in (sec.pop("References", None) or sec.pop("Sources")).strip().splitlines()]
     src, order = {k: {"label": l, "url": u} for k, l, u in rows}, []
     def num(m):  # [@key,key] becomes [1] [2], numbered by first use
         for k in m[1].split(","):
@@ -62,12 +94,19 @@ def build(f):
             if line.startswith("$$"): b.append({"eq": line.strip("$")})
             elif line.startswith("## "): b.append({"h": line[3:]})
             elif line.startswith("- "): b[-1]["ul"].append(line[2:]) if b and "ul" in b[-1] else b.append({"ul": [line[2:]]})
+            elif (o := re.match(r"(\d+)\. (.+)", line)):
+                b[-1]["ol"].append(o[2]) if b and "ol" in b[-1] else b.append({"ol": [o[2]], "start": int(o[1])})
             elif line.startswith("| "):
-                row = [x.strip() for x in line.strip("| ").split(" | ")]
+                row = [x.strip() for x in line.strip()[1:-1].split("|")]
                 b[-1]["table"].append(row) if b and "table" in b[-1] else b.append({"table": [row]})
             elif line.startswith("{fig:"): fn, cap = FIG[line[5:-1]]; b.append({"svg": fn(), "cap": cap})
             elif line.startswith("{img:"): b.append({"img": [IMG[k.strip()] for k in line[5:-1].split(",")]})  # free pictures, with author and licence
             else: b.append({"p": line})
+        for i in range(len(b)):  # a single photo moves up to the heading it belongs to, so that it stands beside its own text
+            if "img" in b[i] and len(b[i]["img"]) == 1:
+                j = i
+                while j > 0 and "h" not in b[j - 1] and "img" not in b[j - 1]: j -= 1
+                b.insert(j, b.pop(i))
         if title == "Lead": d["lead"] = b
         else: d["sections"].append({"title": title, "body": b})
     (R / "data/articles" / (f.stem + ".json")).write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
