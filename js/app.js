@@ -1,7 +1,7 @@
 /* What the visitor sees: routing, search box, home page and scientist page. */
 (() => {
   "use strict";
-  window.APP_V = 9; // the same number as in index.html and sources.js
+  window.APP_V = 10; // the same number as in index.html and sources.js
   const CFG = window.LIBRARY_CONFIG, S = window.Sources;
   const main = document.getElementById("main");
   let visit = 0; // increases on every navigation, so late answers for an old page are ignored
@@ -984,6 +984,7 @@
       if (b.h) return el("h3", null, b.h);
       if (b.eq) return el("div", { class: "own-eq" }, mathInto(el("div"), b.eq, true));
       if (b.ul) return el("ul", null, b.ul.map((x) => el("li", null, t(x))));
+      if (b.table) return el("div", { class: "table-wrap" }, el("table", { class: "wikitable" }, el("thead", null, el("tr", null, b.table[0].map((x) => el("th", { scope: "col" }, t(x))))), el("tbody", null, b.table.slice(1).map((r) => el("tr", null, r.map((x) => el("td", null, t(x))))))));
       if (b.img) return el("div", { class: b.img.length > 1 ? "own-pair" : null }, b.img.map((i) => el("figure", { class: "own-fig own-photo" + (i.h / i.w > .9 ? " square" : "") }, el("img", { src: i.src, width: i.w, height: i.h, alt: i.cap, loading: "lazy", decoding: "async", class: i.white ? "white" : null }),
         el("figcaption", null, i.cap, el("span", { class: "credit" }, "Image: " + i.by + ", ", i.lic[1] ? out(i.lic[1], i.lic[0]) : i.lic[0].toLowerCase(), ", ", out("https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(i.file.replace(/ /g, "_")), "Wikimedia Commons"))))));
       const pic = document.importNode(new DOMParser().parseFromString(b.svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '), "image/svg+xml").documentElement, true);
@@ -1027,6 +1028,7 @@
     main.replaceChildren(el("div", { class: "page" }, toc, el("article", { class: "person topic" },
       field && el("p", { class: "crumb" }, el("a", { href: "/topics" }, "Topics"), " / ", el("a", { href: "/topics/" + field.slug }, field.title)),
       el("h1", null, name), about && el("p", { class: "role" }, about),
+      own && own.lead && el("div", { class: "own own-lead" }, ownBlocks(own.lead, own.sources)),
       own && own.sections.map((s) => el("section", { class: "block own", "data-title": s.title }, el("h2", null, s.title), ownBlocks(s.body, own.sources))),
       guide && !own && guide.sections.map((s) => block2(s.title, s.text.map((p) => el("p", null, p.text, p.refs.map(mark))))),
       parts.lead.length > 0 && (guide ? block2("Overview", picture, parts.lead) : el("div", { class: "art-lead" }, picture, parts.lead)),

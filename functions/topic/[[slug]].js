@@ -23,8 +23,8 @@ function page(shell, { title, summary, link, body }) {
 function written(t, d) {
   const text = (x) => esc(x).replace(/\[\[(s:)?([^|\]]+)\|?([^\]]*)\]\]/g, (_, who, to, label) => `<a href="${who ? "/scientist/" + encodeURIComponent(to.replace(/ /g, "_")) : route(to)}">${label || to}</a>`)
     .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\s*\[(\d+)\]/g, (_, n) => `<sup><a href="${esc(d.sources[n - 1].url)}">[${n}]</a></sup>`).replace(/\$([^$]+)\$/g, "<i>$1</i>");
-  const block = (b) => b.p ? `<p>${text(b.p)}</p>` : b.h ? `<h3>${esc(b.h)}</h3>` : b.ul ? `<ul>${b.ul.map((x) => `<li>${text(x)}</li>`).join("")}</ul>` : b.eq ? `<p class="tex">${esc(b.eq)}</p>` : b.img ? b.img.map((i) => `<p>${esc(i.cap)} Image: ${esc(i.by)}, ${esc(i.lic[0])}.</p>`).join("") : `<p>${esc(b.cap)}</p>`;
-  return `<article class="results topic" data-ready><h1>${esc(t.title)}</h1><p class="role">${esc(d.summary)}</p>` + d.sections.map((s) => `<h2>${esc(s.title)}</h2>` + s.body.map(block).join("")).join("") +
+  const block = (b) => b.p ? `<p>${text(b.p)}</p>` : b.h ? `<h3>${esc(b.h)}</h3>` : b.ul ? `<ul>${b.ul.map((x) => `<li>${text(x)}</li>`).join("")}</ul>` : b.eq ? `<p class="tex">${esc(b.eq)}</p>` : b.table ? `<table>${b.table.map((r) => `<tr>${r.map((x) => `<td>${text(x)}</td>`).join("")}</tr>`).join("")}</table>` : b.img ? b.img.map((i) => `<p>${esc(i.cap)} Image: ${esc(i.by)}, ${esc(i.lic[0])}.</p>`).join("") : `<p>${esc(b.cap)}</p>`;
+  return `<article class="results topic" data-ready><h1>${esc(t.title)}</h1><p class="role">${esc(d.summary)}</p>` + (d.lead || []).map(block).join("") + d.sections.map((s) => `<h2>${esc(s.title)}</h2>` + s.body.map(block).join("")).join("") +
     `<h2>Sources</h2><ol>${d.sources.map((s) => `<li><a href="${esc(s.url)}">${esc(s.label)}</a></li>`).join("")}</ol></article>`;
 }
 
@@ -48,7 +48,7 @@ export async function onRequestGet({ request, env }) {
   if (t) {
     if (t.article) {
       const d = await env.ASSETS.fetch(new URL(`/data/articles/${t.slug}.json`, url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      if (d) return page(await loading, { title: t.title, summary: d.summary, link: "/topic/" + t.slug, body: written(t, d) });
+      if (d) return page(await loading, { title: t.title, summary: d.lead ? d.lead[0].p.split(/(?<=\.) /).slice(0, 2).join(" ").replace(/\*\*|\[\[(?:s:)?(?:[^|\]]+\|)?|\]\]/g, "") : d.summary, link: "/topic/" + t.slug, body: written(t, d) });
     }
     const body = `<article class="results topic" data-ready><h1>${esc(t.title)}</h1><p class="role">${esc(t.summary)}</p>` +
       t.sections.map((s) => `<h2>${esc(s.title)}</h2>` + s.text.map((p) => `<p>${esc(p.text)}</p>`).join("")).join("") +

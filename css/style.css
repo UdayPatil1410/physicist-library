@@ -353,7 +353,9 @@ details p { margin-top: 6px; max-width: 80ch; }
 /* our own articles */
 .topic .own > p, .own ul { max-width: 76ch; }
 .topic .own > p { line-height: 1.7; }
+.own-lead { margin-top: 16px; }
 .topic .own > * + * { margin-top: 1em; }
+.own .table-wrap { clear: none; }
 .topic .own h3 { font-size: 1.15rem; margin-top: 1.7em; clear: none; }
 .own ul li { list-style: disc; margin-left: 22px; line-height: 1.65; }
 .own ul li + li { margin-top: 8px; }
@@ -379,3 +381,11 @@ details p { margin-top: 6px; max-width: 80ch; }
 .own-photo .credit { display: block; font-size: .8rem; margin-top: 4px; }
 .own-photo.square { max-width: 460px; }
 .own-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px; max-width: 720px; }
+/* photos stand beside the text on wide screens */
+.topic .own { display: flow-root; }
+.topic .own > * { clear: none; }
+@media (min-width: 1021px) {
+  .topic .own > p, .own ul, .own-eq { max-width: none; }
+  .own div:not(.own-pair) > .own-photo { float: right; clear: right; width: 320px; margin: 6px 0 18px 28px !important; }
+  .own div:not(.own-pair) > .own-photo.square { width: 280px; }
+}

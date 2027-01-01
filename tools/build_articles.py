@@ -1,5 +1,5 @@
 """Turns content/<slug>.md into data/articles/<slug>.json. Run: python3 tools/build_articles.py
-Markup: "# " section, "## " heading, $$..$$ equation line, $..$ formula in text, [[Topic|label]], [[s:Scientist|label]], [3] source, **bold**, "- " list, {fig:name} own drawing, {img:name} or {img:a,b} from content/images.json."""
+Markup: "# " section, "## " heading, $$..$$ equation line, $..$ formula in text, [[Topic|label]], [[s:Scientist|label]], [@key] source, "| a | b |" table row, "# Lead" introduction, **bold**, "- " list, {fig:name} own drawing, {img:name} or {img:a,b} from content/images.json."""
 import json, math, pathlib, re
 R = pathlib.Path(__file__).resolve().parent.parent
 
@@ -36,15 +36,23 @@ def ergo():
             f'<path class="lead" d="M{cx} 12L{cx} 328"/><text x="{cx+8}" y="22">Axis of rotation</text>'
             f'<path class="lead" d="M{cx+k*2.05:.0f} 150L460 110"/><text x="466" y="114">Ergosphere</text><path class="lead" d="M{cx+k*1.3:.0f} 200L460 236"/><text x="466" y="240">Event horizon</text></svg>')
 
-FIG = {"rays": (rays, "Light coming from the left and passing a black hole that does not spin, calculated from general relativity. Rays aimed closer than 2.6 rₛ to the centre are captured."),
-       "ergo": (ergo, "A black hole spinning at 95 per cent of the limit, seen from the side. Inside the ergosphere nothing can stand still.")}
+FIG = {"rays": (rays, "Light rays incident from the left on a non-rotating black hole, obtained by integrating the orbit equation. Rays with impact parameter below 2.6 rₛ (blue) are captured."),
+       "ergo": (ergo, "Meridional section of a Kerr black hole with 95 per cent of the maximum angular momentum, in Kerr–Schild coordinates.")}
 
 IMG = json.loads((R / "content/images.json").read_text())
 
 def build(f):
     parts = re.split(r"^# (.+)\n", f.read_text(), flags=re.M)[1:]
     sec = dict(zip(parts[::2], parts[1::2])); d = {"summary": sec.pop("Summary").strip()}
-    d["sources"] = [dict(zip(("label", "url"), map(str.strip, l.split("|")))) for l in sec.pop("Sources").strip().splitlines()]
+    rows = [[x.strip() for x in l.split(" | ")] for l in sec.pop("Sources").strip().splitlines()]
+    src, order = {k: {"label": l, "url": u} for k, l, u in rows}, []
+    def num(m):  # [@key,key] becomes [1] [2], numbered by first use
+        for k in m[1].split(","):
+            if k.strip() not in order: src[k.strip()]; order.append(k.strip())
+        return " ".join(f"[{order.index(k.strip()) + 1}]" for k in m[1].split(","))
+    for t in sec: sec[t] = re.sub(r"\[@([^\]]+)\]", num, sec[t])
+    assert set(order) == set(src), (f.name, "unused sources", set(src) - set(order))
+    d["sources"] = [src[k] for k in order]
     d["related"] = [x.strip() for x in sec.pop("Related").split(";")]
     d["sections"] = []
     for title, body in sec.items():
@@ -54,12 +62,14 @@ def build(f):
             if line.startswith("$$"): b.append({"eq": line.strip("$")})
             elif line.startswith("## "): b.append({"h": line[3:]})
             elif line.startswith("- "): b[-1]["ul"].append(line[2:]) if b and "ul" in b[-1] else b.append({"ul": [line[2:]]})
+            elif line.startswith("| "):
+                row = [x.strip() for x in line.strip("| ").split(" | ")]
+                b[-1]["table"].append(row) if b and "table" in b[-1] else b.append({"table": [row]})
             elif line.startswith("{fig:"): fn, cap = FIG[line[5:-1]]; b.append({"svg": fn(), "cap": cap})
             elif line.startswith("{img:"): b.append({"img": [IMG[k.strip()] for k in line[5:-1].split(",")]})  # free pictures, with author and licence
             else: b.append({"p": line})
-        d["sections"].append({"title": title, "body": b})
-    used = {int(n) for n in re.findall(r"(?<!\[)\[(\d+)\]", f.read_text())}
-    assert used == set(range(1, len(d["sources"]) + 1)), (f.name, used ^ set(range(1, len(d["sources"]) + 1)))
+        if title == "Lead": d["lead"] = b
+        else: d["sections"].append({"title": title, "body": b})
     (R / "data/articles" / (f.stem + ".json")).write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
     print(f.stem, len(re.findall(r"\w+", " ".join(sec.values()))), "words,", len(d["sources"]), "sources")
     return f.stem

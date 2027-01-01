@@ -42,7 +42,7 @@ use your own free key: get it at https://openalex.org/settings/api, then in the 
 
 ## After changing the code
 
-Raise the version number everywhere it appears: `?v=9` and `var v = 9` in `index.html`, `APP_V` in `js/app.js` and `V` in `js/sources.js`.
+Raise the version number everywhere it appears: `?v=10` and `var v = 10` in `index.html`, `APP_V` in `js/app.js` and `V` in `js/sources.js`.
 All must show the same number. `js/config.js` needs no number.
 
 ## Topics from every science
