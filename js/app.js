@@ -1,7 +1,7 @@
 /* What the visitor sees: routing, search box, home page and scientist page. */
 (() => {
   "use strict";
-  window.APP_V = 12; // the same number as in index.html and sources.js
+  window.APP_V = 13; // the same number as in index.html and sources.js
   const CFG = window.LIBRARY_CONFIG, S = window.Sources;
   const main = document.getElementById("main");
   let visit = 0; // increases on every navigation, so late answers for an old page are ignored
@@ -1001,7 +1001,8 @@
     if (id !== visit) return;
     const guide = c.guides.find((g) => g.slug === slug) || c.guide.get(slug.replace(/_/g, " ")), title = guide ? guide.wiki : slug.replace(/_/g, " ");
     let pg = null, lost = null, own = null;
-    if (guide && guide.article) own = await S.ownArticle(guide.slug).catch(() => null);
+    const ownSlug = guide ? guide.article && guide.slug : c.own[title];
+    if (ownSlug) own = await S.ownArticle(ownSlug).catch(() => null);
     if (!own) try { pg = await S.article(title); } catch (e) { lost = e; }
     if (id !== visit) return;
     if (lost && !guide) {
@@ -1010,12 +1011,12 @@
       ready.querySelectorAll(".status").forEach((n) => n.remove());
       return ready.append(problem("The rest of this page could not be loaded.", again));
     }
-    if (!pg && !guide) return notice("There is no topic with this name", el("p", null, el("a", { href: searchRoute(title) }, `Search for “${title}”`), " or ", el("a", { href: "/topics" }, "see all topics"), "."));
+    if (!pg && !guide && !own) return notice("There is no topic with this name", el("p", null, el("a", { href: searchRoute(title) }, `Search for “${title}”`), " or ", el("a", { href: "/topics" }, "see all topics"), "."));
     if (pg && pg.person) return navigate(route(pg.title));
     if (pg && !guide && pg.disambiguation) return navigate(searchRoute(S.bareName(pg.title)));
     if (pg && !guide && !pg.science) return notice(`“${pg.title}” is not a science topic`, el("p", null, `${CFG.SITE_NAME} covers science only. `, el("a", { href: "/topics" }, "See all topics"), "."));
 
-    const name = guide ? guide.title : pg.name, path = S.topicPath(pg ? pg.title : title), about = own ? own.summary : guide ? guide.summary : pg.description, entry = (pg && pg.entry) || c.byTitle.get(title), field = entry && entry.field;
+    const name = guide ? guide.title : own ? S.bareName(own.title) : pg.name, path = S.topicPath(pg ? pg.title : title), about = own ? own.summary : guide ? guide.summary : pg.description, entry = (pg && pg.entry) || c.byTitle.get(title), field = entry && entry.field;
     const parts = pg ? articleParts(pg.doc) : { lead: [], parts: [], also: [] };
     describe(`${name} · ${CFG.SITE_NAME}`, { path, text: `${name}${about ? ": " + about : ""}. A full explanation with key scientists and papers.`.replace(/\.\./g, ".") });
     const mark = (n) => el("sup", null, out(guide.sources[n - 1].url, `[${n}]`));
@@ -1036,7 +1037,7 @@
       guide && !own && guide.sections.map((s) => block2(s.title, s.text.map((p) => el("p", null, p.text, p.refs.map(mark))))),
       parts.lead.length > 0 && (guide ? block2("Overview", picture, parts.lead) : el("div", { class: "art-lead" }, picture, parts.lead)),
       buttons, parts.parts.map(long), source, videoBox, peopleBox, paperBox, newsBox, alsoBox,
-      guide && block2("Sources", el("ol", { class: "sources" }, (own || guide).sources.map((s) => el("li", null, out(s.url, s.label))))))));
+      (guide || own) && block2("Sources", el("ol", { class: "sources" }, (own || guide).sources.map((s) => el("li", null, out(s.url, s.label))))))));
     const contents = () => {
       if (id !== visit) return;
       const to = (label, target) => el("li", null, el("button", { type: "button", onclick: () => { if (target.localName === "details") target.open = true; target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } }, label));
@@ -1050,7 +1051,7 @@
       if (id === visit && v.length) { videoBox.replaceChildren(block2(v.length > 1 ? "Videos" : "Video", videoGrid(v))); contents(); }
     });
     const setPeople = (list) => { if (list.length) { peopleBox.replaceChildren(block2("Key scientists", el("ul", { class: "nodes start" }, list.map((n) => el("li", null, el("a", { href: route(n) }, S.bareName(n))))))); contents(); } };
-    if (guide) setPeople(guide.people);
+    if (guide || own) setPeople(guide ? guide.people : own.people);
     const t = { title: pg ? pg.title : title, name: entry ? entry.name : pg ? pg.name : name, entry };
     const papers = paperTabs([{ label: "Papers on this topic", sorts: true, note: `Papers with “${t.name}” in the title.`, empty: "No papers with this name in the title were found.", works: (sort, n) => S.topicPapers(t, sort, n) }], "Papers", id);
     paperBox.replaceChildren(...[guide && block2("Landmark papers", el("p", { class: "muted small" }, "In the order they were written, so you can follow how the idea grew."), el("ol", { class: "papers landmarks" }, guide.papers.map(landmark))), block2("Papers", papers.nodes)].filter(Boolean));

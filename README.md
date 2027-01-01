@@ -42,7 +42,7 @@ use your own free key: get it at https://openalex.org/settings/api, then in the 
 
 ## After changing the code
 
-Raise the version number everywhere it appears: `?v=12` and `var v = 12` in `index.html`, `APP_V` in `js/app.js` and `V` in `js/sources.js`.
+Raise the version number everywhere it appears: `?v=13` and `var v = 13` in `index.html`, `APP_V` in `js/app.js` and `V` in `js/sources.js`.
 All must show the same number. `js/config.js` needs no number.
 
 ## Topics from every science
@@ -50,12 +50,12 @@ All must show the same number. `js/config.js` needs no number.
 `data/catalog.json` lists more than 900 topics by field, each with the exact title of its English Wikipedia article. A topic page shows
 the full article, the scientists it mentions, papers with the topic in the title, news and related topics. Any other science topic can be
 opened through search; `yes` and `no` in the same file decide from Wikipedia's short description whether something is science.
-After an edit raise `catalog.json?v=1` in `js/sources.js`.
+After an edit raise `catalog.json?v=…` in `js/sources.js`.
 
 ## Our own articles
 
 Each topic with a file in `content/` shows that article and no Wikipedia text. Write `content/<slug>.md`, run `python3 tools/build_articles.py`
-(it also checks that every source is used), and raise `?v=` for `articles` in `js/sources.js`.
+(it also checks that every source exists; new papers go into `content/refs.txt`, then run `python3 tools/refs.py`), and raise `?v=` for `articles` in `js/sources.js`.
 
 ## Files
 

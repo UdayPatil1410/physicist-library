@@ -66,25 +66,131 @@ def rotation():
     for f, t, d in ((tot, "Total", -4), (halo, "Dark halo", 8), (disc, "Visible disc", 5)): o += f'<text x="{X(e)+8:.0f}" y="{Y(f(e))+d:.0f}">{t}</text>'
     return o + "</svg>"
 
-FIG = {"rings": (rings, "Effect of a gravitational wave travelling perpendicular to the page on a ring of free particles during one period T, for the two polarisations. The amplitude is greatly exaggerated."),
+def plot(curves, xr, yr, xt, yt, xl, yl, marks=(), w=720):
+    """curves: (function or points, class, label, label offset); xt, yt: (value, text) ticks. Every curve is computed."""
+    L, Rr, T, B = 76, w - 150, 34, 300; X = lambda x: L + (x - xr[0])/(xr[1] - xr[0])*(Rr - L); Y = lambda y: B - (y - yr[0])/(yr[1] - yr[0])*(B - T)
+    o = f'<svg viewBox="0 0 {w} 360" role="img"><path d="M{L} {T-8}V{B}H{Rr}"/>'
+    for v, t in yt: o += f'<path class="lead" d="M{L-6} {Y(v):.1f}H{L}"/><text text-anchor="end" x="{L-10}" y="{Y(v)+5:.1f}">{t}</text>'
+    for v, t in xt: o += f'<path class="lead" d="M{X(v):.1f} {B}V{B+6}"/><text text-anchor="middle" x="{X(v):.1f}" y="{B+24}">{t}</text>'
+    for f, cl, lab, dy in curves:
+        pts = [(xr[0] + (xr[1]-xr[0])*i/300, None) for i in range(301)] if callable(f) else f
+        pts = [(x, f(x) if y is None else y) for x, y in pts]; pts = [(x, y) for x, y in pts if y is not None and x <= xr[1] + 1e-9 and yr[0] - 1e-9 <= y <= yr[1] + 1e-9]
+        o += f'<path class="{cl}" d="M' + "L".join(f"{X(x):.1f} {Y(y):.1f}" for x, y in pts) + '"/>'
+        if lab: o += f'<text x="{X(pts[-1][0])+8:.0f}" y="{Y(pts[-1][1])+5+dy:.0f}">{lab}</text>'
+    for x, y, t in marks: o += f'<text x="{X(x):.0f}" y="{Y(y):.0f}">{t}</text>'
+    return o + f'<text text-anchor="middle" x="{(L+Rr)/2:.0f}" y="350">{xl}</text><text x="{L+6}" y="20">{yl}</text></svg>'
+
+def focusing():
+    o = '<svg viewBox="0 0 720 340" role="img">'
+    for panel, shear in ((0, 0), (1, 1)):  # paths x(t) of free particles in a uniform collapsing cloud (cycloid solution)
+        cx = 180 + 360*panel
+        for k in range(-4, 5):
+            p = []
+            for i in range(121):
+                e = math.pi*i/120; a = (1 + math.cos(e))/2; t = (e + math.sin(e))/math.pi
+                p.append(f"{cx + k*34*a:.1f} {305 - 262*t:.1f}" if not panel else f"{cx + k*16*(1 + 1.1*t):.1f} {305 - 262*t:.1f}")
+            o += f'<path class="in" d="M{"L".join(p)}"/>'
+    return o + '<text text-anchor="middle" x="180" y="30">θ → −∞</text><text text-anchor="middle" x="180" y="332">Converging, θ &lt; 0</text><text text-anchor="middle" x="540" y="332">Diverging, θ &gt; 0</text><path class="lead" d="M30 305V60M30 60l-5 10M30 60l5 10"/><text x="10" y="50">Time</text></svg>'
+
+def evaporation():
+    return plot([(lambda t: (1-t)**(1/3), "in", "", 0), (lambda t: .2*(1-t)**(-1/3) if t < .9921 else None, "dash", "", 0)], (0, 1), (0, 1.02), ((0, "0"), (.5, "0.5"), (1, "1")), ((0, "0"), (.5, "0.5"), (1, "1")), "Time divided by lifetime", "Relative value", ((.35, .93, "Mass"), (.35, .36, "Temperature (scaled)")))
+
+def kruskal():
+    k, cx, cy = 62, 330, 190; P = lambda X, T: f"{cx + k*X:.1f} {cy - k*T:.1f}"; o = '<svg viewBox="0 0 660 380" role="img">'
+    c = lambda r: (r - 1)*math.exp(r)  # X^2 - T^2, r in units of r_s
+    U = [i*.05 for i in range(-36, 37)]
+    for r in (1.5, 1.8):
+        q = math.sqrt(c(r)); pts = [(q*math.cosh(u), q*math.sinh(u)) for u in U]; pts = [(x, y) for x, y in pts if x < 2.9]
+        for s in (1, -1): o += '<path class="lead" d="M' + "L".join(P(s*x, y) for x, y in pts) + '"/>'
+    for r, cl in ((0, "sing"),):
+        q = math.sqrt(-c(r)); pts = [(q*math.sinh(u), q*math.cosh(u)) for u in U]; pts = [(x, y) for x, y in pts if abs(x) < 2.5]
+        for s in (1, -1): o += f'<path class="{cl}" d="M' + "L".join(P(x, s*y) for x, y in pts) + '"/>'
+    o += f'<path class="in" d="M{P(-2.7,-2.7)}L{P(2.7,2.7)}M{P(-2.7,2.7)}L{P(2.7,-2.7)}"/>'
+    for X, T, t in ((.72, -.07, "Exterior"), (0, .68, "Black hole"), (-.75, .07, "Second"), (-.75, -.22, "exterior"), (0, -.86, "White hole"), (0, 1.75, "Singularity, r = 0")): o += f'<text text-anchor="middle" x="{cx+k*X:.0f}" y="{cy-k*T:.0f}">{t}</text>'
+    return o + f'<text x="{cx+k*2.8:.0f}" y="{cy-k*2.65:.0f}">Horizon, r = rₛ</text></svg>'
+
+def oscillation():
+    def P(L, E=4e-3):  # electron antineutrino survival, three flavours, vacuum
+        s13, s12 = math.sin(math.radians(8.5))**2, .309; d = lambda m: math.sin(1.267*m*L/E)**2
+        return 1 - (1-s13)**2*4*s12*(1-s12)*d(7.5e-5) - 4*s13*(1-s13)*d(2.5e-3)
+    return plot([([(x/5, P(x/5)) for x in range(1, 901)], "in", "", 0)], (0, 180), (0, 1.02), ((0, "0"), (50, "50"), (100, "100"), (150, "150")), ((0, "0"), (.5, "0.5"), (1, "1")), "Distance from the reactor (km)", "Probability of remaining an electron antineutrino, energy 4 MeV")
+
+def lightcone():
+    return ('<svg viewBox="0 0 620 340" role="img"><path class="in" d="M130 20L450 320M450 20L130 320"/>'
+            '<path class="lead" d="M290 330V8M285 18l5-10l5 10M90 170H500M490 165l10 5l-10 5"/><circle class="dotp" cx="290" cy="170" r="4.5"/>'
+            '<text x="298" y="16">Time</text><text x="506" y="175">Space</text><text x="300" y="86">Future</text><text x="300" y="268">Past</text><text x="360" y="160">Elsewhere</text><text text-anchor="end" x="220" y="160">Elsewhere</text><text x="456" y="28">Light</text></svg>')
+
+def kerr_orbits():
+    def isco(a):
+        z = 1 + (1-a*a)**(1/3)*((1+a)**(1/3) + (1-a)**(1/3)); y = math.sqrt(3*a*a + z*z); return 3 + y - math.sqrt(max(0, (3-z)*(3+z+2*y)))
+    return plot([(isco, "in", "", 0), (lambda a: 2*(1 + math.cos(2/3*math.acos(-a))), "ray", "", 0), (lambda a: 1 + math.sqrt(1-a*a), "dash", "", 0)], (0, 1), (0, 6.2), ((0, "0"), (.5, "0.5"), (1, "1")), ((0, "0"), (2, "2"), (4, "4"), (6, "6")), "Spin χ", "Radius in units of GM/c²", ((.42, 4.75, "Last stable orbit"), (.3, 2.85, "Photon orbit"), (.3, 1.45, "Horizon")))
+
+def scale():
+    H = 1/14.51; OL, Om = .685, .315; lcdm = lambda t: (Om/OL)**(1/3)*math.sinh(1.5*math.sqrt(OL)*H*t)**(2/3) if t > 0 else 0
+    t0 = 2/(3*H*math.sqrt(OL))*math.asinh(math.sqrt(OL/Om)); td = 2/(3*H)
+    Ok = 3.0; A = Ok/(Ok-1); th = math.acos(2/Ok - 1); tc = lambda e: A/(2*H*math.sqrt(Ok-1))*(e - math.sin(e)); shift = tc(th)
+    return plot([(lambda x: lcdm(x + t0) if x + t0 >= 0 else None, "in", "Matter and Λ", -2), (lambda x: ((x + td)/td)**(2/3) if x + td >= 0 else None, "ray", "Matter only, flat", 0), ([(tc(e) - shift, A/2*(1 - math.cos(e))) for e in (i*2*math.pi/300 for i in range(301))], "dash", "", 0)],
+                (-14.5, 20), (0, 3.4), ((-10, "−10"), (0, "Today"), (10, "+10"), (20, "+20")), ((0, "0"), (1, "1"), (2, "2"), (3, "3")), "Time in billions of years", "Scale factor a", ((7, .95, "Closed, Ωₘ = 3"),))
+
+def blackbody():
+    h, k, c, T = 6.62607e-34, 1.380649e-23, 2.99792458e8, 2.72548
+    return plot([(lambda g: 2*h*(g*1e9)**3/c**2/(math.exp(h*g*1e9/(k*T)) - 1)*1e20 if g > 1 else 0, "in", "", 0)], (0, 650), (0, 420), ((0, "0"), (160, "160"), (300, "300"), (450, "450"), (600, "600")), ((0, "0"), (100, "100"), (200, "200"), (300, "300"), (400, "400")), "Frequency (GHz)", "Brightness (MJy/sr), T = 2.725 K")
+
+def higgs_potential():
+    return plot([(lambda x: 4*(-x*x/2 + x**4/4) + 1, "in", "", 0)], (-1.62, 1.62), (-.35, 2.2), ((-1, "−v"), (0, "0"), (1, "+v")), (), "Value of the Higgs field", "Potential energy V", ((-.28, 1.12, "Unstable"), (.5, -.2, "State of lowest energy")))
+
+def bell():
+    return plot([(lambda d: -math.cos(math.radians(d)), "in", "", 0), (lambda d: -1 + d/90, "dash", "", 0)], (0, 180), (-1.02, 1.02), ((0, "0°"), (45, "45°"), (90, "90°"), (135, "135°"), (180, "180°")), ((-1, "−1"), (0, "0"), (1, "+1")), "Angle between the two directions", "Correlation E", ((60, .72, "Quantum mechanics"), (124, .08, "Local hidden variables")))
+
+def packets():
+    g = lambda s, x: math.exp(-x*x/(2*s*s))/(s*math.sqrt(2*math.pi)); o = '<svg viewBox="0 0 720 320" role="img">'
+    for col, t in ((0, "Position x"), (1, "Momentum p")):
+        for row, s in ((0, .28), (1, 1.1)):
+            sg = s if col == 0 else .5/s*.62; x0, y0 = 30 + 360*col, 130 + 145*row; pts = [(x0 + 150 + 48*u, y0 - 74*g(sg, u)*min(1, 1)) for u in (i*.05 for i in range(-60, 61))]
+            o += f'<path class="lead" d="M{x0} {y0}H{x0+300}"/><path class="in" d="M' + "L".join(f"{x:.1f} {max(y, y0-112):.1f}" for x, y in pts) + '"/>'
+        o += f'<text text-anchor="middle" x="{180+360*col}" y="306">{t}</text>'
+    return o + "</svg>"
+
+FIG = {"focusing": (focusing, "Left: free particles in a uniform collapsing cloud meet after a finite time. Right: a family of diverging paths. Attraction lowers the expansion θ with time, whereas rotation and repulsive energy act in the opposite direction."),
+       "evaporation": (evaporation, "Decrease of the mass and rise of the temperature of an isolated black hole, calculated from the evaporation law for a black body."),
+       "kruskal": (kruskal, "Complete Schwarzschild spacetime in Kruskal coordinates. Light travels at 45 degrees. Thin curves are spheres of constant r."),
+       "oscillation": (oscillation, "Survival probability of electron antineutrinos from a reactor as a function of distance, calculated with the measured oscillation parameters."),
+       "lightcone": (lightcone, "Light cone of an event. Only events in the future cone can be influenced by it, and only events in the past cone can influence it."),
+       "kerr-orbits": (kerr_orbits, "Radii of characteristic equatorial orbits in the direction of rotation, as functions of the spin."),
+       "scale-factor": (scale, "Solutions of the Friedmann equations with the same present rate of expansion, H₀ = 67.4 km/s/Mpc."),
+       "blackbody": (blackbody, "Spectrum of the cosmic microwave background calculated from Planck's law."),
+       "higgs-potential": (higgs_potential, "Section through the potential of the Higgs field. The symmetric state at zero is unstable, and the field takes the value v."),
+       "bell": (bell, "Correlation of the spins of two particles in the state Ψ⁻, and that of a simple local model that agrees with it at 0, 90 and 180 degrees."),
+       "packets": (packets, "Probability distributions of position (left) and momentum (right) for two Gaussian states. A narrow distribution of one quantity implies a wide distribution of the other."),
+       "rings": (rings, "Effect of a gravitational wave travelling perpendicular to the page on a ring of free particles during one period T, for the two polarisations. The amplitude is greatly exaggerated."),
        "rotation": (rotation, "Model rotation curve of a spiral galaxy. The visible disc alone would give a falling curve. Together with a dark halo the velocity remains nearly constant, as observed."),
        "rays": (rays, "Light rays incident from the left on a non-rotating black hole, obtained by integrating the orbit equation. Rays with impact parameter below 2.6 rₛ (blue) are captured."),
        "ergo": (ergo, "Meridional section of a Kerr black hole with 95 per cent of the maximum angular momentum, in Kerr–Schild coordinates.")}
 
 IMG = json.loads((R / "content/images.json").read_text())
 
+REFS = json.loads((R / "content/refs.json").read_text()); OWN = {}
+for short, stem in dict(bh="black-holes", gr="general-relativity", gw="gravitational-waves", bb="big-bang", dm="dark-matter", de="dark-energy", sm="standard-model", qm="quantum-mechanics", st="string-theory").items():
+    t = (R / f"content/{stem}.md").read_text()  # "bh.pen65" means the source pen65 of the black hole article
+    for l in re.split(r"^# (?:References|Sources)\n", t, flags=re.M)[1].split("\n# ")[0].strip().splitlines():
+        k, a, u = [x.strip() for x in l.split(" | ")]; REFS[f"{short}.{k}"] = {"label": a, "url": u}
+
 def build(f):
     parts = re.split(r"^# (.+)\n", f.read_text(), flags=re.M)[1:]
     sec = dict(zip(parts[::2], parts[1::2])); d = {"summary": sec.pop("Summary").strip()}
-    rows = [[x.strip() for x in l.split(" | ")] for l in (sec.pop("References", None) or sec.pop("Sources")).strip().splitlines()]
-    src, order = {k: {"label": l, "url": u} for k, l, u in rows}, []
+    if "References" in sec or "Sources" in sec: src = {k: {"label": l, "url": u} for k, l, u in ([x.strip() for x in l.split(" | ")] for l in (sec.pop("References", None) or sec.pop("Sources")).strip().splitlines())}; strict = True
+    else: src, strict = REFS, False  # shared list, see tools/refs.py
+    order = []
     def num(m):  # [@key,key] becomes [1] [2], numbered by first use
         for k in m[1].split(","):
             if k.strip() not in order: src[k.strip()]; order.append(k.strip())
         return " ".join(f"[{order.index(k.strip()) + 1}]" for k in m[1].split(","))
     for t in sec: sec[t] = re.sub(r"\[@([^\]]+)\]", num, sec[t])
-    assert set(order) == set(src), (f.name, "unused sources", set(src) - set(order))
+    assert not strict or set(order) == set(src), (f.name, "unused sources", set(src) - set(order))
     d["sources"] = [src[k] for k in order]
+    title = sec.pop("Title", "").strip()
+    if title:
+        d["title"] = title; names = re.findall(r"\[\[s:([^|\]]+)", " ".join(sec.values())); d["people"] = list(dict.fromkeys(names))[:12]; OWN[title] = f.stem
     d["related"] = [x.strip() for x in sec.pop("Related").split(";")]
     d["sections"] = []
     for title, body in sec.items():
@@ -116,3 +222,7 @@ done = sorted(build(f) for f in (R / "content").glob("*.md"))
 T = json.loads((R / "data/topics.json").read_text())
 for t in T: t["article"] = t["slug"] in done
 (R / "data/topics.json").write_text(json.dumps(T, ensure_ascii=False, indent=1))
+C = json.loads((R / "data/catalog.json").read_text())
+C["own"] = dict(sorted(OWN.items()))  # topics without a guide that have an article of ours
+assert set(OWN) <= {t[0] for f in C["fields"] for g in f["groups"] for t in g["topics"]}
+(R / "data/catalog.json").write_text(json.dumps(C, ensure_ascii=False, separators=(",", ":")))

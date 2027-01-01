@@ -19,6 +19,7 @@ function page(shell, { title, summary, link, body }) {
     .replace(/(<main id="main"[^>]*>)/, (_, a) => a + body), { headers });
 }
 
+const lead = (d) => d.lead ? d.lead[0].p.split(/(?<=\.) /).slice(0, 2).join(" ").replace(/\*\*|\[\[(?:s:)?(?:[^|\]]+\|)?|\]\]/g, "") : d.summary;
 // One of our own articles as plain HTML, for search engines and for the first moments of a visit.
 function written(t, d) {
   const text = (x) => esc(x).replace(/\[\[(s:)?([^|\]]+)\|?([^\]]*)\]\]/g, (_, who, to, label) => `<a href="${who ? "/scientist/" + encodeURIComponent(to.replace(/ /g, "_")) : route(to)}">${label || to}</a>`)
@@ -48,13 +49,17 @@ export async function onRequestGet({ request, env }) {
   if (t) {
     if (t.article) {
       const d = await env.ASSETS.fetch(new URL(`/data/articles/${t.slug}.json`, url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      if (d) return page(await loading, { title: t.title, summary: d.lead ? d.lead[0].p.split(/(?<=\.) /).slice(0, 2).join(" ").replace(/\*\*|\[\[(?:s:)?(?:[^|\]]+\|)?|\]\]/g, "") : d.summary, link: "/topic/" + t.slug, body: written(t, d) });
+      if (d) return page(await loading, { title: t.title, summary: lead(d), link: "/topic/" + t.slug, body: written(t, d) });
     }
     const body = `<article class="results topic" data-ready><h1>${esc(t.title)}</h1><p class="role">${esc(t.summary)}</p>` +
       t.sections.map((s) => `<h2>${esc(s.title)}</h2>` + s.text.map((p) => `<p>${esc(p.text)}</p>`).join("")).join("") +
       `<h2>Landmark papers</h2><ul>${t.papers.map((p) => `<li>${p.year}: <a href="/paper/${esc(p.doi)}">${esc(p.title)}</a>, ${esc(p.authors)}. ${esc(p.note)}</li>`).join("")}</ul>` +
       `<h2>Sources</h2><ol>${t.sources.map((s) => `<li><a href="${esc(s.url)}">${esc(s.label)}</a></li>`).join("")}</ol></article>`;
     return page(await loading, { title: t.title, summary: `${t.summary} A full explanation with key scientists, landmark papers and sources.`, link: "/topic/" + t.slug, body });
+  }
+  if (Object.hasOwn(catalog.own || {}, name)) {
+    const d = await env.ASSETS.fetch(new URL(`/data/articles/${catalog.own[name]}.json`, url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (d) { const title = name.replace(/ \([^)]*\)$/, ""); return page(await loading, { title, summary: lead(d), link: route(name), body: written({ title }, d) }); }
   }
   let x;
   try { x = await introduction(name); } catch (e) { console.log(name, e.message); return plain(); }

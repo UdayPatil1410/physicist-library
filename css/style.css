@@ -404,3 +404,4 @@ details p { margin-top: 6px; max-width: 80ch; }
 .own-ol li + li { margin-top: 6px; }
 .own-fig .dotp { fill: var(--text); stroke: none; }
 .own-fig ellipse { fill: none; }
+.own-fig .sing { stroke-width: 3; stroke-dasharray: 7 4; }

@@ -301,5 +301,18 @@
   ],
   "cap": "Temperature variations of the cosmic microwave background over the whole sky, measured by the WMAP satellite during nine years.",
   "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/WMAP_2012.png/960px-WMAP_2012.png"
+ },
+ "crab": {
+  "src": "/img/topics/crab.webp",
+  "w": 960,
+  "h": 960,
+  "file": "Crab Nebula.jpg",
+  "by": "NASA, ESA, J. Hester and A. Loll (Arizona State University)",
+  "lic": [
+   "Public domain",
+   ""
+  ],
+  "cap": "The Crab Nebula, remnant of the supernova observed in 1054. A pulsar with a period of 33 milliseconds lies at its centre.",
+  "origin": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Crab_Nebula.jpg/960px-Crab_Nebula.jpg"
  }
 }
