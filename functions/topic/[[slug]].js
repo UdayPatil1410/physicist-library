@@ -19,6 +19,15 @@ function page(shell, { title, summary, link, body }) {
     .replace(/(<main id="main"[^>]*>)/, (_, a) => a + body), { headers });
 }
 
+// One of our own articles as plain HTML, for search engines and for the first moments of a visit.
+function written(t, d) {
+  const text = (x) => esc(x).replace(/\[\[(s:)?([^|\]]+)\|?([^\]]*)\]\]/g, (_, who, to, label) => `<a href="${who ? "/scientist/" + encodeURIComponent(to.replace(/ /g, "_")) : route(to)}">${label || to}</a>`)
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\s*\[(\d+)\]/g, (_, n) => `<sup><a href="${esc(d.sources[n - 1].url)}">[${n}]</a></sup>`).replace(/\$([^$]+)\$/g, "<i>$1</i>");
+  const block = (b) => b.p ? `<p>${text(b.p)}</p>` : b.h ? `<h3>${esc(b.h)}</h3>` : b.ul ? `<ul>${b.ul.map((x) => `<li>${text(x)}</li>`).join("")}</ul>` : b.eq ? `<p class="tex">${esc(b.eq)}</p>` : `<p>${esc(b.cap)}</p>`;
+  return `<article class="results topic" data-ready><h1>${esc(t.title)}</h1><p class="role">${esc(d.summary)}</p>` + d.sections.map((s) => `<h2>${esc(s.title)}</h2>` + s.body.map(block).join("")).join("") +
+    `<h2>Sources</h2><ol>${d.sources.map((s) => `<li><a href="${esc(s.url)}">${esc(s.label)}</a></li>`).join("")}</ol></article>`;
+}
+
 async function introduction(title) {
   const ask = new URLSearchParams({ action: "query", format: "json", formatversion: "2", redirects: "1", prop: "extracts|description|pageprops", ppprop: "disambiguation", exintro: "1", explaintext: "1", titles: title });
   const r = await fetch("https://en.wikipedia.org/w/api.php?" + ask, { headers: { "User-Agent": `PhysIndex/1.0 (${SITE})` }, signal: AbortSignal.timeout(3000), cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400, "300-599": 0 } } });
@@ -37,6 +46,10 @@ export async function onRequestGet({ request, env }) {
   if (!name || name.length > 200 || /[|<>[\]{}#]/.test(name)) return plain();
   const t = topics.find((x) => x.slug === name || x.wiki === name);
   if (t) {
+    if (t.article) {
+      const d = await env.ASSETS.fetch(new URL(`/data/articles/${t.slug}.json`, url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (d) return page(await loading, { title: t.title, summary: d.summary, link: "/topic/" + t.slug, body: written(t, d) });
+    }
     const body = `<article class="results topic" data-ready><h1>${esc(t.title)}</h1><p class="role">${esc(t.summary)}</p>` +
       t.sections.map((s) => `<h2>${esc(s.title)}</h2>` + s.text.map((p) => `<p>${esc(p.text)}</p>`).join("")).join("") +
       `<h2>Landmark papers</h2><ul>${t.papers.map((p) => `<li>${p.year}: <a href="/paper/${esc(p.doi)}">${esc(p.title)}</a>, ${esc(p.authors)}. ${esc(p.note)}</li>`).join("")}</ul>` +

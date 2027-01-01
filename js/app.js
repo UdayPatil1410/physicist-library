@@ -1,7 +1,7 @@
 /* What the visitor sees: routing, search box, home page and scientist page. */
 (() => {
   "use strict";
-  window.APP_V = 8; // the same number as in index.html and sources.js
+  window.APP_V = 9; // the same number as in index.html and sources.js
   const CFG = window.LIBRARY_CONFIG, S = window.Sources;
   const main = document.getElementById("main");
   let visit = 0; // increases on every navigation, so late answers for an old page are ignored
@@ -966,14 +966,39 @@
     return list.map((p, i) => ({ ...p, thumb: photos[i] && photos[i].thumb }));
   }
 
+  // Our own articles (content/*.md, built into data/articles): formulas, links and source numbers inside the text.
+  function ownText(text, sources) {
+    return text.split(/(\*\*[^*]+\*\*|\$[^$]+\$|\[\[[^\]]+\]\]|\s*\[\d+\])/).map((t) => {
+      let m;
+      if ((m = t.match(/^\$([^$]+)\$$/))) return mathInto(el("span"), m[1]);
+      if ((m = t.match(/^\*\*(.+)\*\*$/))) return el("b", null, ownText(m[1], sources));
+      if ((m = t.match(/^\s*\[(\d+)\]$/))) return el("sup", null, out(sources[m[1] - 1].url, `[${m[1]}]`));
+      if ((m = t.match(/^\[\[(s:)?([^|\]]+)\|?([^\]]*)\]\]$/))) return el("a", { href: m[1] ? route(m[2]) : S.topicPath(m[2]) }, m[3] || m[2]);
+      return t;
+    });
+  }
+  function ownBlocks(body, sources) {
+    const t = (x) => ownText(x, sources);
+    return body.map((b) => {
+      if (b.p) return el("p", null, t(b.p));
+      if (b.h) return el("h3", null, b.h);
+      if (b.eq) return el("div", { class: "own-eq" }, mathInto(el("div"), b.eq, true));
+      if (b.ul) return el("ul", null, b.ul.map((x) => el("li", null, t(x))));
+      const pic = document.importNode(new DOMParser().parseFromString(b.svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '), "image/svg+xml").documentElement, true);
+      pic.setAttribute("aria-label", b.cap);
+      return el("figure", { class: "own-fig" }, pic, el("figcaption", null, b.cap));
+    });
+  }
+
   async function topicPage(slug, id) {
     const again = () => topicPage(slug, id), notice = (head, ...kids) => { describe(`${head} · ${CFG.SITE_NAME}`, { hidden: true }); main.replaceChildren(el("div", { class: "results" }, el("div", { class: "notice" }, el("h2", null, head), kids))); };
     if (!main.querySelector("[data-ready]")) main.replaceChildren(el("div", { class: "results" }, loading("Loading the topic…")));
     let c; try { c = await S.catalog(); } catch { if (id === visit) failed(again); return; }
     if (id !== visit) return;
     const guide = c.guides.find((g) => g.slug === slug) || c.guide.get(slug.replace(/_/g, " ")), title = guide ? guide.wiki : slug.replace(/_/g, " ");
-    let pg = null, lost = null;
-    try { pg = await S.article(title); } catch (e) { lost = e; }
+    let pg = null, lost = null, own = null;
+    if (guide && guide.article) own = await S.ownArticle(guide.slug).catch(() => null);
+    if (!own) try { pg = await S.article(title); } catch (e) { lost = e; }
     if (id !== visit) return;
     if (lost && !guide) {
       const ready = main.querySelector("[data-ready]"); // the introduction the server wrote stays readable
@@ -986,7 +1011,7 @@
     if (pg && !guide && pg.disambiguation) return navigate(searchRoute(S.bareName(pg.title)));
     if (pg && !guide && !pg.science) return notice(`“${pg.title}” is not a science topic`, el("p", null, `${CFG.SITE_NAME} covers science only. `, el("a", { href: "/topics" }, "See all topics"), "."));
 
-    const name = guide ? guide.title : pg.name, path = S.topicPath(pg ? pg.title : title), about = guide ? guide.summary : pg.description, entry = (pg && pg.entry) || c.byTitle.get(title), field = entry && entry.field;
+    const name = guide ? guide.title : pg.name, path = S.topicPath(pg ? pg.title : title), about = own ? own.summary : guide ? guide.summary : pg.description, entry = (pg && pg.entry) || c.byTitle.get(title), field = entry && entry.field;
     const parts = pg ? articleParts(pg.doc) : { lead: [], parts: [], also: [] };
     describe(`${name} · ${CFG.SITE_NAME}`, { path, text: `${name}${about ? ": " + about : ""}. A full explanation with key scientists and papers.`.replace(/\.\./g, ".") });
     const mark = (n) => el("sup", null, out(guide.sources[n - 1].url, `[${n}]`));
@@ -1000,10 +1025,11 @@
     main.replaceChildren(el("div", { class: "page" }, toc, el("article", { class: "person topic" },
       field && el("p", { class: "crumb" }, el("a", { href: "/topics" }, "Topics"), " / ", el("a", { href: "/topics/" + field.slug }, field.title)),
       el("h1", null, name), about && el("p", { class: "role" }, about),
-      guide && guide.sections.map((s) => block2(s.title, s.text.map((p) => el("p", null, p.text, p.refs.map(mark))))),
+      own && own.sections.map((s) => el("section", { class: "block own", "data-title": s.title }, el("h2", null, s.title), ownBlocks(s.body, own.sources))),
+      guide && !own && guide.sections.map((s) => block2(s.title, s.text.map((p) => el("p", null, p.text, p.refs.map(mark))))),
       parts.lead.length > 0 && (guide ? block2("Overview", picture, parts.lead) : el("div", { class: "art-lead" }, picture, parts.lead)),
       buttons, parts.parts.map(long), source, videoBox, peopleBox, paperBox, newsBox, alsoBox,
-      guide && block2("Sources", el("ol", { class: "sources" }, guide.sources.map((s) => el("li", null, out(s.url, s.label))))))));
+      guide && block2("Sources", el("ol", { class: "sources" }, (own || guide).sources.map((s) => el("li", null, out(s.url, s.label))))))));
     const contents = () => {
       if (id !== visit) return;
       const to = (label, target) => el("li", null, el("button", { type: "button", onclick: () => { if (target.localName === "details") target.open = true; target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } }, label));
@@ -1023,6 +1049,7 @@
     paperBox.replaceChildren(...[guide && block2("Landmark papers", el("p", { class: "muted small" }, "In the order they were written, so you can follow how the idea grew."), el("ol", { class: "papers landmarks" }, guide.papers.map(landmark))), block2("Papers", papers.nodes)].filter(Boolean));
     papers.pick(0); contents();
     S.news(guide ? guide.slug : field ? field.slug : "science", guide ? "" : t.name).then((d) => { if (id === visit && d.items.length) { newsBox.replaceChildren(block2("Latest news", newsList(d.items))); contents(); } }).catch(() => {});
+    if (own) { alsoBox.replaceChildren(block2("Related topics", topicChips(own.related.map((x) => ({ title: x, name: (c.byTitle.get(x) || {}).name || S.bareName(x) }))))); contents(); }
     if (!pg) return;
     S.linksOf(pg.title).then((kindOf) => {
       if (id !== visit) return;

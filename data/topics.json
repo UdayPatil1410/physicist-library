@@ -148,7 +148,8 @@
   ],
   "feed": "space_time/black_holes",
   "words": "black hole|event horizon|sagittarius a|quasar",
-  "wiki": "Black hole"
+  "wiki": "Black hole",
+  "article": true
  },
  {
   "slug": "general-relativity",
@@ -284,7 +285,8 @@
   ],
   "feed": "matter_energy/albert_einstein",
   "words": "relativity|einstein|spacetime|space-time|gravitational (wave|lens|redshift)|black hole",
-  "wiki": "General relativity"
+  "wiki": "General relativity",
+  "article": false
  },
  {
   "slug": "gravitational-waves",
@@ -399,7 +401,8 @@
   "videos": [],
   "feed": "space_time/astrophysics",
   "words": "gravitational wave|ligo|virgo|spacetime ripple",
-  "wiki": "Gravitational wave"
+  "wiki": "Gravitational wave",
+  "article": false
  },
  {
   "slug": "big-bang",
@@ -509,7 +512,8 @@
   ],
   "feed": "space_time/big_bang",
   "words": "big bang|early universe|inflation|cosmic microwave|first stars|first galax|cosmolog",
-  "wiki": "Big Bang"
+  "wiki": "Big Bang",
+  "article": false
  },
  {
   "slug": "dark-matter",
@@ -599,7 +603,8 @@
   "videos": [],
   "feed": "space_time/dark_matter",
   "words": "dark matter",
-  "wiki": "Dark matter"
+  "wiki": "Dark matter",
+  "article": false
  },
  {
   "slug": "dark-energy",
@@ -702,7 +707,8 @@
   "videos": [],
   "feed": "space_time/cosmology",
   "words": "dark energy|accelerating expansion|expansion of the universe|cosmological constant|hubble tension",
-  "wiki": "Dark energy"
+  "wiki": "Dark energy",
+  "article": false
  },
  {
   "slug": "standard-model",
@@ -843,7 +849,8 @@
   ],
   "feed": "phys",
   "words": "quark|higgs|neutrino|muon|boson|hadron|collider|standard model|cern|antimatter|particle physics",
-  "wiki": "Standard Model"
+  "wiki": "Standard Model",
+  "article": false
  },
  {
   "slug": "quantum-mechanics",
@@ -978,7 +985,8 @@
   ],
   "feed": "matter_energy/quantum_physics",
   "words": "quantum",
-  "wiki": "Quantum mechanics"
+  "wiki": "Quantum mechanics",
+  "article": false
  },
  {
   "slug": "string-theory",
@@ -1114,6 +1122,7 @@
   "videos": [],
   "feed": "phys",
   "words": "string theor|superstring|quantum gravity|holographic (principle|universe|duality)|extra dimension",
-  "wiki": "String theory"
+  "wiki": "String theory",
+  "article": false
  }
 ]
